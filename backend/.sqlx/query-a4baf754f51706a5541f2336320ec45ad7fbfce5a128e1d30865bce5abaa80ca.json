@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "UPDATE session SET ended_at = CURRENT_TIMESTAMP WHERE session_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "a4baf754f51706a5541f2336320ec45ad7fbfce5a128e1d30865bce5abaa80ca"
+}

@@ -12,7 +12,10 @@ mod user;
 
 use crate::{
     auth::auth_handler::{ handle_login, handle_logout, handle_register }, 
-    user::user_handler::{ change_username, change_password, change_description, get_user_context, delete_account },
+    user::user_handler::{ 
+        change_username, change_password, change_description, change_notification_settings,
+        get_user_context, delete_account 
+    },
 };
 use crate::state::AppState;
 
@@ -50,6 +53,7 @@ async fn main() {
             .route("/api/user/change_username", post(change_username))
             .route("/api/user/change_description", post(change_description))
             .route("/api/user/change_password", post(change_password))
+            .route("/api/user/change_notification_settings", post(change_notification_settings))
             .route("/api/user/delete_account", delete(delete_account))
             .layer(cors)
             .with_state(state);

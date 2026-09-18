@@ -1,12 +1,14 @@
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use axum_extra::extract::cookie::CookieJar;
-use serde::Deserialize;
 
 use crate::state::AppState;
-use crate::user::models::GlobalUserInfo;
+use crate::user::models::{
+    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, DeleteAccountRequest, GlobalUserInfo, NotifSettingsRequest
+};
 use crate::user::repository::{
     get_user_data, get_username, get_description, get_password,
-    set_new_username, set_new_description, set_new_password, delete_acc
+    set_new_username, set_new_description, set_new_password, set_notification_preferences,
+    delete_acc
 };
 use crate::utilities::cookie_jar::extract_cookie;
 use crate::auth::models::ApiResponse;
@@ -35,29 +37,11 @@ pub async fn get_user_context(State(state): State<AppState>, jar: CookieJar) -> 
         username: profile.username, 
         preferences: profile.preferences,
         description: profile.description,
-        phone_number: profile.phone_number
+        phone_number: profile.phone_number,
+        notification_preferences: profile.notification_preferences
     };
 
     return (jar, (StatusCode::OK, Json(user_info)).into_response());
-}
-
-#[derive(Deserialize)]
-pub struct ChangeUsernameRequest {
-    pub username: String,
-}
-#[derive(Deserialize)]
-pub struct ChangeDescriptionRequest {
-    pub description: String,
-}
-
-#[derive(Deserialize)]
-pub struct ChangePasswordRequest {
-    pub password: String,
-    pub confirmPassword: String,
-}
-#[derive(Deserialize)]
-pub struct DeleteAccountRequest {
-    pub password: String,
 }
 
 pub async fn change_username(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeUsernameRequest>,) -> (CookieJar, impl IntoResponse) {
@@ -191,6 +175,37 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
         Ok(_) => (
             jar, 
             (StatusCode::OK, Json(ApiResponse::success("Password changed successfully"))).into_response()
+        ),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
+
+pub async fn change_notification_settings(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<NotifSettingsRequest>) 
+-> (CookieJar, impl IntoResponse) {
+    let Some(session_id) = extract_cookie(&jar) else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
+    };
+
+    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
+    };
+
+    let new_notif_prefs = serde_json::json!({
+        "muteAllMessages": payload.muteAllMessages, "muteGroupMessages": payload.muteGroupMessages,
+        "muteAllCalls": payload.muteAllCalls, "muteGroupCalls": payload.muteGroupCalls,
+    });
+
+    match set_notification_preferences(&state.pool, &user_id, &new_notif_prefs).await {
+        Ok(0) => (
+            jar, 
+            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
+        ),
+        Ok(_) => (
+            jar, 
+            (StatusCode::OK, Json(ApiResponse::success("Notification settings updated successfully"))).into_response()
         ),
         Err(err) => {
             let (status, body) = handle_database_error(&err);

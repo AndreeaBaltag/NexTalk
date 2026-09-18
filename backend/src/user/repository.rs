@@ -6,7 +6,8 @@ use crate::user::models::UserProfile;
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
         UserProfile,
-        r#"SELECT username, description, phone_number, preferences as "preferences!: SqlxJson<Value>" FROM user WHERE user_id = ?"#,
+        r#"SELECT username, description, phone_number, preferences as "preferences!: SqlxJson<Value>", notification_preferences as "notification_preferences!: SqlxJson<Value>" 
+        FROM user WHERE user_id = ?"#,
         user_id
     )
     .fetch_optional(pool)
@@ -61,6 +62,19 @@ pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<Stri
 pub async fn set_new_password(pool: &MySqlPool, user_id: &str, password: &str) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
         r#"UPDATE user SET password = ? WHERE user_id = ?"#, password, user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn set_notification_preferences(pool: &MySqlPool, user_id: &str, notif_prefs: &Value) 
+-> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user SET notification_preferences = ? WHERE user_id = ?"#,
+        SqlxJson(notif_prefs),
+        user_id
     )
     .execute(pool)
     .await?;

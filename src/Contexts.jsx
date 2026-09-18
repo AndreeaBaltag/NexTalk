@@ -35,7 +35,7 @@ const getLoggedUserData = async () => {
     let response = await customFetch("https://192.168.1.176:3000/api/user/get_user_context", {
         method: "GET",
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+        credentials: 'include'
     }) 
     
     if (!response.ok) {
@@ -46,7 +46,9 @@ const getLoggedUserData = async () => {
     let data = await response.json()
     if (data.status === 200 || data.username) return {
         username: data.username, phone_number: data.phone_number, description: data.description,
-        preferences: data.preferences}      
+        preferences: data.preferences,
+        notificationPreferences: data.notification_preferences
+    }      
     return null
 }
 
@@ -78,7 +80,10 @@ export function ThemeProvider({ children }) {
                 const userDataObj = await getLoggedUserData()
                 
                 if (userDataObj) {
-                    setUserInfo({username: userDataObj.username, phone_number: userDataObj.phone_number, description: userDataObj.description})
+                    setUserInfo({
+                        username: userDataObj.username, phone_number: userDataObj.phone_number, description: userDataObj.description,
+                        notificationPreferences: userDataObj.notificationPreferences
+                    })
                     setThemePreferences(userDataObj.preferences || {dataPallette: 1, defaultFont: "font1"})
                 } else {
                     let response = await customFetch("https://192.168.1.185:3000/api/auth/logout", {

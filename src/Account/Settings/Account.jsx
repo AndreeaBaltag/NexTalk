@@ -19,6 +19,8 @@ export default function Account() {
         setProfileData({ ...profileData, [e.target.name]: e.target.value })
     }
 
+    const handleKeyDown = (e) => { if (e.key === "Enter") handleChangePassword() }
+
     const handleChangePassword = async () => {
         let response = await customFetch("https://192.168.1.176:3000/api/user/change_password", {
             method: "POST",
@@ -66,7 +68,7 @@ export default function Account() {
             <h1>Account settings</h1>
 
             <div className="profileFields">
-                <div className="profileField">
+                <div className="profileField" onKeyDown={handleKeyDown}>
                     <label>Change password</label>
 
                     <div className="inputWrapper">

@@ -23,6 +23,8 @@ export default function Login() {
         setloginCredentials({ ...loginCredentials, [e.target.name]: e.target.value })
     }
 
+    const handleKeyDown = (e) => { if (e.key === "Enter") login() }
+
     const login = async () => {
         if (!loginCredentials.email || !loginCredentials.password) {
             setErrorMessage("Please fill out all the fields")
@@ -48,7 +50,7 @@ export default function Login() {
     return (
         <div className={`container-style ${themePreferences.defaultPatternBackground}`}>
             <div className="chat-content">
-                <div className="formContainer">
+                <div className="formContainer" onKeyDown={handleKeyDown}>
                     <h1 className="cursive">Welcome back!</h1>
 
                     <div className="fields">

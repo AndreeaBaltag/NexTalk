@@ -21,6 +21,8 @@ export default function Register() {
         setRegisterCredentials({ ...registerCredentials, [e.target.name]: e.target.value })
     }
 
+    const handleKeyDown = (e) => { if (e.key === "Enter") register() }
+
     const register = async () => {
         if (registerCredentials.password !== registerCredentials.confirmPassword) {
             setErrorMessage("Passwords do not match")
@@ -46,7 +48,7 @@ export default function Register() {
     return (
         <div className={`container-style ${themePreferences.defaultPatternBackground}`}>
             <div className="chat-content">
-                <div className="formContainer">
+                <div className="formContainer" onKeyDown={handleKeyDown}>
                     <h1 className="cursive">Create an account</h1>
 
                     <div className="fields">
