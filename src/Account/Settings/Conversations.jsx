@@ -1,0 +1,218 @@
+import { useState } from "react"
+
+import bg1 from "../../assets/bgModels/bg1.png"
+import bg2 from "../../assets/bgModels/bg2.png"
+import bg3 from "../../assets/bgModels/bg3.png"
+import bg4 from "../../assets/bgModels/bg4.png"
+import bg5 from "../../assets/bgModels/bg5.png"
+import bg6 from "../../assets/bgModels/bg6.png"
+import bg7 from "../../assets/bgModels/bg7.png"
+import bg8 from "../../assets/bgModels/bg8.png"
+
+import "../Account.css"
+
+export default function ConversationSettings() {
+    const [privacyData, setPrivacyData] = useState({
+        newConvRequests: "everyone",
+        autoDeleteOnMessage: false,
+        autoDeleteMessage: ""
+    })
+
+    const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8]
+    const palettes = [1, 2, 3, 4, 5, 6, 7, 8]
+
+    const [themeData, setThemeData] = useState({
+        bg: 0,
+        palette: 1,
+        font: "3",
+        customBgEnabled: false,
+        customPaletteEnabled: false,
+        customColors: ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
+    })
+
+    const handleChange = (e) => {
+        const { name, value, type, checked } = e.target
+        setPrivacyData({ 
+            ...privacyData, 
+            [name]: type === "checkbox" ? checked : value 
+        })
+    }
+
+    const updateProfileData = () => {
+        // Daca autoDeleteOnMessage este activat si triggerMessage este gol, return
+        if (privacyData.autoDeleteOnMessage && !privacyData.triggerMessage?.trim()) return
+        
+        // Daca customBgEnabled este true dar nu a fost incarcata nicio imagine, return
+        if (themeData.customBgEnabled && !customBgFile) return
+        
+        // Daca nu s-a schimbat nicio setare fata de starea initiala/salvata, return
+    }
+
+    const selectStyle = {
+        width: "100%", background: "transparent", border: "none", 
+        outline: "none", color: "var(--text)", fontSize: "16px", 
+        padding: "8px 0", cursor: "pointer"
+    }
+
+    return (
+        <div className="settingsContent profileContainer">
+            <h1>Chats</h1>
+
+            <div className="profileFields">
+                <div className="profileField">
+                    <label>Who can start new conversations with you</label>
+
+                    <div className="inputWrapper">
+                        <select 
+                            name="newConvRequests" 
+                            value={privacyData.newConvRequests}
+                            onChange={handleChange}
+                            style={selectStyle}
+                        >
+                            <option value="everyone">Everyone</option>
+                            <option value="friends">Friends only</option>
+                        </select>
+                    </div>
+
+                    {privacyData.newConvRequests === "everyone" ? 
+                        <p className="fieldInfo">
+                            Any user can start chats with you.
+                        </p> : 
+                        <p className="fieldInfo">
+                            Only your friends will be able to start chats with you.
+                        </p>}
+                </div>
+
+                <div className="profileField">
+                    <label className="checkboxLabel">
+                        <input
+                            type="checkbox" name="autoDeleteOnMessage"
+                            checked={privacyData.autoDeleteOnMessage}
+                            onChange={handleChange}
+                            className="customCheckbox" id="autoDeleteCheckbox"
+                        />
+                        <span>Conversation auto-delete</span>
+                    </label>
+
+                    <p className="fieldInfo">
+                        Enabling this will automatically delete the entire conversation for all participants when a specific trigger message is sent.
+                    </p>
+
+                    <div className="inputWrapper">
+                        <input 
+                            type="text" 
+                            name="triggerMessage"
+                            value={privacyData.triggerMessage}
+                            disabled={!privacyData.autoDeleteOnMessage}
+                            onChange={handleChange} 
+                            placeholder="Trigger message" 
+                            required
+                        />
+                    </div>
+                </div>
+
+            </div>
+
+            <h1 style={{marginTop: "37px"}}>Default chat theme</h1>
+
+            <div id="visualSettings">
+                <div id="imageOptions" className="palette-1">
+                    <div className="bgGrid">
+                        {backgrounds.map((bg, index) => (
+                            <div 
+                                key={index} 
+                                className={`bg-preview ${themeData.bg === index ? 'active' : ''}`}
+                                style={{
+                                    WebkitMaskImage: `url(${bg})`, 
+                                    maskImage: `url(${bg})`
+                                }}
+                                onClick={() => setThemeData({...themeData, bg: index})}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="profileField customThemeField" style={{ marginTop: "15px" }}>
+                        <label className="checkboxLabel">
+                            <input
+                                type="checkbox" 
+                                checked={themeData.customBgEnabled}
+                                onChange={(e) => setThemeData({...themeData, customBgEnabled: e.target.checked})}
+                                className="customCheckbox themeToggleCb"
+                            />
+                            <span>Custom Background</span>
+                        </label>
+
+                        <div className="inputWrapper">
+                            <input type="file" accept="image/*" style={{ fontSize: "14px", padding: "4px 0" }}/>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="colorsAndFonts">
+                    <div className="paletteGrid">
+                        {palettes.map((p) => (
+                            <div 
+                                key={p} 
+                                className={`palette-preview palette-${p} ${themeData.palette === p ? 'active' : ''}`}
+                                onClick={() => setThemeData({...themeData, palette: p})}
+                            >
+                                <div style={{background: 'var(--c1)'}}></div>
+                                <div style={{background: 'var(--c2)'}}></div>
+                                <div style={{background: 'var(--c3)'}}></div>
+                                <div style={{background: 'var(--c4)'}}></div>
+                                <div style={{background: 'var(--c5)'}}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="profileField customThemeField" style={{ marginTop: "15px" }}>
+                        <label className="checkboxLabel">
+                            <input
+                                type="checkbox" 
+                                checked={themeData.customPaletteEnabled}
+                                onChange={(e) => setThemeData({...themeData, customPaletteEnabled: e.target.checked})}
+                                className="customCheckbox themeToggleCb"
+                            />
+                            <span>Custom Palette</span>
+                        </label>
+                        <div className="inputWrapper colorInputsWrapper" style={{ marginLeft: "37px", width: "calc(100% - 37px)" }}>
+                            {themeData.customColors.map((color, i) => (
+                                <input 
+                                    key={i} type="color" value={color}
+                                    onChange={(e) => {
+                                        const newColors = [...themeData.customColors];
+                                        newColors[i] = e.target.value;
+                                        setThemeData({...themeData, customColors: newColors});
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="profileField" style={{ marginTop: "10px" }}>
+                        <label>Chat Font</label>
+                        <div className="inputWrapper">
+                            <select 
+                                value={themeData.font}
+                                onChange={(e) => setThemeData({...themeData, font: e.target.value})}
+                                style={selectStyle}
+                            >
+                                <option value="1">Font 1 (System Default)</option>
+                                <option value="2">Font 2 (Cabinet Grotesk)</option>
+                                <option value="3">Font 3 (Chillax)</option>
+                                <option value="4">Font 4 (Pally)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button className="saveProfileBtn" 
+                style={{ marginTop: "50px"}}
+                onClick={() => updateProfileData()}
+            >
+                Save
+            </button>
+        </div>
+    )
+}

@@ -1,0 +1,34 @@
+{
+  "db_name": "MySQL",
+  "query": "SELECT username, preferences as \"preferences!: SqlxJson<Value>\" FROM user WHERE user_id=?",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "username",
+        "type_info": {
+          "type": "VarString",
+          "flags": "NOT_NULL | UNIQUE_KEY | NO_DEFAULT_VALUE",
+          "max_size": 80
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "preferences!: SqlxJson<Value>",
+        "type_info": {
+          "type": "Json",
+          "flags": "BLOB | BINARY",
+          "max_size": 4294967295
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "993c6da6cbb3d29cd50af1370d92040b0af2471e1b4c2b6ac65f1d4667c7ffe2"
+}
