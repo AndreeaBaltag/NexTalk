@@ -114,7 +114,6 @@ create table event (event_id varchar(255) primary key,
                     constraint chk_event_times check (ends_at > starts_at));
 			
 select * from user;
-select * from session;
 
 delete from user;
 delete from session;
@@ -122,6 +121,4 @@ delete from session;
 describe user;
 describe session;
 
-
-UPDATE session SET ends_at = CURRENT_TIMESTAMP WHERE session_id = ?
                     

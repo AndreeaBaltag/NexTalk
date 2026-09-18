@@ -15,35 +15,29 @@ pub async fn handle_login(State(state): State<AppState>, jar: CookieJar, Json(pa
     let result = get_user_by_email(&state.pool, &payload.email).await;
 
     let row = match result {
-        Ok(row) => row,
+        Ok(Some(row)) => row,
+        Ok(None) => return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("user does not exist"))),
         Err(err) => {
             let (status, body) = handle_database_error(&err);
             return (status, jar, body);
         }
     };
 
-    if row.is_none() {
-        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("user does not exist")));
-    }
-
-    let row = row.unwrap();
-
     if verify_password(&row.password, &payload.password).is_err() {
         return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("incorrect password")));
     }
 
     let session_id = Uuid::new_v4().to_string();
-    let cookie = create_cookie(session_id.clone());
-    let jar = jar.add(cookie);
 
     let result = create_session(&state.pool, &row.user_id, &session_id).await;
-
 
     if let Err(err) = result {
         let (status, body) = handle_database_error(&err);
         return (status, jar, body);
     }
 
+    let cookie = create_cookie(session_id.clone());
+    let jar = jar.add(cookie);
 
     state.logged_users.lock().unwrap().insert(session_id.clone(), row.user_id.clone());
 

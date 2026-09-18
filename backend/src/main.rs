@@ -1,4 +1,4 @@
-use axum::{http::{header, HeaderValue, Method}, routing::{post, delete}, Router};
+use axum::{http::{header, HeaderValue, Method}, routing::{post, delete, get}, Router};
 use sqlx::MySqlPool;
 use tower_http::cors::CorsLayer;
 use axum_server::tls_rustls::RustlsConfig;
@@ -8,8 +8,10 @@ use std::sync::{Arc, Mutex};
 mod auth;
 mod utilities;
 mod state;
+mod user;
 
 use crate::auth::auth_handler::{ handle_register, handle_login, handle_logout };
+use crate::user::user_handler::{ get_user_context };
 use crate::state::AppState;
 
 
@@ -42,6 +44,7 @@ async fn main() {
             .route("/api/auth/register", post(handle_register))
             .route("/api/auth/login", post(handle_login))
             .route("/api/auth/logout", delete(handle_logout))
+            .route("/api/user/get_user_context", get(get_user_context))
             .layer(cors)
             .with_state(state);
 
