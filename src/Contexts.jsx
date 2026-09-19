@@ -47,7 +47,10 @@ const getLoggedUserData = async () => {
     if (data.status === 200 || data.username) return {
         username: data.username, phone_number: data.phone_number, description: data.description,
         preferences: data.preferences,
-        notificationPreferences: data.notification_preferences
+        notificationPreferences: data.notification_preferences,
+        global_conversation_autodelete: data.global_conversation_autodelete,
+        global_conversation_autodelete_message: data.global_conversation_autodelete_message,
+        new_chat_availability: data.new_chat_availability
     }      
     return null
 }
@@ -56,11 +59,13 @@ export function ThemeProvider({ children }) {
     const [theme, setTheme] = useState(() => {
         return localStorage.getItem("theme") || "light"
     })
+    const [themePreferences, setThemePreferences] = useState({})
 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme)
+        document.getElementById('root').setAttribute("data-palette", themePreferences.dataPalette || 1)
         localStorage.setItem("theme", theme)
-    }, [theme])
+    }, [theme, themePreferences])
 
     const toggleTheme = () => {
         setTheme(theme === "light" ? "dark" : "light")
@@ -70,7 +75,6 @@ export function ThemeProvider({ children }) {
         return localStorage.getItem("isLogged") || null
     })
     const [userInfo, setUserInfo] = useState({username: "", phone_number: "", description: ""})
-    const [themePreferences, setThemePreferences] = useState({})
 
     useEffect(() => {
         if (isLogged == "true") {
@@ -82,7 +86,10 @@ export function ThemeProvider({ children }) {
                 if (userDataObj) {
                     setUserInfo({
                         username: userDataObj.username, phone_number: userDataObj.phone_number, description: userDataObj.description,
-                        notificationPreferences: userDataObj.notificationPreferences
+                        notificationPreferences: userDataObj.notificationPreferences,
+                        global_conversation_autodelete: userDataObj.global_conversation_autodelete,
+                        global_conversation_autodelete_message: userDataObj.global_conversation_autodelete_message,
+                        new_chat_availability: userDataObj.new_chat_availability
                     })
                     setThemePreferences(userDataObj.preferences || {dataPallette: 1, defaultFont: "font1"})
                 } else {

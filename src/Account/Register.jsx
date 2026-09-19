@@ -18,14 +18,27 @@ export default function Register() {
     const { themePreferences } = useTheme()
     
     const handleChange = (e) => {
-        setRegisterCredentials({ ...registerCredentials, [e.target.name]: e.target.value })
+        setRegisterCredentials({ ...registerCredentials, [e.target.name]: e.target.value.trim() })
     }
 
     const handleKeyDown = (e) => { if (e.key === "Enter") register() }
 
     const register = async () => {
+        if (!registerCredentials.email || !registerCredentials.username || !registerCredentials.phone_number ||
+        !registerCredentials.password || !registerCredentials.confirmPassword) {
+                setErrorMessage("Please fill out all the fields")
+                return
+            }
+
         if (registerCredentials.password !== registerCredentials.confirmPassword) {
             setErrorMessage("Passwords do not match")
+            return
+        }
+
+        setRegisterCredentials({ ...registerCredentials, email: registerCredentials.email.trim().toLowerCase()})
+        const emailRegex = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/
+        if (!emailRegex.test(registerCredentials.email)) {
+            setErrorMessage("Please enter a valid email format")
             return
         }
 

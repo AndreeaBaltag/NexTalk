@@ -21,8 +21,6 @@
 
     background: linear-gradient(135deg, var(--c1) 10%, var(--c2) 25%, var(--c3) 50%, var(--c4) 75%, var(--c5) 100%);
 
-    -webkit-mask-image: url('../assets/bgModels/bg1.png');
-    mask-image: url('../assets/bgModels/bg1.png');
     -webkit-mask-repeat: repeat;
     mask-repeat: repeat;
     -webkit-mask-size: 350px; 
@@ -30,6 +28,46 @@
 
     opacity: .5;
     pointer-events: none;
+}
+
+.bg1::before {
+    -webkit-mask-image: url('../assets/bgModels/bg1.png');
+    mask-image: url('../assets/bgModels/bg1.png');
+}
+
+.bg2::before {
+    -webkit-mask-image: url('../assets/bgModels/bg2.png');
+    mask-image: url('../assets/bgModels/bg2.png');
+}
+
+.bg3::before {
+    -webkit-mask-image: url('../assets/bgModels/bg3.png');
+    mask-image: url('../assets/bgModels/bg3.png');
+}
+
+.bg4::before {
+    -webkit-mask-image: url('../assets/bgModels/bg4.png');
+    mask-image: url('../assets/bgModels/bg4.png');
+}
+
+.bg5::before {
+    -webkit-mask-image: url('../assets/bgModels/bg5.png');
+    mask-image: url('../assets/bgModels/bg5.png');
+}
+
+.bg6::before {
+    -webkit-mask-image: url('../assets/bgModels/bg6.png');
+    mask-image: url('../assets/bgModels/bg6.png');
+}
+
+.bg7::before {
+    -webkit-mask-image: url('../assets/bgModels/bg7.png');
+    mask-image: url('../assets/bgModels/bg7.png');
+}
+
+.bg8::before {
+    -webkit-mask-image: url('../assets/bgModels/bg8.png');
+    mask-image: url('../assets/bgModels/bg8.png');
 }
 
 .chat-content {

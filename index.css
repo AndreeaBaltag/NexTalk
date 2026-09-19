@@ -83,6 +83,11 @@ svg {
     font-family: "3";
     letter-spacing: 1px;
 }
+.font2 {
+    font-family: "2";
+}
+.font3 {font-family: "4";}
+
 .cursive {
     position: relative;
     font-family: "cursive";

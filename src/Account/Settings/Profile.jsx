@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 import { customFetch, useTheme } from "../../Contexts"
 
@@ -10,14 +10,26 @@ import "../Account.css"
 
 export default function Profile() {
     const { userInfo, setUserInfo } = useTheme()
+    
     const [profileData, setProfileData] = useState({
-        username: userInfo.username, description: userInfo.description})
+        username: userInfo.username || "",
+        description: userInfo.description || ""
+    })
+    
+    useEffect(() => {
+        setProfileData({
+            username: userInfo.username || "", description: userInfo.description || ""
+        })
+    }, [userInfo])
 
-    const [usernameChanged, setUsernameChanged] = useState(false)
-    const [descriptionChanged, setDescriptionChanged] = useState(false)
+    const [errorMessage, setErrorMessage] = useState("")
+    const [usernameSuccess, setUsernameSuccess] = useState(false)
+    const [descriptionSuccess, setDescriptionSuccess] = useState(false)
 
     const handleChange = (e) => {
-        setProfileData({ ...profileData, [e.target.name]: e.target.value })
+        const { name, value } = e.target
+        const formattedValue = name === "username" ? value.trim() : value
+        setProfileData(prev => ({ ...prev, [name]: formattedValue }))
     }
 
     const uploadPfp = () => {
@@ -27,45 +39,65 @@ export default function Profile() {
     const handleKeyDown = (e) => { if (e.key === "Enter") updateProfileData() }
 
     const updateProfileData = async () => {
-        if (profileData.username !== userInfo.username) {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/change_username", {
-                method: "POST",
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ username: profileData.username })
-            })
+        setErrorMessage("")
 
-            let data = await response.json()
+        const isUsernameChanged = profileData.username.trim() !== (userInfo.username || "").trim()
+        const isDescriptionChanged = profileData.description.trim() !== (userInfo.description || "").trim()
 
-            if (response.status === 200 || data.status === 200) {
-                setUserInfo({
-                    username: profileData.username, 
-                    description: userInfo.description, 
-                    phone_number: userInfo.phone_number
+        if (!isUsernameChanged && !isDescriptionChanged) {
+            setErrorMessage("Username or description has to be different")
+            setTimeout(() => { setErrorMessage("") }, 3000)
+            return
+        }
+
+        if (isUsernameChanged) {
+            if (!profileData.username.trim()) {
+                setErrorMessage("Username cannot be empty")
+                return
+            }
+
+            try {
+                let response = await customFetch("https://192.168.1.176:3000/api/user/change_username", {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username: profileData.username })
                 })
-                setUsernameChanged(true)
-                setTimeout(() => {setUsernameChanged(false)}, 4000)
+
+                let data = await response.json()
+
+                if (response.ok) {
+                    setUserInfo(prev => ({ ...prev, username: profileData.username }))
+                    setUsernameSuccess(true)
+                    setTimeout(() => { setUsernameSuccess(false) }, 4000)
+                } else {
+                    setErrorMessage(data.message || "Failed to update username")
+                    return
+                }
+            } catch (err) {
+                setErrorMessage("Server connection error")
+                return
             }
         } 
 
-        if (profileData.description !== userInfo.about) {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/change_description", {
-                method: "POST",
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ description: profileData.description })
-            })
-
-            let data = await response.json()
-
-            if (response.status === 200 || data.status === 200) {
-                setUserInfo({
-                    username: userInfo.username, 
-                    description: profileData.description, 
-                    phone_number: userInfo.phone_number
+        if (isDescriptionChanged) {
+            try {
+                let response = await customFetch("https://192.168.1.176:3000/api/user/change_description", {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ description: profileData.description.trim() })
                 })
-                setDescriptionChanged(true)
-                setTimeout(() => {setDescriptionChanged(false)}, 4000)
+
+                let data = await response.json()
+
+                if (response.ok) {
+                    setUserInfo(prev => ({ ...prev, description: profileData.description.trim() }))
+                    setDescriptionSuccess(true)
+                    setTimeout(() => { setDescriptionSuccess(false) }, 4000)
+                } else setErrorMessage(data.message || "Failed to update description")
+            } catch (err) {
+                setErrorMessage("Server connection error")
             }
         }
     }
@@ -94,16 +126,11 @@ export default function Profile() {
                     <div className="inputWrapper">
                         <input 
                             type="text" placeholder="Change the username"
-                            name="username" value={profileData.username || ""}
-                            pattern="[a-zA-Z0-9]+" maxLength="25"
-                            title="Must contain letters and numbers"
-                            onBeforeInput={(e) => {
-                                if (!/[a-zA-Z0-9]/.test(e.data)) 
-                                    e.preventDefault()
-                            }} 
+                            name="username" value={profileData.username}
+                            maxLength="25"
                             onChange={handleChange} 
                         />
-                        {usernameChanged && <Check style={{color: "rgb(0, 200, 83)"}}/>}
+                        {usernameSuccess && <Check style={{ color: "rgb(0, 200, 83)" }} />}
                     </div>
                 </div>
 
@@ -113,25 +140,29 @@ export default function Profile() {
                     <div className="inputWrapper">
                         <input 
                             type="text" placeholder="Add a bio or description"
-                            name="description" value={profileData.description || ""}
+                            name="description" value={profileData.description}
                             maxLength="50"
                             onChange={handleChange}       
                         />
-                        {descriptionChanged && <Check style={{color: "rgb(0, 200, 83)"}}/>}
+                        {descriptionSuccess && <Check style={{ color: "rgb(0, 200, 83)" }} />}
                     </div>
                 </div>
 
                 <div className="profileField">
                     <label>Phone Number</label>
 
-                    <h4>{userInfo.phone_number}</h4>
+                    <h4>{userInfo.phone_number || "N/A"}</h4>
                 </div>
 
-                <button className="saveProfileBtn"
-                    onClick={() => updateProfileData()}
-                >
+                <button className="saveProfileBtn" onClick={updateProfileData}>
                     Save Profile
                 </button>
+
+                {errorMessage && (
+                    <h2 style={{ color: "rgb(255, 67, 67)", fontSize: "14px", marginTop: "5px" }}>
+                        {errorMessage}
+                    </h2>
+                )}
             </div>
         </div>
     )

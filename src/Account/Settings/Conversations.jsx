@@ -1,4 +1,6 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
+
+import { useTheme, customFetch } from "../../Contexts.jsx"
 
 import bg1 from "../../assets/bgModels/bg1.png"
 import bg2 from "../../assets/bgModels/bg2.png"
@@ -12,40 +14,109 @@ import bg8 from "../../assets/bgModels/bg8.png"
 import "../Account.css"
 
 export default function ConversationSettings() {
-    const [privacyData, setPrivacyData] = useState({
-        newConvRequests: "everyone",
-        autoDeleteOnMessage: false,
-        autoDeleteMessage: ""
-    })
+    const { themePreferences, setThemePreferences, userInfo, setUserInfo } = useTheme()
 
     const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8]
     const palettes = [1, 2, 3, 4, 5, 6, 7, 8]
 
+    const getBgIndex = (bgStr) => {
+        if (!bgStr) return 0
+        const num = parseInt(bgStr.replace("bg", ""), 10)
+        return isNaN(num) ? 0 : Math.max(0, num - 1)
+    }
+
+    const getFontValue = (fontStr) => {
+        if (!fontStr) return "1"
+        return fontStr.replace("font", "")
+    }
+
     const [themeData, setThemeData] = useState({
-        bg: 0,
-        palette: 1,
-        font: "3",
+        bg: getBgIndex(themePreferences?.defaultPatternBackground),
+        palette: themePreferences?.dataPalette || themePreferences?.["data-palette"] || 1,
+        font: getFontValue(themePreferences?.defaultFont),
         customBgEnabled: false,
         customPaletteEnabled: false,
         customColors: ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
     })
 
+    useEffect(() => {
+        if (themePreferences) 
+            setThemeData((prev) => ({
+                ...prev,
+                bg: getBgIndex(themePreferences.defaultPatternBackground),
+                palette: themePreferences.dataPalette || themePreferences["data-palette"] || 1,
+                font: getFontValue(themePreferences.defaultFont)
+            }))
+    }, [themePreferences])
+
+    const [autoDelete, setAutoDelete] = useState({
+        newConvRequests: userInfo?.new_chat_availability || "everyone",
+        autoDeleteOnMessage: Boolean(userInfo?.global_conversation_autodelete),
+        autoDeleteMessage: userInfo?.global_conversation_autodelete_message || ""
+    })
+
+    useEffect(() => {
+        if (userInfo) setAutoDelete({
+            newConvRequests: userInfo.new_chat_availability || "everyone",
+            autoDeleteOnMessage: Boolean(userInfo.global_conversation_autodelete),
+            autoDeleteMessage: userInfo.global_conversation_autodelete_message || ""
+        })
+    }, [userInfo])
+
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
-        setPrivacyData({ 
-            ...privacyData, 
-            [name]: type === "checkbox" ? checked : value 
+
+        setAutoDelete({ 
+            ...autoDelete, [name]: type === "checkbox" ? checked : value 
         })
     }
 
-    const updateProfileData = () => {
-        // Daca autoDeleteOnMessage este activat si triggerMessage este gol, return
-        if (privacyData.autoDeleteOnMessage && !privacyData.triggerMessage?.trim()) return
+    const updateAutoDelete = async () => {
+        try {
+            let response = await customFetch("https://192.168.1.176:3000/api/user/global_conversation_preferences", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(autoDelete)
+            })
+
+            let data = await response.json()
+
+            if (response.ok || data.status === 200) {
+                setUserInfo(prev => ({
+                    ...prev,
+                    new_chat_availability: autoDelete.newConvRequests,
+                    global_conversation_autodelete: autoDelete.autoDeleteOnMessage,
+                    global_conversation_autodelete_message: autoDelete.autoDeleteMessage
+                }))
+            }
+        } catch (error) {
+            console.error("Failed to update auto-delete settings:", error)
+        }
+    }
+
+    const updateTheme = async () => {
+        const updatedPreferences = {
+            dataPalette: themeData.palette,
+            defaultFont: `font${themeData.font}`,
+            defaultPatternBackground: `bg${themeData.bg + 1}`,
+            customBgEnabled: themeData.customBgEnabled, 
+            customPaletteEnabled: themeData.customPaletteEnabled,
+            customColors: themeData.customColors
+        }
         
-        // Daca customBgEnabled este true dar nu a fost incarcata nicio imagine, return
-        if (themeData.customBgEnabled && !customBgFile) return
-        
-        // Daca nu s-a schimbat nicio setare fata de starea initiala/salvata, return
+        let response = await customFetch("https://192.168.1.176:3000/api/user/change_theme", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(updatedPreferences)
+        })
+
+        let data = await response.json()
+
+        if (response.status === 200 || data.status === 200) {
+            setThemePreferences(updatedPreferences)
+        }
     }
 
     const selectStyle = {
@@ -65,16 +136,16 @@ export default function ConversationSettings() {
                     <div className="inputWrapper">
                         <select 
                             name="newConvRequests" 
-                            value={privacyData.newConvRequests}
+                            value={autoDelete.newConvRequests}
                             onChange={handleChange}
                             style={selectStyle}
                         >
                             <option value="everyone">Everyone</option>
-                            <option value="friends">Friends only</option>
+                            <option value="friends only">Friends only</option>
                         </select>
                     </div>
 
-                    {privacyData.newConvRequests === "everyone" ? 
+                    {autoDelete.newConvRequests === "everyone" ? 
                         <p className="fieldInfo">
                             Any user can start chats with you.
                         </p> : 
@@ -87,7 +158,7 @@ export default function ConversationSettings() {
                     <label className="checkboxLabel">
                         <input
                             type="checkbox" name="autoDeleteOnMessage"
-                            checked={privacyData.autoDeleteOnMessage}
+                            checked={autoDelete.autoDeleteOnMessage}
                             onChange={handleChange}
                             className="customCheckbox" id="autoDeleteCheckbox"
                         />
@@ -100,23 +171,24 @@ export default function ConversationSettings() {
 
                     <div className="inputWrapper">
                         <input 
-                            type="text" 
-                            name="triggerMessage"
-                            value={privacyData.triggerMessage}
-                            disabled={!privacyData.autoDeleteOnMessage}
+                            type="text" name="autoDeleteMessage"
+                            value={autoDelete.autoDeleteMessage || ""}
+                            disabled={!autoDelete.autoDeleteOnMessage}
                             onChange={handleChange} 
-                            placeholder="Trigger message" 
-                            required
+                            placeholder="Trigger message" required
                         />
                     </div>
                 </div>
 
+                <button className="saveProfileBtn" onClick={() => updateAutoDelete()}>
+                    Save Auto-delete Settings
+                </button>
             </div>
 
             <h1 style={{marginTop: "37px"}}>Default chat theme</h1>
 
             <div id="visualSettings">
-                <div id="imageOptions" className="palette-1">
+                <div id="imageOptions" className={`palette-${themeData.palette}`}>
                     <div className="bgGrid">
                         {backgrounds.map((bg, index) => (
                             <div 
@@ -207,11 +279,10 @@ export default function ConversationSettings() {
                 </div>
             </div>
             
-            <button className="saveProfileBtn" 
-                style={{ marginTop: "50px"}}
-                onClick={() => updateProfileData()}
+            <button className="saveProfileBtn" style={{ marginTop: "50px"}}
+                onClick={() => updateTheme()}
             >
-                Save
+                Save Theme Settings
             </button>
         </div>
     )

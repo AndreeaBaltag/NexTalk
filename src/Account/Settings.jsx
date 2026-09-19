@@ -32,9 +32,8 @@ export default function Settings() {
 
     const logout = async () => {
         let response = await customFetch("https://192.168.1.185:3000/api/auth/logout", {
-            method: "DELETE",
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
+            method: "POST",
+            credentials: 'include'
         })
 
         let data = await response.json()
@@ -46,14 +45,15 @@ export default function Settings() {
     }
 
     const renderSubPage = () => {
-        switch(openPage) {
-            case "profile": return <Profile />
-            case "account": return <Account />
-            case "privacy": return <Privacy />
-            case "conversations": return <Conversations />
-            case "notifications": return <Notifications />
-            default: return null
-        }
+        const pages = {
+            profile: <Profile />,
+            account: <Account />,
+            privacy: <Privacy />,
+            conversations: <Conversations />,
+            notifications: <Notifications />
+        };
+        
+        return pages[openPage] || null;
     }
 
     return (
