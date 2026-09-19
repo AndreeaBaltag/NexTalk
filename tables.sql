@@ -6,6 +6,8 @@ create table user  (user_id varchar(255) primary key,
                     description varchar(50),
 					phone_number varchar(15),
                     preferences json default ('{ "data-palette": 1, "defaultFont": "font1", "defaultPatternBackground": "bg1" }'),
+                    email_visibility enum('private', 'friends', 'public') default 'public',
+                    description_visibility enum('private', 'friends', 'public') default 'public',
 					public_key text,
                     encrypted_private_key text);
 
@@ -121,4 +123,7 @@ delete from session;
 describe user;
 describe session;
 
-                    
+describe user;
+				
+alter table user 
+add column new_chat_availability ENUM('everyone', 'friends only') default 'everyone'

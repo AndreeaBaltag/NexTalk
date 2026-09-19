@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT INTO session (user_id, session_id) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "f8867b8fbe9d4d3393707e8f12465822cdcf032efc67d40f7d04ec68b4ea5033"
+}

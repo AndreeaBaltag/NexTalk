@@ -37,4 +37,3 @@ pub fn handle_hash_error(err: &argon2::password_hash::Error) -> (StatusCode, Jso
         Json(ApiResponse::error("Failed to process security credentials")),
     )
 }
-

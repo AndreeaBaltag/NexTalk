@@ -15,5 +15,4 @@ pub fn verify_password(stored_hash: &str, password: &str) -> Result<(), HashErro
 
     let parsed_hash = PasswordHash::new(stored_hash)?;
     return Argon2::default().verify_password(password.as_bytes(), &parsed_hash);
-
 }

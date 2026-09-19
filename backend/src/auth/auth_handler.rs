@@ -3,8 +3,8 @@ use axum_extra::extract::cookie::{Cookie, CookieJar};
 
 use uuid::Uuid;
 
-use crate::auth::models::{ApiResponse, LoginRequest, RegisterRequest};
-use crate::auth::repository::{create_session, expire_session, get_user_by_email, insert_user};
+use crate::auth::models::{ApiResponse, LoginRequest, RegisterRequest, DeleteAccountRequest};
+use crate::auth::repository::{create_session, expire_session, get_user_by_email, insert_user, get_password, delete_acc};
 use crate::state::AppState;
 use crate::utilities::cookie_jar::{create_cookie, extract_cookie};
 use crate::utilities::crypto::{hash_password, verify_password};
@@ -94,7 +94,36 @@ pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) -> (St
     );
 }
 
+pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,) 
+-> (StatusCode, CookieJar, Json<ApiResponse>) {
 
-/* TO DO :
-    - make the delete account method
- */
+    let Some(session_id) = extract_cookie(&jar) else {
+        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("Not logged in")));
+    };
+
+    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
+        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("Session not found")));
+    };
+
+    let stored_hash = match get_password(&state.pool, &user_id).await {
+        Ok(Some(hash)) => hash,
+        Ok(None) => return (StatusCode::NOT_FOUND, jar, Json(ApiResponse::error("User not found"))),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            return (status, jar, body);
+        }
+    };
+
+    if verify_password(&stored_hash, &payload.password).is_err() {
+        return (StatusCode::BAD_REQUEST, jar, Json(ApiResponse::error("Incorrect password")));
+    }
+
+    match delete_acc(&state.pool, &user_id).await {
+        Ok(0) => (StatusCode::NOT_FOUND, jar, Json(ApiResponse::error("User not found"))),
+        Ok(_) => (StatusCode::OK, jar, Json(ApiResponse::success("Account deleted successfully"))),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            return (status, jar, body);
+        }
+    }
+}

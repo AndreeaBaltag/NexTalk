@@ -1,20 +1,83 @@
 use sqlx::{types::Json as SqlxJson, MySqlPool};
 use serde_json::{Value};
 
-pub struct UserProfile {
-    pub username: String, 
-    pub description: Option<String>, 
-    pub phone_number: Option<String>,
-    pub preferences: SqlxJson<Value>
-}
-
+use crate::user::models::UserProfile;
 
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
         UserProfile,
-        r#"SELECT username, description, phone_number, preferences as "preferences!: SqlxJson<Value>" FROM user WHERE user_id = ?"#,
+        r#"SELECT username, description, phone_number, preferences as "preferences!: SqlxJson<Value>", notification_preferences as "notification_preferences!: SqlxJson<Value>" 
+        FROM user WHERE user_id = ?"#,
         user_id
     )
     .fetch_optional(pool)
     .await
+}
+
+pub async fn get_username(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT username FROM user WHERE user_id = ?"#, user_id
+    )
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn set_new_username(pool: &MySqlPool, user_id: &str, username: &str) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user SET username = ? WHERE user_id = ?"#, username, user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn get_description(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT description FROM user WHERE user_id = ?"#, user_id
+    )
+    .fetch_optional(pool)
+    .await
+    .map(|opt| opt.flatten())
+}
+
+pub async fn set_new_description(pool: &MySqlPool, user_id: &str, description: &str) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user SET description = ? WHERE user_id = ?"#, description, user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT password FROM user WHERE user_id = ?"#, user_id
+    )
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn set_new_password(pool: &MySqlPool, user_id: &str, password: &str) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user SET password = ? WHERE user_id = ?"#, password, user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn set_notification_preferences(pool: &MySqlPool, user_id: &str, notif_prefs: &Value) 
+-> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user SET notification_preferences = ? WHERE user_id = ?"#,
+        SqlxJson(notif_prefs),
+        user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
 }
