@@ -126,4 +126,4 @@ describe session;
 describe user;
 				
 alter table user 
-add column new_chat_availability ENUM('everyone', 'friends only') default 'everyone'
+add column new_chat_availability ENUM('everyone', 'friends only') default 'everyone';

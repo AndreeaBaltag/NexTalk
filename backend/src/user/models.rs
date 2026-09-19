@@ -8,7 +8,10 @@ pub struct GlobalUserInfo {
     pub preferences: SqlxJson<Value>,
     pub description: Option<String>,
     pub phone_number: Option<String>,
-    pub notification_preferences: SqlxJson<Value>
+    pub notification_preferences: SqlxJson<Value>,
+    pub global_conversation_autodelete: bool,
+    pub global_conversation_autodelete_message: String,
+    pub new_chat_availability: String,
 }
 
 pub struct UserProfile {
@@ -16,7 +19,10 @@ pub struct UserProfile {
     pub description: Option<String>, 
     pub phone_number: Option<String>,
     pub preferences: SqlxJson<Value>,
-    pub notification_preferences: SqlxJson<Value>
+    pub notification_preferences: SqlxJson<Value>,
+    pub global_conversation_autodelete: bool,
+    pub global_conversation_autodelete_message: String,
+    pub new_chat_availability: String,
 }
 
 #[derive(Deserialize)]
@@ -36,8 +42,27 @@ pub struct ChangePasswordRequest {
 
 #[derive(Deserialize)]
 pub struct NotifSettingsRequest {
-    pub mute_all_messages: bool,
-    pub mute_group_messages: bool,
-    pub mute_all_calls: bool,
-    pub mute_group_calls: bool
+    pub muteAllMessages: bool,
+    pub muteGroupMessages: bool,
+    pub muteAllCalls: bool,
+    pub muteGroupCalls: bool
+}
+
+#[derive(Deserialize)]
+pub struct ChangeThemeRequest {
+    pub dataPalette: i16,
+    pub defaultFont: String,
+    pub defaultPatternBackground: String,
+    pub customBgEnabled: bool,
+    pub customPaletteEnabled: bool,
+    pub customColors: Value, 
+}
+
+#[derive(Deserialize)] 
+pub struct GlobalConvSettings {
+    pub newConvRequests: String,
+    #[serde(default)]
+    pub autoDeleteOnMessage: bool,
+    #[serde(default)]
+    pub autoDeleteMessage: String,
 }

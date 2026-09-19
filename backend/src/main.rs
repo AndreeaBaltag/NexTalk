@@ -14,7 +14,7 @@ use crate::{
     auth::auth_handler::{ handle_login, handle_logout, handle_register, delete_account }, 
     user::user_handler::{ 
         change_username, change_password, change_description, change_notification_settings,
-        get_user_context 
+        get_user_context , change_theme, change_global_conversation_settings
     },
 };
 use crate::state::AppState;
@@ -55,6 +55,8 @@ async fn main() {
             .route("/api/user/change_description", post(change_description))
             .route("/api/user/change_password", post(change_password))
             .route("/api/user/change_notification_settings", post(change_notification_settings))
+            .route("/api/user/change_theme", post(change_theme))
+            .route("/api/user/global_conversation_preferences", post(change_global_conversation_settings))
             .layer(cors)
             .with_state(state);
 

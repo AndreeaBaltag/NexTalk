@@ -115,29 +115,40 @@ export default function Login() {
     const handleKeyDown = (e) => { if (e.key === "Enter") login() }
 
     const login = async () => {
-        if (!loginCredentials.email || !loginCredentials.password) {
+        const rawEmail = loginCredentials.email || "".trim().toLowerCase()
+        const rawPassword = loginCredentials.password || "".trim()
+
+        if (!rawEmail || !rawPassword) {
             setErrorMessage("Please fill out all the fields")
             return
         }
+
+        const emailRegex = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/
+        if (!emailRegex.test(rawEmail)) {
+            setErrorMessage("Please enter a valid email format")
+            return
+        }
+
+        const payload = { email: rawEmail, password: rawPassword }
 
         let response = await customFetch("https://192.168.1.176:3000/api/auth/login", {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify(loginCredentials)
-        })
+            body: JSON.stringify(payload)
+        });
 
         let data = await response.json()
         setErrorMessage(data.message)
 
         if (response.status === 200 || data.status === 200) {
             setIsLogged("true")
-            navigate("/")                 
+            navigate("/")                
         } 
     }
 
     return (
-        <div className={`container-style ${themePreferences.defaultPatternBackground}`}>
+        <div className={`container-style ${themePreferences.defaultPatternBackground || "bg1"}`}>
             <div className="chat-content">
                 <div className="formContainer" onKeyDown={handleKeyDown}>
                     <h1 className="cursive">Welcome back!</h1>

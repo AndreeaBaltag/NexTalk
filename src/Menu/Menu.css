@@ -524,7 +524,7 @@
 .contactOptionsBtn:hover {color: var(--c2); opacity: 1;}
 .listItem:hover .contactOptionsBtn {visibility: visible;}
 
-#savedMessages {width: 100%; top: -100%;}
+#savedMessages {width: calc(100% - 70px); top: -100%;}
 
 .menuList.settingsList svg {
     width: 24px; height: 24px;

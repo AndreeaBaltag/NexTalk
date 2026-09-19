@@ -267,12 +267,15 @@ export default function NotificationSettings() {
                 </div>
             </div>
 
+            {errorMessage && <h2 style={{color: "rgb(255, 67, 67)"}}>{errorMessage}</h2>}
+            
             <button className="saveProfileBtn" 
                 style={{ marginTop: "30px" }}
                 onClick={() => updateProfileNotificationSettings()}
             >
                 Save Notification Settings
             </button>
+
         </div>
     )
 >>>>>>> 3594fcd8c367005f0c818911c21187dd8b57d59e

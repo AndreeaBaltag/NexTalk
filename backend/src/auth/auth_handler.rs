@@ -1,5 +1,5 @@
 use axum::{Json, extract::State, http::StatusCode};
-use axum_extra::extract::cookie::{Cookie, CookieJar};
+use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 
 use uuid::Uuid;
 
@@ -64,28 +64,19 @@ pub async fn handle_register(State(state): State<AppState>, Json(payload): Json<
     );
 }
 
-pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) -> (StatusCode, CookieJar, Json<ApiResponse>) {
-
-    let session_id = extract_cookie(&jar);
-    if session_id.is_none() {
-        return (
-            StatusCode::UNAUTHORIZED,
-            jar,
-            Json(ApiResponse::error("Not authenticated")),
-        );
-    }
-    let session_id = session_id.unwrap();
-
-    let result = expire_session(&state.pool, &session_id).await;
-
-    if let Err(err) = result {
-        let (status, body) = handle_database_error(&err);
-        return (status, jar, body);
+pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) 
+-> (StatusCode, CookieJar, Json<ApiResponse>) {
+    if let Some(session_id) = extract_cookie(&jar) {
+        let _ = expire_session(&state.pool, &session_id).await;
+        state.logged_users.lock().unwrap().remove(&session_id);
     }
 
-    state.logged_users.lock().unwrap().remove(&session_id);
+    let mut removal_cookie = Cookie::from("session_id");
+    removal_cookie.set_path("/");
+    removal_cookie.set_secure(true);
+    removal_cookie.set_same_site(SameSite::None);
 
-    let jar = jar.remove(Cookie::from("session_id"));
+    let jar = jar.remove(removal_cookie);
 
     return (
         StatusCode::OK,

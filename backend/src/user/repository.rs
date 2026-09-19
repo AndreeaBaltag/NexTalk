@@ -6,7 +6,13 @@ use crate::user::models::UserProfile;
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
         UserProfile,
-        r#"SELECT username, description, phone_number, preferences as "preferences!: SqlxJson<Value>", notification_preferences as "notification_preferences!: SqlxJson<Value>" 
+        r#"SELECT 
+            username, description, phone_number, 
+            preferences as "preferences!: SqlxJson<Value>", 
+            notification_preferences as "notification_preferences!: SqlxJson<Value>",
+            COALESCE(global_conversation_autodelete, 0) as "global_conversation_autodelete!: bool", 
+            COALESCE(global_conversation_autodelete_message, '') as "global_conversation_autodelete_message!",
+            COALESCE(new_chat_availability, 'everyone') as "new_chat_availability!"
         FROM user WHERE user_id = ?"#,
         user_id
     )
@@ -75,6 +81,45 @@ pub async fn set_notification_preferences(pool: &MySqlPool, user_id: &str, notif
         r#"UPDATE user SET notification_preferences = ? WHERE user_id = ?"#,
         SqlxJson(notif_prefs),
         user_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn set_theme_preferences(pool: &MySqlPool, user_id: &str, theme_prefs: &Value) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+            r#"UPDATE user SET preferences = ? WHERE user_id = ?"#,
+            SqlxJson(theme_prefs), user_id
+        )
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn set_global_conversation_preferences(
+    pool: &MySqlPool, user_id: &str, 
+    new_conv_requests: &str, auto_delete_on_message: bool, auto_delete_message: &str) 
+-> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"UPDATE user 
+           SET global_conversation_autodelete = ?, 
+               global_conversation_autodelete_message = ?, 
+               new_chat_availability = ? 
+           WHERE user_id = ?"#,
+        auto_delete_on_message, auto_delete_message, new_conv_requests, user_id                
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn delete_acc(pool: &MySqlPool, user_id: &str) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        r#"DELETE FROM user WHERE user_id = ?"#, user_id
     )
     .execute(pool)
     .await?;

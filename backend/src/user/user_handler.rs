@@ -3,11 +3,13 @@ use axum_extra::extract::cookie::CookieJar;
 
 use crate::state::AppState;
 use crate::user::models::{
-    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, GlobalUserInfo, NotifSettingsRequest
+    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, GlobalUserInfo, NotifSettingsRequest,
+     ChangeThemeRequest, GlobalConvSettings
 };
 use crate::user::repository::{
     get_user_data, get_username, get_description, get_password,
-    set_new_username, set_new_description, set_new_password, set_notification_preferences
+    set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
+    set_global_conversation_preferences
 };
 use crate::utilities::cookie_jar::extract_cookie;
 use crate::auth::models::ApiResponse;
@@ -33,14 +35,15 @@ pub async fn get_user_context(State(state): State<AppState>, jar: CookieJar) -> 
     };
 
     let user_info = GlobalUserInfo {
-        username: profile.username, 
+        username: profile.username, description: profile.description, phone_number: profile.phone_number,
         preferences: profile.preferences,
-        description: profile.description,
-        phone_number: profile.phone_number,
-        notification_preferences: profile.notification_preferences
+        notification_preferences: profile.notification_preferences,
+        global_conversation_autodelete: profile.global_conversation_autodelete,
+        global_conversation_autodelete_message: profile.global_conversation_autodelete_message,
+        new_chat_availability: profile.new_chat_availability,
     };
 
-    return (jar, (StatusCode::OK, Json(user_info)).into_response());
+    (jar, (StatusCode::OK, Json(user_info)).into_response())
 }
 
 pub async fn change_username(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeUsernameRequest>,) -> (CookieJar, impl IntoResponse) {
@@ -193,8 +196,8 @@ pub async fn change_notification_settings(State(state): State<AppState>, jar: Co
     };
 
     let new_notif_prefs = serde_json::json!({
-        "muteAllMessages": payload.mute_all_messages, "muteGroupMessages": payload.mute_group_messages,
-        "muteAllCalls": payload.mute_all_calls, "muteGroupCalls": payload.mute_group_calls,
+        "muteAllMessages": payload.muteAllMessages, "muteGroupMessages": payload.muteGroupMessages,
+        "muteAllCalls": payload.muteAllCalls, "muteGroupCalls": payload.muteGroupCalls,
     });
 
     match set_notification_preferences(&state.pool, &user_id, &new_notif_prefs).await {
@@ -213,3 +216,66 @@ pub async fn change_notification_settings(State(state): State<AppState>, jar: Co
     }
 }
 
+pub async fn change_theme(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeThemeRequest>) 
+-> (CookieJar, impl IntoResponse) {
+    let Some(session_id) = extract_cookie(&jar) else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
+    };
+
+    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
+    };
+
+    let new_theme_prefs = serde_json::json!({
+        "dataPalette": payload.dataPalette, "defaultFont": payload.defaultFont,
+        "defaultPatternBackground": payload.defaultPatternBackground,
+        "customBgEnabled": payload.customBgEnabled,
+        "customPaletteEnabled": payload.customPaletteEnabled,
+        "customColors": payload.customColors
+    });
+
+    match set_theme_preferences(&state.pool, &user_id, &new_theme_prefs).await {
+        Ok(0) => (
+            jar, 
+            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
+        ),
+        Ok(_) => (
+            jar, 
+            (StatusCode::OK, Json(ApiResponse::success("Theme preferences updated successfully"))).into_response()
+        ),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
+
+pub async fn change_global_conversation_settings(State(state): State<AppState>, jar: CookieJar, 
+Json(payload): Json<GlobalConvSettings>,) 
+-> (CookieJar, impl IntoResponse) {
+    let Some(session_id) = extract_cookie(&jar) else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
+    };
+
+    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
+    };
+
+    match set_global_conversation_preferences(
+        &state.pool, &user_id, 
+        &payload.newConvRequests, payload.autoDeleteOnMessage, &payload.autoDeleteMessage
+    ).await {
+        Ok(0) => (
+            jar, 
+            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
+        ),
+        Ok(_) => (
+            jar, 
+            (StatusCode::OK, Json(ApiResponse::success("Conversation preferences updated successfully"))).into_response()
+        ),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
