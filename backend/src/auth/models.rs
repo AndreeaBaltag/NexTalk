@@ -36,3 +36,9 @@ impl ApiResponse {
         }
     }
 }
+
+
+#[derive(Deserialize)]
+pub struct DeleteAccountRequest {
+    pub password: String,
+}

@@ -36,12 +36,8 @@ pub struct ChangeDescriptionRequest {
 
 #[derive(Deserialize)]
 pub struct ChangePasswordRequest {
-    pub password: String,
-    pub confirmPassword: String,
-}
-#[derive(Deserialize)]
-pub struct DeleteAccountRequest {
-    pub password: String,
+    pub current_password: String,
+    pub new_password: String,
 }
 
 #[derive(Deserialize)]

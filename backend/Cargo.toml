@@ -16,3 +16,14 @@ axum-extra = { version = "0.10", features = ["cookie"] }
 axum-server = { version = "0.7", features = ["tls-rustls"] }
 serde_json = "1.0.151"
 time = "0.3"
+
+[lib]
+name = "backend"
+path = "src/lib.rs"
+
+[[bin]]
+name = "backend"
+path = "src/main.rs"
+
+[dev-dependencies]
+tower = "0.5.3"

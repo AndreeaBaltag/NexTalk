@@ -1,1 +1,5 @@
-/target
+*.env
+*.pem
+certs/
+target/
+/backend/target/

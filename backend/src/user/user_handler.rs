@@ -3,14 +3,13 @@ use axum_extra::extract::cookie::CookieJar;
 
 use crate::state::AppState;
 use crate::user::models::{
-    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, ChangeThemeRequest,
-    DeleteAccountRequest, GlobalUserInfo, NotifSettingsRequest, GlobalConvSettings
+    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, GlobalUserInfo, NotifSettingsRequest,
+     ChangeThemeRequest, GlobalConvSettings
 };
 use crate::user::repository::{
     get_user_data, get_username, get_description, get_password,
-    set_new_username, set_new_description, set_new_password, 
-    set_notification_preferences, set_theme_preferences, set_global_conversation_preferences,
-    delete_acc
+    set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
+    set_global_conversation_preferences
 };
 use crate::utilities::cookie_jar::extract_cookie;
 use crate::auth::models::ApiResponse;
@@ -148,21 +147,21 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
         }
     };
 
-    if verify_password(&stored_hash, &payload.confirmPassword).is_err() {
+    if verify_password(&stored_hash, &payload.current_password).is_err() {
         return (
             jar, 
             (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Incorrect password"))).into_response()
         );
     }
 
-    if verify_password(&stored_hash, &payload.password).is_ok() {
+    if verify_password(&stored_hash, &payload.new_password).is_ok() {
         return (
             jar, 
             (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New password must be different"))).into_response()
         );
     }
 
-    let new_hash = match hash_password(&payload.password) {
+    let new_hash = match hash_password(&payload.new_password) {
         Ok(hash) => hash,
         Err(_) => return (
             jar, 
@@ -273,48 +272,6 @@ Json(payload): Json<GlobalConvSettings>,)
         Ok(_) => (
             jar, 
             (StatusCode::OK, Json(ApiResponse::success("Conversation preferences updated successfully"))).into_response()
-        ),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
-    }
-}
-
-pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,) 
--> (CookieJar, impl IntoResponse) {
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
-    };
-
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
-    };
-
-    let stored_hash = match get_password(&state.pool, &user_id).await {
-        Ok(Some(hash)) => hash,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response());
-        }
-    };
-
-    if verify_password(&stored_hash, &payload.password).is_err() {
-        return (
-            jar, 
-            (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Incorrect password"))).into_response()
-        );
-    }
-
-    match delete_acc(&state.pool, &user_id).await {
-        Ok(0) => (
-            jar, 
-            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
-        ),
-        Ok(_) => (
-            jar, 
-            (StatusCode::OK, Json(ApiResponse::success("Account deleted successfully"))).into_response()
         ),
         Err(err) => {
             let (status, body) = handle_database_error(&err);

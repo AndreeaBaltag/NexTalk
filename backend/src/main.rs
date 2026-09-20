@@ -11,10 +11,10 @@ mod state;
 mod user;
 
 use crate::{
-    auth::auth_handler::{ handle_login, handle_logout, handle_register }, 
+    auth::auth_handler::{ handle_login, handle_logout, handle_register, delete_account }, 
     user::user_handler::{ 
-        change_username, change_password, change_description, change_notification_settings, change_theme,
-        change_global_conversation_settings, get_user_context, delete_account 
+        change_username, change_password, change_description, change_notification_settings,
+        get_user_context , change_theme, change_global_conversation_settings
     },
 };
 use crate::state::AppState;
@@ -48,7 +48,8 @@ async fn main() {
     let app = Router::new()
             .route("/api/auth/register", post(handle_register))
             .route("/api/auth/login", post(handle_login))
-            .route("/api/auth/logout", post(handle_logout))
+            .route("/api/auth/logout", delete(handle_logout))
+            .route("/api/auth/delete_account", delete(delete_account))
             .route("/api/user/get_user_context", get(get_user_context))
             .route("/api/user/change_username", post(change_username))
             .route("/api/user/change_description", post(change_description))
@@ -56,7 +57,6 @@ async fn main() {
             .route("/api/user/change_notification_settings", post(change_notification_settings))
             .route("/api/user/change_theme", post(change_theme))
             .route("/api/user/global_conversation_preferences", post(change_global_conversation_settings))
-            .route("/api/user/delete_account", delete(delete_account))
             .layer(cors)
             .with_state(state);
 
