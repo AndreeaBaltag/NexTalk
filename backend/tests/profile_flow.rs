@@ -1,28 +1,12 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use backend::{build_router, state::AppState};
-use sqlx::MySqlPool;
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 use tower::ServiceExt;
 
-async fn set_up_backend() -> axum::Router {
-    dotenvy::dotenv().ok();
-    let database_url =
-        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in .env file");
+mod common;
+use common::{set_up_backend};
 
-    let pool = MySqlPool::connect(&database_url)
-        .await
-        .expect("Failed to connect to the database");
 
-    let state = AppState {
-        pool,
-        logged_users: Arc::new(Mutex::new(HashMap::new())),
-    };
-    return build_router(state);
-}
-
-async fn registerUser(app: axum::Router) -> String
+async fn register_user(app: axum::Router) -> String
 {
     let payload = serde_json::json!({
         "username": "testuser",
@@ -59,7 +43,8 @@ async fn registerUser(app: axum::Router) -> String
 async fn updates_profile_phtoto() {
     let app = set_up_backend().await;
 
-    let cookie_value = registerUser(app.clone()).await;
+
+    let cookie_value = register_user(app.clone()).await;
 
     let boundary = "----testboundary1234";
     let fake_image_bytes = vec![0xFFu8, 0xD8, 0xFF, 0xE0];
@@ -72,12 +57,24 @@ async fn updates_profile_phtoto() {
     full_body.extend_from_slice(&fake_image_bytes);
     full_body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
 
-    let response = app.oneshot(Request::builder()
+    let response = app.clone().oneshot(Request::builder()
                                             .method("POST")
                                             .uri("/api/user/update_profile_photo")
                                             .header("content-type", format!("multipart/form-data; boundary={boundary}"))
-                                            .header("cookie", cookie_value)
+                                            .header("cookie", cookie_value.clone())
                                             .body(Body::from(full_body)).unwrap()).await.unwrap();
 
     assert_eq!(response.status(), StatusCode::OK);
+
+    let get_response = app
+        .oneshot(
+            Request::builder()
+            .method("GET")
+            .uri("/api/user/profile_photo")
+            .header("cookie", cookie_value)
+            .body(Body::empty())
+            .unwrap()).await.unwrap();
+
+    assert_eq!(get_response.status(), StatusCode::OK);
 }
+

@@ -1,17 +1,24 @@
 pub mod auth;
-pub mod utilities;
 pub mod state;
 pub mod user;
+pub mod utilities;
 
-use axum::{routing::{post, delete, get}, Router};
-use crate::auth::auth_handler::{handle_register, handle_login, handle_logout, delete_account};
-use crate::user::{user_handler::{
-    get_user_context, change_username, change_password, change_description, change_notification_settings
-}, profile_photo::set_profile_photo};
+use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
 use crate::state::AppState;
+use crate::user::{
+    profile_photo::{get_profile_photo, set_profile_photo},
+    user_handler::{
+        change_description, change_notification_settings, change_password, change_username,
+        get_user_context, change_theme, change_global_conversation_settings
+    },
+};
+use axum::{
+    Router,
+    routing::{delete, get, post},
+};
 
 pub fn build_router(state: AppState) -> Router {
-    Router::new()
+    return Router::new()
         .route("/api/auth/register", post(handle_register))
         .route("/api/auth/login", post(handle_login))
         .route("/api/auth/logout", delete(handle_logout))
@@ -20,7 +27,16 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/change_username", post(change_username))
         .route("/api/user/change_description", post(change_description))
         .route("/api/user/change_password", post(change_password))
-        .route("/api/user/change_notification_settings", post(change_notification_settings))
+        .route(
+            "/api/user/change_notification_settings",
+            post(change_notification_settings),
+        )
+        .route("/api/user/change_theme", post(change_theme))
+        .route(
+            "/api/user/global_conversation_preferences",
+            post(change_global_conversation_settings),
+        )
         .route("/api/user/update_profile_photo", post(set_profile_photo))
-        .with_state(state)
+        .route("/api/user/profile_photo", get(get_profile_photo))
+        .with_state(state);
 }

@@ -1,3 +1,4 @@
+use argon2::password_hash::ParamsString;
 use axum::extract::Multipart;
 use std::path::PathBuf;
 use tokio::fs;
@@ -8,6 +9,11 @@ pub enum UploadError {
     ReadFailed,
     MissingField,
     UnsupportedType
+}
+
+pub enum FetchFileError {
+    NotFound,
+    ReadFailed,
 }
 
 pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &str, destination: &str, max_size: usize, allowed_types: &[(&str, &str)]) 
@@ -40,4 +46,20 @@ pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &
     return Err(UploadError::MissingField);
 
 
+}
+
+
+pub async fn get_file(file_name:&str, destination: &str, allowed_types: &[(&str, &str)]) -> Result<(Vec<u8>, String), FetchFileError> {
+   
+    println!("get_file: looking for file_name={:?}, destination={:?}", file_name, destination);
+
+    for (content_type, extension) in allowed_types {
+        let path = PathBuf::from(destination).join(format!("{}.{}", file_name, extension));
+
+        if fs::metadata(&path).await.is_ok() {
+        let bytes = fs::read(&path).await.map_err(|_| FetchFileError::ReadFailed)?;
+        return Ok((bytes, content_type.to_string()));
+        }
+    }
+    return Err(FetchFileError::NotFound);
 }
