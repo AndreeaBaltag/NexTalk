@@ -44,22 +44,34 @@ pub async fn handle_login(State(state): State<AppState>, jar: CookieJar, Json(pa
     return (StatusCode::OK, jar, Json(ApiResponse::success("login successful")));
 }
 
-pub async fn handle_register(State(state): State<AppState>, Json(payload): Json<RegisterRequest>) -> (StatusCode, Json<ApiResponse>) {
+pub async fn handle_register(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<RegisterRequest>) -> (StatusCode, CookieJar, Json<ApiResponse>) {
     
     let user_id = Uuid::new_v4().to_string();
+    let session_id = Uuid::new_v4().to_string();
+
     let password_hash: String = match hash_password(&payload.password) {
         Ok(hash) => hash,
-        Err(err) => return handle_hash_error(&err),
+        Err(err) => {
+            let (status, body) = handle_hash_error(&err);
+            return (status, jar, body);
+        }
     };
 
-    let result = insert_user(&state.pool, &user_id, &password_hash, &payload.username, &payload.phone_number, &payload.email).await;
+
+    let result = insert_user(&state.pool, &user_id, &password_hash, &payload.username, &payload.phone_number, &payload.email, &session_id).await;
 
     if let Err(err) = result {
-        return handle_database_error(&err);
+        let (status, body) = handle_database_error(&err);
+         return (status, jar, body);
     }
 
+    let cookie = create_cookie(session_id.clone());
+    let jar = jar.add(cookie);
+
+    state.logged_users.lock().unwrap().insert(session_id.clone(), user_id.clone());
+
     return (
-        StatusCode::CREATED,
+        StatusCode::CREATED, jar,
         Json(ApiResponse::success("user registered successfully")),
     );
 }
