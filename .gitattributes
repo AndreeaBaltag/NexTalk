@@ -1,0 +1,4 @@
+# .gitattributes
+assets/*.svg binary
+*.png binary
+*.jpg binary

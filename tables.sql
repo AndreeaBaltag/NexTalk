@@ -127,3 +127,5 @@ describe user;
 				
 alter table user 
 add column new_chat_availability ENUM('everyone', 'friends only') default 'everyone';
+
+DELETE FROM user WHERE email like 'test'
