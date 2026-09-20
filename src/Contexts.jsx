@@ -63,7 +63,20 @@ export function ThemeProvider({ children }) {
 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme)
-        document.getElementById('root').setAttribute("data-palette", themePreferences.dataPalette || 1)
+        const root = document.getElementById('root')
+
+        if (root) {
+            root.setAttribute("data-palette", themePreferences.dataPalette || 1)
+
+            if (themePreferences?.customPaletteEnabled && Array.isArray(themePreferences?.customColors)) 
+                themePreferences.customColors.forEach((color, index) => {
+                    root.style.setProperty(`--c${index + 1}`, color)
+                })
+            else 
+                ['--c1', '--c2', '--c3', '--c4', '--c5'].forEach(varName => {
+                    root.style.removeProperty(varName)
+                })
+        }
         localStorage.setItem("theme", theme)
     }, [theme, themePreferences])
 
