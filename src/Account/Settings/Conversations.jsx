@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useState, useEffect } from "react"
 
 import { useTheme, customFetch } from "../../Contexts.jsx"
@@ -35,9 +34,9 @@ export default function ConversationSettings() {
         bg: getBgIndex(themePreferences?.defaultPatternBackground),
         palette: themePreferences?.dataPalette || themePreferences?.["data-palette"] || 1,
         font: getFontValue(themePreferences?.defaultFont),
-        customBgEnabled: false,
-        customPaletteEnabled: false,
-        customColors: ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
+        customBgEnabled: themePreferences?.customBgEnabled || false,
+        customPaletteEnabled: themePreferences?.customPaletteEnabled || false,
+        customColors: themePreferences?.customColors || ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
     })
 
     useEffect(() => {
@@ -46,7 +45,10 @@ export default function ConversationSettings() {
                 ...prev,
                 bg: getBgIndex(themePreferences.defaultPatternBackground),
                 palette: themePreferences.dataPalette || themePreferences["data-palette"] || 1,
-                font: getFontValue(themePreferences.defaultFont)
+                font: getFontValue(themePreferences.defaultFont),
+                customBgEnabled: themePreferences.customBgEnabled || false,
+                customPaletteEnabled: themePreferences.customPaletteEnabled || false,
+                customColors: themePreferences.customColors || ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
             }))
     }, [themePreferences])
 
@@ -115,9 +117,7 @@ export default function ConversationSettings() {
 
         let data = await response.json()
 
-        if (response.status === 200 || data.status === 200) {
-            setThemePreferences(updatedPreferences)
-        }
+        if (response.status === 200 || data.status === 200) setThemePreferences(updatedPreferences)
     }
 
     const selectStyle = {
@@ -189,7 +189,15 @@ export default function ConversationSettings() {
             <h1 style={{marginTop: "37px"}}>Default chat theme</h1>
 
             <div id="visualSettings">
-                <div id="imageOptions" className={`palette-${themeData.palette}`}>
+                <div id="imageOptions" className={!themeData.customPaletteEnabled ? `palette-${themeData.palette}` : ''}
+                    style={themeData.customPaletteEnabled ? {
+                        '--c1': themeData.customColors[0],
+                        '--c2': themeData.customColors[1],
+                        '--c3': themeData.customColors[2],
+                        '--c4': themeData.customColors[3],
+                        '--c5': themeData.customColors[4]
+                    } : {}}
+                >
                     <div className="bgGrid">
                         {backgrounds.map((bg, index) => (
                             <div 

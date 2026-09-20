@@ -1,3 +1,5 @@
+import { useTheme } from "../Contexts.jsx"
+
 import "./Menu.css"
 
 export default function SavedMessages() {
