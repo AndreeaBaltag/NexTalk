@@ -1,26 +1,11 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use backend::{build_router, state::AppState};
-use sqlx::MySqlPool;
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 use tower::ServiceExt;
 
-async fn set_up_backend() -> axum::Router {
-    dotenvy::dotenv().ok();
-    let database_url =
-        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in .env file");
 
-    let pool = MySqlPool::connect(&database_url)
-        .await
-        .expect("Failed to connect to the database");
+mod common;
+use common::{ set_up_backend };
 
-    let state = AppState {
-        pool,
-        logged_users: Arc::new(Mutex::new(HashMap::new())),
-    };
-    return build_router(state);
-}
 
 #[tokio::test]
 async fn registers_user() {

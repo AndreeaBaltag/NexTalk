@@ -1,24 +1,16 @@
-use axum::{Router, extract::DefaultBodyLimit, http::{HeaderValue, Method, header}, routing::{delete, get, post}};
+use axum::{extract::DefaultBodyLimit, http::{HeaderValue, Method, header}};
 use sqlx::MySqlPool;
 use tower_http::cors::CorsLayer;
 use axum_server::tls_rustls::RustlsConfig;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use backend::{build_router, state::AppState};
 
 mod auth;
 mod utilities;
 mod state;
 mod user;
 
-use crate::{
-    auth::auth_handler::{ handle_login, handle_logout, handle_register, delete_account }, 
-    user::user_handler::{ 
-        change_username, change_password, change_description, change_notification_settings,
-        get_user_context , change_theme, change_global_conversation_settings
-    },
-    user::profile_photo::{ set_profile_photo }
-};
-use crate::state::AppState;
 
 
 #[tokio::main]
@@ -46,23 +38,9 @@ async fn main() {
 
     let state = AppState { pool, logged_users: Arc::new(Mutex::new(HashMap::new()))};
 
-    let app = Router::new()
-            .route("/api/auth/register", post(handle_register))
-            .route("/api/auth/login", post(handle_login))
-            .route("/api/auth/logout", delete(handle_logout))
-            .route("/api/auth/delete_account", delete(delete_account))
-            
-            .route("/api/user/get_user_context", get(get_user_context))
-            .route("/api/user/change_username", post(change_username))
-            .route("/api/user/change_description", post(change_description))
-            .route("/api/user/change_password", post(change_password))
-            .route("/api/user/change_notification_settings", post(change_notification_settings))
-            .route("/api/user/change_theme", post(change_theme))
-            .route("/api/user/global_conversation_preferences", post(change_global_conversation_settings))
-            .route("/api/user/update_profile_photo", post(set_profile_photo))
-            .layer(DefaultBodyLimit::max(55 * 1024 * 1024))
-            .layer(cors)
-            .with_state(state);
+    let app = build_router(state)
+            .layer(DefaultBodyLimit::max(50 * 1024 * 1024))
+            .layer(cors);
 
     let path = std::env::var("KEY_PATH").expect("KEY_PATH must be set in .env file");
 
@@ -79,9 +57,8 @@ async fn main() {
     .await
     .unwrap();
     
-    
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").
-                    await.unwrap();
+        await.unwrap();
 
     println!("The server is running");
     axum::serve(listener, app).await.unwrap();
