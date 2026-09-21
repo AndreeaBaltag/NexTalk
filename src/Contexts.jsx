@@ -42,15 +42,33 @@ const getLoggedUserData = async () => {
         console.error("Server error:", response.status)
         return null 
     }
+    let generalData = await response.json()
     
-    let data = await response.json()
-    if (data.status === 200 || data.username) return {
-        username: data.username, phone_number: data.phone_number, description: data.description,
-        preferences: data.preferences,
-        notificationPreferences: data.notification_preferences,
-        global_conversation_autodelete: data.global_conversation_autodelete,
-        global_conversation_autodelete_message: data.global_conversation_autodelete_message,
-        new_chat_availability: data.new_chat_availability
+    // Variabilă locală în loc de useState
+    let profilePhotoUrl = ""
+    try {
+        let imgResponse = await customFetch("https://192.168.1.176:3000/api/user/profile_photo", {
+            method: "GET",
+            credentials: "include"
+        })
+        if (imgResponse.ok) {
+            const imageBlob = await imgResponse.blob()
+            profilePhotoUrl = URL.createObjectURL(imageBlob)
+        }
+    } catch (err) {
+        console.error("Failed to fetch profile photo:", err)
+    }
+
+    if (generalData.status === 200 || generalData.username) return {
+        username: generalData.username, 
+        phone_number: generalData.phone_number, 
+        description: generalData.description,
+        preferences: generalData.preferences,
+        notificationPreferences: generalData.notification_preferences,
+        global_conversation_autodelete: generalData.global_conversation_autodelete,
+        global_conversation_autodelete_message: generalData.global_conversation_autodelete_message,
+        new_chat_availability: generalData.new_chat_availability,
+        profile_photo: profilePhotoUrl
     }      
     return null
 }
@@ -87,7 +105,14 @@ export function ThemeProvider({ children }) {
     const [isLogged, setIsLogged] = useState(() => {
         return localStorage.getItem("isLogged") || null
     })
-    const [userInfo, setUserInfo] = useState({username: "", phone_number: "", description: ""})
+    
+    // Adăugat profile_photo în starea inițială
+    const [userInfo, setUserInfo] = useState({
+        username: "", 
+        phone_number: "", 
+        description: "", 
+        profile_photo: ""
+    })
 
     useEffect(() => {
         if (isLogged == "true") {
@@ -98,13 +123,16 @@ export function ThemeProvider({ children }) {
                 
                 if (userDataObj) {
                     setUserInfo({
-                        username: userDataObj.username, phone_number: userDataObj.phone_number, description: userDataObj.description,
+                        username: userDataObj.username, 
+                        phone_number: userDataObj.phone_number, 
+                        description: userDataObj.description,
                         notificationPreferences: userDataObj.notificationPreferences,
                         global_conversation_autodelete: userDataObj.global_conversation_autodelete,
                         global_conversation_autodelete_message: userDataObj.global_conversation_autodelete_message,
-                        new_chat_availability: userDataObj.new_chat_availability
+                        new_chat_availability: userDataObj.new_chat_availability,
+                        profile_photo: userDataObj.profile_photo
                     })
-                    setThemePreferences(userDataObj.preferences || {dataPallette: 1, defaultFont: "font1"})
+                    setThemePreferences(userDataObj.preferences || {dataPalette: 1, defaultFont: "font1"})
                 } else {
                     let response = await customFetch("https://192.168.1.185:3000/api/auth/logout", {
                         method: "DELETE",
@@ -116,7 +144,7 @@ export function ThemeProvider({ children }) {
                     if (data.status === 200 || response.status === 200) {
                         setIsLogged(false)
                         localStorage.removeItem("isLogged")
-                        navigate("/login")
+                        window.location.href = "/login"
                     }
                 }
             }

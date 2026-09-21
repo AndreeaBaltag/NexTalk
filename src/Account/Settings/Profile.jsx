@@ -2,7 +2,6 @@ import { useState, useEffect } from "react"
 
 import { customFetch, useTheme } from "../../Contexts"
 
-import Test from "../../assets/Test.jpg"
 import Check from "../../assets/icons/Check.svg?react"
 import ChangePhoto from "../../assets/icons/ChangePhoto.svg?react"
 
@@ -109,13 +108,23 @@ export default function Profile() {
         const formData = new FormData()
         formData.append("photo", file)
 
-        let response = await customFetch("https://192.168.1.176:3000/api/user/update_profile_photo", {
-            method: "POST",
-            credentials: "include",
-            body: formData
-        })
-        const data = await response.json()
-        console.log(data)
+        try {
+            let response = await customFetch("https://192.168.1.176:3000/api/user/update_profile_photo", {
+                method: "POST",
+                credentials: "include",
+                body: formData
+            })
+
+            if (response.ok) {
+                const newPhotoUrl = URL.createObjectURL(file)
+
+                setUserInfo(prev => ({
+                    ...prev, profile_photo: newPhotoUrl
+                }))
+            } else setErrorMessage("Failed to upload profile photo")
+        } catch (err) {
+            setErrorMessage("Server connection error")
+        }
     }
 
     return (
@@ -124,7 +133,7 @@ export default function Profile() {
 
             <div id="changeProfilePicture">
                 <div className="avatarWrapper" onClick={uploadPfp}>
-                    <img src={Test} alt="Profile" />
+                    <img src={userInfo.profile_photo} alt="Profile" />
 
                     <div className="photoOverlay">
                         <ChangePhoto id="changeButton" />
