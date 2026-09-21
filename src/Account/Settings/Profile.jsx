@@ -102,6 +102,22 @@ export default function Profile() {
         }
     }
 
+    const changeProfilePhoto = async (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+
+        const formData = new FormData()
+        formData.append("photo", file)
+
+        let response = await customFetch("https://192.168.1.176:3000/api/user/update_profile_photo", {
+            method: "POST",
+            credentials: "include",
+            body: formData
+        })
+        const data = await response.json()
+        console.log(data)
+    }
+
     return (
         <div className="settingsContent profileContainer">
             <h1>Profile</h1>
@@ -116,7 +132,9 @@ export default function Profile() {
                     </div>
                 </div>
 
-                <input type="file" hidden name="pfpImgInput" accept="image/png, image/jpeg" />
+                <input type="file" hidden name="pfpImgInput" accept="image/png, image/jpeg" 
+                    onChange={changeProfilePhoto}
+                />
             </div>
 
             <div className="profileFields" onKeyDown={handleKeyDown}>

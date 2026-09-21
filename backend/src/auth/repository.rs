@@ -1,12 +1,24 @@
 use sqlx::MySqlPool;
 
-pub async fn insert_user(pool: &MySqlPool, user_id:&str, password_hash:&str, username: &str, phone_number: &str, email: &str) -> Result<(),sqlx::Error>
+pub async fn insert_user(pool: &MySqlPool, user_id:&str, password_hash:&str, username: &str, phone_number: &str, email: &str, session_id: &str) -> Result<(),sqlx::Error>
 {
+    let mut tx = pool.begin().await?;
+
      sqlx::query!(
             "INSERT INTO user (user_id, username, password, phone_number, email) VALUES (?, ?, ?, ?, ?)", 
                 user_id, username, password_hash, phone_number, email)
-            .execute(pool)
+            .execute(&mut *tx)
             .await?;
+
+     sqlx::query!(
+                "INSERT INTO session (user_id, session_id) VALUES (?, ?)",
+                user_id,
+                session_id
+            )
+            .execute(&mut *tx)
+            .await?;
+
+    tx.commit().await?;
     return Ok(());
 }
 
