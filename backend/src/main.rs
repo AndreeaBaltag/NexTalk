@@ -1,4 +1,4 @@
-use axum::{http::{header, HeaderValue, Method}};
+use axum::{extract::DefaultBodyLimit, http::{HeaderValue, Method, header}};
 use sqlx::MySqlPool;
 use tower_http::cors::CorsLayer;
 use axum_server::tls_rustls::RustlsConfig;
@@ -39,6 +39,7 @@ async fn main() {
     let state = AppState { pool, logged_users: Arc::new(Mutex::new(HashMap::new()))};
 
     let app = build_router(state)
+            .layer(DefaultBodyLimit::max(5 * 1024 * 1024))  
             .layer(cors);
 
     let path = std::env::var("KEY_PATH").expect("KEY_PATH must be set in .env file");

@@ -117,12 +117,12 @@ pub async fn set_global_conversation_preferences(
     Ok(result.rows_affected())
 }
 
-pub async fn delete_acc(pool: &MySqlPool, user_id: &str) -> Result<u64, sqlx::Error> {
-    let result = sqlx::query!(
-        r#"DELETE FROM user WHERE user_id = ?"#, user_id
-    )
-    .execute(pool)
-    .await?;
 
-    Ok(result.rows_affected())
+pub async fn verify_chat_membership(pool: &MySqlPool, user_id: &str, chat_id: &str) -> Result<bool, sqlx::Error> {
+
+    let result = sqlx::query!(
+        "SELECT membership_id FROM membership WHERE chat_id = ? AND user_id = ?", chat_id, user_id)
+        .fetch_optional(pool).await?;
+
+    Ok(result.is_some())
 }

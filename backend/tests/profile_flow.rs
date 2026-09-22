@@ -43,7 +43,6 @@ async fn register_user(app: axum::Router) -> String
 async fn updates_profile_phtoto() {
     let app = set_up_backend().await;
 
-
     let cookie_value = register_user(app.clone()).await;
 
     let boundary = "----testboundary1234";
@@ -78,3 +77,41 @@ async fn updates_profile_phtoto() {
     assert_eq!(get_response.status(), StatusCode::OK);
 }
 
+
+#[tokio::test]
+async fn updates_notification_sounds() {
+    let app = set_up_backend().await;
+    let cookie_value = register_user(app.clone()).await;
+
+
+    let boundary = "----testboundary1234";
+    let fake_image_bytes = vec![0xFFu8, 0xD8, 0xFF, 0xE0];
+
+    let body = format!("--{boundary}\r\n\
+                                Content-Disposition: form-data; name=\"audio\"; filename=\"test.mp3\"\r\n\
+                                Content-Type: audio/mpeg\r\n\r\n").into_bytes();
+
+    let mut full_body = body;
+    full_body.extend_from_slice(&fake_image_bytes);
+    full_body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+
+    let response = app.clone().oneshot(Request::builder()
+                                            .method("POST")
+                                            .uri("/api/user/update_group_notifications")
+                                            .header("content-type", format!("multipart/form-data; boundary={boundary}"))
+                                            .header("cookie", cookie_value.clone())
+                                            .body(Body::from(full_body.clone())).unwrap()).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let convo_response = app.clone().oneshot(Request::builder()
+                                            .method("POST")
+                                            .uri("/api/user/update_convo_notifications")
+                                            .header("content-type", format!("multipart/form-data; boundary={boundary}"))
+                                            .header("cookie", cookie_value.clone())
+                                            .body(Body::from(full_body)).unwrap()).await.unwrap();
+
+    assert_eq!(convo_response.status(), StatusCode::OK);
+
+
+}

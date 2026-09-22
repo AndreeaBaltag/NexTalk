@@ -12,9 +12,9 @@ use crate::utilities::{
 use crate::auth::models::ApiResponse;
 
 
-pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, mut multipart: Multipart) -> (CookieJar, impl IntoResponse) {
+pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, multipart: Multipart) -> (CookieJar, impl IntoResponse) {
 
-    let (session_id, user_id) = match authorize_user(&state, &jar).await {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
         Ok(ids) => ids,
         Err((status, body)) => return (jar, (status, body).into_response())
     };
@@ -39,7 +39,7 @@ pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, mu
 
 pub async fn get_profile_photo(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
 
-    let (session_id, user_id) = match authorize_user(&state, &jar).await {
+    let (session_id, user_id) = match authorize_user(&state, &jar) {
         Ok(ids) => ids,
         Err((status, body)) => return (jar, (status, body).into_response())
     };

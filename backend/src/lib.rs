@@ -6,6 +6,8 @@ pub mod utilities;
 use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
 use crate::state::AppState;
 use crate::user::{
+    chat_backgrounds::update_chat_background,
+    notifications_sound::{ update_conversation_notification_sound, update_group_notification_sound },
     profile_photo::{get_profile_photo, set_profile_photo},
     user_handler::{
         change_description, change_notification_settings, change_password, change_username,
@@ -38,5 +40,8 @@ pub fn build_router(state: AppState) -> Router {
         )
         .route("/api/user/update_profile_photo", post(set_profile_photo))
         .route("/api/user/profile_photo", get(get_profile_photo))
+        .route("/api/user/update_group_notifications", post(update_group_notification_sound))
+        .route("/api/user/update_convo_notifications", post(update_conversation_notification_sound))
+        .route("/api/user/update_chat_background", post(update_chat_background))
         .with_state(state);
 }
