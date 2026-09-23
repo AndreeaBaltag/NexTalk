@@ -82,6 +82,33 @@ const getLoggedUserData = async () => {
     }
 }
 
+const getPrivacySettings = async () => {
+    let response = await customFetch(`https://${KEY_PATH}:3000/api/user/get_privacy_settings`, {
+            method: "GET",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include'
+        }) 
+        
+        if (!response.ok) {
+            console.error("Eroare de server:", response.status)
+            return null 
+        }
+        let notificationData = await response.json()
+
+        if (notificationData && typeof notificationData === "object") return {
+            email_visibility: notificationData.email_visibility,
+            description_visibility: notificationData.description_visibility
+        }
+}
+
+const getNotificationSounds = async () => {
+    try {
+
+    } catch(err) {
+        
+    }
+}
+
 export function ThemeProvider({ children }) {
     const [theme, setTheme] = useState(() => {
         return localStorage.getItem("theme") || "light"
@@ -122,6 +149,12 @@ export function ThemeProvider({ children }) {
         profile_photo: ""
     })
 
+    const [privacyPreferences, setPrivacyPreferences] = useState ({
+        name_visibility: "everyone", email_visibility: "everyone",
+        phone_visibility: "friends", active_visibility: "friends",
+        new_chat_availability: "friends"
+    })
+
     useEffect(() => {
         if (isLogged == "true") {
             localStorage.setItem("isLogged", "true")
@@ -137,8 +170,15 @@ export function ThemeProvider({ children }) {
                         notificationPreferences: userDataObj.notificationPreferences,
                         global_conversation_autodelete: userDataObj.global_conversation_autodelete,
                         global_conversation_autodelete_message: userDataObj.global_conversation_autodelete_message,
-                        new_chat_availability: userDataObj.new_chat_availability,
                         profile_photo: userDataObj.profile_photo
+                    })
+
+                    const privacyObject = await getPrivacySettings()
+
+                    setPrivacyPreferences({
+                        new_chat_availability: userDataObj.new_chat_availability,
+                        email_visibility: privacyObject.email_visibility,
+                        description_visibility: privacyObject.description_visibility
                     })
                     setThemePreferences(userDataObj.preferences || {dataPalette: 1, defaultFont: "font1"})
                 } else {
@@ -163,7 +203,8 @@ export function ThemeProvider({ children }) {
     return (
         <GeneralUserContext.Provider 
             value={{ theme, toggleTheme, setTheme, themePreferences, setThemePreferences,
-            isLogged, setIsLogged, userInfo, setUserInfo }}
+            isLogged, setIsLogged, userInfo, setUserInfo, privacyPreferences, setPrivacyPreferences
+         }}
         >
             {children}
         </GeneralUserContext.Provider>
