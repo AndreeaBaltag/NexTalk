@@ -3,3 +3,4 @@
 certs/
 target/
 /backend/target/
+.sqlx/

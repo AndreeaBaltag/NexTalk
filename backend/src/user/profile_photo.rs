@@ -49,8 +49,6 @@ pub async fn get_profile_photo(State(state): State<AppState>, jar: CookieJar) ->
         ("image/png", "png")
     ];
 
-    println!("get_file");
-
     match get_file(&user_id, "FileSystem/profile_photos", &ALLOWED).await {
         Ok((bytes, content_type)) => {
             let response = axum::http::Response::builder()

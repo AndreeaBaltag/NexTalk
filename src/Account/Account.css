@@ -379,6 +379,7 @@
 }
 
 .bg-preview {
+    max-width: 75px; max-height: 75px;
     aspect-ratio: 1;
     border-radius: 8px;
     background: linear-gradient(135deg, var(--c1) 10%, var(--c2) 25%, var(--c3) 50%, var(--c4) 75%, var(--c5) 100%);

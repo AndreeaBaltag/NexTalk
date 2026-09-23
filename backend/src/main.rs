@@ -3,63 +3,69 @@ use sqlx::MySqlPool;
 use tower_http::cors::CorsLayer;
 use axum_server::tls_rustls::RustlsConfig;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use backend::{build_router, state::AppState};
+use std::env;
 
 mod auth;
 mod utilities;
 mod state;
 mod user;
 
-
-
 #[tokio::main]
 async fn main() {
-
     dotenvy::dotenv().ok();
-    let database_url = std::env::var("DATABASE_URL")
-                        .expect("DATABASE_URL must be set in .env file");
+    
+    let database_url = env::var("DATABASE_URL")
+        .expect("DATABASE_URL must be set in .env file");
+        
+    let host_ip = env::var("KEY_PATH")
+        .expect("KEY_PATH must be set in .env file");
 
     let pool = MySqlPool::connect(&database_url).await
-                        .expect("Failed to connect to the database");
+        .expect("Failed to connect to the database");
 
-    println!("Database connected successfuly");
+    println!("Database connected successfully");
+
+    let http_frontend_url = format!("http://{}:5173", host_ip).parse::<HeaderValue>().unwrap();
+    let https_frontend_url = format!("https://{}:5173", host_ip).parse::<HeaderValue>().unwrap();
 
     let cors = CorsLayer::new()
-    .allow_origin([
-        "https://localhost:5173".parse::<HeaderValue>().unwrap(),
-        "http://localhost:5173".parse::<HeaderValue>().unwrap(),
-        "http://192.168.1.176:5173".parse::<HeaderValue>().unwrap(),
-        "https://192.168.1.176:5173".parse::<HeaderValue>().unwrap(),
+        .allow_origin([
+            "https://localhost:5173".parse::<HeaderValue>().unwrap(),
+            "http://localhost:5173".parse::<HeaderValue>().unwrap(),
+            http_frontend_url,
+            https_frontend_url,
         ])
-    .allow_methods([Method::GET, Method::POST, Method::OPTIONS, Method::DELETE])
-    .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
-    .allow_credentials(true);
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS, Method::DELETE])
+        .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
+        .allow_credentials(true);
 
-    let state = AppState { pool, logged_users: Arc::new(Mutex::new(HashMap::new()))};
+    let state = AppState { 
+        pool, 
+        logged_users: Arc::new(Mutex::new(HashMap::new())),
+        host_ip: host_ip.clone() 
+    };
 
     let app = build_router(state)
-            .layer(DefaultBodyLimit::max(50 * 1024 * 1024))
-            .layer(cors);
+        .layer(DefaultBodyLimit::max(50 * 1024 * 1024))
+        .layer(cors);
 
-    let path = std::env::var("KEY_PATH").expect("KEY_PATH must be set in .env file");
+    let cert_path = PathBuf::from(format!("certs/{}.pem", host_ip));
+    let key_path = PathBuf::from(format!("certs/{}-key.pem", host_ip));
 
-    let config = RustlsConfig::from_pem_file(
-                format!("certs/{}.pem", path),
-                format!("certs/{}-key.pem", path)).await.unwrap();
+    let config = RustlsConfig::from_pem_file(cert_path, key_path)
+        .await
+        .unwrap();
 
-    let addr = "0.0.0.0:3000".parse().unwrap();
+    let addr_string = format!("{}:3000", host_ip);
+    let addr = addr_string.parse::<std::net::SocketAddr>().unwrap();
 
-    println!("The server is running on {}", addr);
+    println!("The server is running on https://{}", addr_string);
 
     axum_server::bind_rustls(addr, config)
-    .serve(app.clone().into_make_service())
-    .await
-    .unwrap();
-    
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").
-        await.unwrap();
-
-    println!("The server is running");
-    axum::serve(listener, app).await.unwrap();
+        .serve(app.clone().into_make_service())
+        .await
+        .unwrap();
 }

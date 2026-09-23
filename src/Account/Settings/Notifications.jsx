@@ -5,6 +5,7 @@ import { customFetch, useTheme } from "../../Contexts.jsx"
 import "../Account.css"
 
 export default function NotificationSettings() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
     const { userInfo, setUserInfo } = useTheme()
 
     const [notificationsData, setNotificationsData] = useState(userInfo.notificationPreferences)
@@ -22,7 +23,7 @@ export default function NotificationSettings() {
     }
 
     const updateProfileNotificationSettings = async () => {
-        let response = await customFetch("https://192.168.1.176:3000/api/user/change_notification_settings", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_notification_settings`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

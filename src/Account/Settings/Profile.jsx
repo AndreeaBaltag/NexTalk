@@ -8,6 +8,7 @@ import ChangePhoto from "../../assets/icons/ChangePhoto.svg?react"
 import "../Account.css"
 
 export default function Profile() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
     const { userInfo, setUserInfo } = useTheme()
     
     const [profileData, setProfileData] = useState({
@@ -56,7 +57,7 @@ export default function Profile() {
             }
 
             try {
-                let response = await customFetch("https://192.168.1.176:3000/api/user/change_username", {
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_username`, {
                     method: "POST",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -81,7 +82,7 @@ export default function Profile() {
 
         if (isDescriptionChanged) {
             try {
-                let response = await customFetch("https://192.168.1.176:3000/api/user/change_description", {
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_description`, {
                     method: "POST",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -109,7 +110,7 @@ export default function Profile() {
         formData.append("photo", file)
 
         try {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/update_profile_photo", {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/update_profile_photo`, {
                 method: "POST",
                 credentials: "include",
                 body: formData

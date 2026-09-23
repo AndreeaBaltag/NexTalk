@@ -11,6 +11,8 @@ import User from "../assets/icons/User.svg?react"
 import "./Account.css"
 
 export default function Register() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
     const [errorMessage, setErrorMessage] = useState("")
     const [registerCredentials, setRegisterCredentials] = useState({})
     const navigate = useNavigate()
@@ -44,7 +46,7 @@ export default function Register() {
 
         const { confirmPassword, ...payload } = registerCredentials
 
-        let response = await customFetch("https://192.168.1.176:3000/api/auth/register", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/register`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -59,7 +61,7 @@ export default function Register() {
     }
 
     return (
-        <div className={`container-style ${themePreferences.defaultPatternBackground}`}>
+        <div className={`container-style ${themePreferences.defaultPatternBackground || "bg1"}`}>
             <div className="chat-content">
                 <div className="formContainer" onKeyDown={handleKeyDown}>
                     <h1 className="cursive">Create an account</h1>

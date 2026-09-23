@@ -1,4 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { configDotenv } from 'dotenv'
+
+const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
 const GeneralUserContext = createContext()
 
@@ -32,45 +35,51 @@ export const customFetch = async (url, options = {}) => {
 }
 
 const getLoggedUserData = async () => {
-    let response = await customFetch("https://192.168.1.176:3000/api/user/get_user_context", {
-        method: "GET",
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-    }) 
-    
-    if (!response.ok) {
-        console.error("Server error:", response.status)
-        return null 
-    }
-    let generalData = await response.json()
-    
-    // Variabilă locală în loc de useState
-    let profilePhotoUrl = ""
     try {
-        let imgResponse = await customFetch("https://192.168.1.176:3000/api/user/profile_photo", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/get_user_context`, {
             method: "GET",
-            credentials: "include"
-        })
-        if (imgResponse.ok) {
-            const imageBlob = await imgResponse.blob()
-            profilePhotoUrl = URL.createObjectURL(imageBlob)
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include'
+        }) 
+        
+        if (!response.ok) {
+            console.error("Eroare de server:", response.status)
+            return null 
         }
-    } catch (err) {
-        console.error("Failed to fetch profile photo:", err)
-    }
+        let generalData = await response.json(), profilePhotoUrl = ""
+        
+        try {
+            let imgResponse = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
+                method: "GET",
+                credentials: "include"
+            })
 
-    if (generalData.status === 200 || generalData.username) return {
-        username: generalData.username, 
-        phone_number: generalData.phone_number, 
-        description: generalData.description,
-        preferences: generalData.preferences,
-        notificationPreferences: generalData.notification_preferences,
-        global_conversation_autodelete: generalData.global_conversation_autodelete,
-        global_conversation_autodelete_message: generalData.global_conversation_autodelete_message,
-        new_chat_availability: generalData.new_chat_availability,
-        profile_photo: profilePhotoUrl
-    }      
-    return null
+            if (imgResponse.ok) {
+                const imageBlob = await imgResponse.blob()
+                profilePhotoUrl = URL.createObjectURL(imageBlob)
+            }
+        } catch (err) {
+            console.error("Eroare la preluarea pozei de profil:", err)
+        }
+
+        if (generalData && typeof generalData === 'object' && !generalData.error) {
+            return {
+                username: generalData.username || "", 
+                phone_number: generalData.phone_number || "", 
+                description: generalData.description || "",
+                preferences: generalData.preferences || {},
+                notificationPreferences: generalData.notification_preferences || {},
+                global_conversation_autodelete: generalData.global_conversation_autodelete || false,
+                global_conversation_autodelete_message: generalData.global_conversation_autodelete_message || false,
+                new_chat_availability: generalData.new_chat_availability ?? true,
+                profile_photo: profilePhotoUrl
+            }
+        }      
+        return null
+    } catch (error) {
+        console.error("Eroare la procesarea contextului de utilizator:", error)
+        return null
+    }
 }
 
 export function ThemeProvider({ children }) {
@@ -134,14 +143,13 @@ export function ThemeProvider({ children }) {
                     })
                     setThemePreferences(userDataObj.preferences || {dataPalette: 1, defaultFont: "font1"})
                 } else {
-                    let response = await customFetch("https://192.168.1.185:3000/api/auth/logout", {
+                    let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
                         method: "DELETE",
                         headers: { 'Content-Type': 'application/json' },
-                        credentials: 'include',
+                        credentials: 'include'
                     })
 
-                    let data = await response.json()
-                    if (data.status === 200 || response.status === 200) {
+                    if (response.ok) {
                         setIsLogged(false)
                         localStorage.removeItem("isLogged")
                         window.location.href = "/login"

@@ -12,10 +12,12 @@ export default function Account() {
     const { setUserInfo, setIsLogged } = useTheme()
 
     const [profileData, setProfileData] = useState({
-        password: "",
-        confirmPassword: "",
+        current_password: "",
+        new_password: "",
+        confirm_password: "",
         deleteAccountPassword: ""
     })
+    
     const [passwordErrorMessage, setPasswordErrorMessage] = useState({ status: 0, message: "" })
     const [deleteErrorMessage, setDeleteErrorMessage] = useState({ status: 0, message: "" })
 
@@ -26,35 +28,45 @@ export default function Account() {
     const handleKeyDown = (e) => { if (e.key === "Enter") handleChangePassword() }
 
     const handleChangePassword = async () => {
-        if (!profileData.password || !profileData.confirmPassword) {
+        if (!profileData.current_password || !profileData.new_password || !profileData.confirm_password) {
             setPasswordErrorMessage({ status: 400, message: "Please fill out all the fields" })
             return
         }
 
-        if (profileData.password !== profileData.confirmPassword) {
-            setPasswordErrorMessage({ status: 400, message: "Passwords do not match" })
+        if (profileData.new_password !== profileData.confirm_password) {
+            setPasswordErrorMessage({ status: 400, message: "New passwords do not match" })
+            return
+        }
+
+        if (profileData.current_password === profileData.new_password) {
+            setPasswordErrorMessage({ status: 400, message: "New password must be different from current password" })
             return
         }
 
         try {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/change_password", {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_password`, {
                 method: "POST",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({
-                    password: profileData.password,
-                    confirmPassword: profileData.confirmPassword
+                    current_password: profileData.current_password,
+                    new_password: profileData.new_password
                 })
             })
 
             let data = await response.json()
 
             if (response.ok) {
-                setPasswordErrorMessage({ status: 200, message: "" })
-                setProfileData(prev => ({ ...prev, password: "", confirmPassword: "" }))
+                setPasswordErrorMessage({ status: 200, message: "Password changed successfully" })
+                setProfileData(prev => ({ 
+                    ...prev, 
+                    current_password: "", 
+                    new_password: "", 
+                    confirm_password: "" 
+                }))
                 setTimeout(() => { setPasswordErrorMessage({ status: 0, message: "" }) }, 4000)
-            } else setPasswordErrorMessage({ status: response.status, message: data.message || "Failed to change password" })
-            
+            } else 
+                setPasswordErrorMessage({ status: response.status, message: data.message || "Failed to change password" })            
         } catch (err) {
             setPasswordErrorMessage({ status: 500, message: "Server connection error" })
         }
@@ -69,7 +81,7 @@ export default function Account() {
         setDeleteErrorMessage({ status: 0, message: "" })
 
         try {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/delete_account", {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/delete_account`, {
                 method: "DELETE",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -79,7 +91,7 @@ export default function Account() {
             let data = await response.json()
 
             if (response.ok) {
-                await customFetch("https://192.168.1.176:3000/api/auth/logout", {
+                await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
                     method: "POST",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -106,20 +118,34 @@ export default function Account() {
 
                     <div className="inputWrapper">
                         <input 
-                            type="password" name="password"
-                            value={profileData.password}
+                            type="password" 
+                            name="current_password"
+                            value={profileData.current_password}
                             onChange={handleChange} 
-                            placeholder="New password" maxLength="25"
+                            placeholder="Current password" 
+                            maxLength="25"
                         />
-                        {passwordErrorMessage.status === 200 && <Check style={{ color: "rgb(0, 200, 83)" }} />}
                     </div>
-                    
+
                     <div className="inputWrapper">
                         <input 
-                            type="password" name="confirmPassword"
-                            value={profileData.confirmPassword}
+                            type="password" 
+                            name="new_password"
+                            value={profileData.new_password}
                             onChange={handleChange} 
-                            placeholder="Confirm password" maxLength="25"
+                            placeholder="New password" 
+                            maxLength="25"
+                        />
+                    </div>
+
+                    <div className="inputWrapper">
+                        <input 
+                            type="password" 
+                            name="confirm_password"
+                            value={profileData.confirm_password}
+                            onChange={handleChange} 
+                            placeholder="Confirm new password" 
+                            maxLength="25"
                         />
                         {passwordErrorMessage.status === 200 && <Check style={{ color: "rgb(0, 200, 83)" }} />}
                     </div>

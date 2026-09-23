@@ -76,7 +76,7 @@ export default function ConversationSettings() {
 
     const updateAutoDelete = async () => {
         try {
-            let response = await customFetch("https://192.168.1.176:3000/api/user/global_conversation_preferences", {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/global_conversation_preferences`, {
                 method: "POST",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -108,7 +108,7 @@ export default function ConversationSettings() {
             customColors: themeData.customColors
         }
         
-        let response = await customFetch("https://192.168.1.176:3000/api/user/change_theme", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_theme`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
