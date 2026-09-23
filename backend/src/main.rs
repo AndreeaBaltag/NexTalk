@@ -65,7 +65,7 @@ async fn main() {
     println!("The server is running on https://{}", addr_string);
 
     axum_server::bind_rustls(addr, config)
-        .serve(app.clone().into_make_service())
-        .await
-        .unwrap();
+    .serve(app.clone().into_make_service())
+    .await
+    .unwrap();
 }
