@@ -115,7 +115,6 @@ export function ThemeProvider({ children }) {
         return localStorage.getItem("isLogged") || null
     })
     
-    // Adăugat profile_photo în starea inițială
     const [userInfo, setUserInfo] = useState({
         username: "", 
         phone_number: "", 
