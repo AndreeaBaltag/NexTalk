@@ -56,10 +56,4 @@ async fn main() {
     .serve(app.clone().into_make_service())
     .await
     .unwrap();
-    
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").
-        await.unwrap();
-
-    println!("The server is running");
-    axum::serve(listener, app).await.unwrap();
 }
