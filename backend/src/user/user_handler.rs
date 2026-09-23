@@ -2,19 +2,23 @@ use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use axum_extra::extract::cookie::CookieJar;
 
 use crate::state::AppState;
+
 use crate::user::models::{
-    ChangeDescriptionRequest, ChangePasswordRequest, ChangeUsernameRequest, GlobalUserInfo, NotifSettingsRequest,
-     ChangeThemeRequest, GlobalConvSettings
+    ChangeDescriptionRequest, ChangePasswordRequest, ChangeThemeRequest, ChangeUsernameRequest, GlobalConvSettings, GlobalUserInfo, NotifSettingsRequest, PrivacySettings
 };
 use crate::user::repository::{
     get_user_data, get_username, get_description, get_password,
     set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
-    set_global_conversation_preferences
+    set_global_conversation_preferences, change_privacy_settings, get_privacy_settings
 };
-use crate::utilities::cookie_jar::extract_cookie;
+use crate::utilities::{
+    cookie_jar::extract_cookie,
+    session::authorize_user,
+    crypto::{hash_password, verify_password},
+    error_handling::handle_database_error
+};
+
 use crate::auth::models::ApiResponse;
-use crate::utilities::crypto::{hash_password, verify_password};
-use crate::utilities::error_handling::handle_database_error;
 
 pub async fn get_user_context(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
     let Some(session_id) = extract_cookie(&jar) else {
@@ -251,7 +255,7 @@ pub async fn change_theme(State(state): State<AppState>, jar: CookieJar, Json(pa
 }
 
 pub async fn change_global_conversation_settings(State(state): State<AppState>, jar: CookieJar, 
-Json(payload): Json<GlobalConvSettings>,) 
+Json(payload): Json<GlobalConvSettings>) 
 -> (CookieJar, impl IntoResponse) {
     let Some(session_id) = extract_cookie(&jar) else {
         return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
@@ -278,4 +282,48 @@ Json(payload): Json<GlobalConvSettings>,)
             (jar, (status, body).into_response())
         }
     }
+}
+
+pub async fn update_privacy_settings(State(state): State<AppState>, jar: CookieJar, 
+Json(payload): Json<PrivacySettings>) -> (CookieJar, impl IntoResponse) {
+    
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+
+    match change_privacy_settings(&state.pool, &user_id, &payload.email_visibility, &payload.description_visibility).await {
+        Ok(0) => (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()),
+        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Privacy settings updated successfully"))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
+
+pub async fn fetch_privacy_settings(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
+
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let settings = match get_privacy_settings(&state.pool, &user_id).await {
+        Ok(Some(info)) => info,
+        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            return (jar, (status, body).into_response());
+        }
+    };
+
+    let info = PrivacySettings {
+        email_visibility: settings.email_visibility, 
+        description_visibility: settings.description_visibility
+    };
+
+    (jar, (StatusCode::OK, Json(info)).into_response())
+
 }

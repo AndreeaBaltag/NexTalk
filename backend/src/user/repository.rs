@@ -1,7 +1,7 @@
 use sqlx::{types::Json as SqlxJson, MySqlPool};
 use serde_json::{Value};
 
-use crate::user::models::UserProfile;
+use crate::user::models::{UserProfile, PrivacySettings, Visibility};
 
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
@@ -118,11 +118,23 @@ pub async fn set_global_conversation_preferences(
 }
 
 
-pub async fn verify_chat_membership(pool: &MySqlPool, user_id: &str, chat_id: &str) -> Result<bool, sqlx::Error> {
+pub async fn change_privacy_settings(pool: &MySqlPool, user_id: &str, email_visibility: &Visibility, description_visibility: &Visibility) -> Result<u64, sqlx::Error> {
 
     let result = sqlx::query!(
-        "SELECT membership_id FROM membership WHERE chat_id = ? AND user_id = ?", chat_id, user_id)
-        .fetch_optional(pool).await?;
+        "UPDATE user SET email_visibility = ?, description_visibility = ? WHERE user_id = ?",
+         email_visibility, description_visibility, user_id)
+         .execute(pool).await?;
 
-    Ok(result.is_some())
+    return Ok(result.rows_affected());
+}
+
+pub async fn get_privacy_settings(pool: &MySqlPool, user_id: &str) -> Result<Option<PrivacySettings>, sqlx::Error> {
+
+    sqlx::query_as!(PrivacySettings, 
+        r#"SELECT email_visibility as "email_visibility!: Visibility", 
+        description_visibility as "description_visibility!: Visibility"
+        FROM user 
+        WHERE user_id = ?"#, user_id)
+        .fetch_optional(pool).await
+
 }

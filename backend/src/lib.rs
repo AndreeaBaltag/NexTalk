@@ -11,10 +11,11 @@ use crate::user::{
     profile_photo::{get_profile_photo, set_profile_photo},
     user_handler::{
         change_description, change_notification_settings, change_password, change_username,
-        get_user_context, change_theme, change_global_conversation_settings
+        get_user_context, change_theme, change_global_conversation_settings, update_privacy_settings,
+        fetch_privacy_settings
     },
 };
-use crate::chat::{ chat_backgrounds::update_chat_background };
+use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
 
 use axum::{
     Router,
@@ -44,6 +45,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/profile_photo", get(get_profile_photo))
         .route("/api/user/update_group_notifications", post(update_group_notification_sound))
         .route("/api/user/update_convo_notifications", post(update_conversation_notification_sound))
+        .route("/api/user/change_privacy_settings", post(update_privacy_settings))
+        .route("/api/user/get_privacy_settings", get(fetch_privacy_settings))
         .route("/api/chat/update_chat_background", post(update_chat_background))
+        .route("/api/chat/get_chat_background", get(get_chat_background))
         .with_state(state);
 }

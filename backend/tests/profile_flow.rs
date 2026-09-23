@@ -3,41 +3,8 @@ use axum::http::{Request, StatusCode};
 use tower::ServiceExt;
 
 mod common;
-use common::{set_up_backend};
+use common::{set_up_backend, register_user};
 
-
-async fn register_user(app: axum::Router) -> String
-{
-    let payload = serde_json::json!({
-        "username": "testuser",
-        "password": "testpass123",
-        "phone_number": "1234567890",
-        "email": "test@example.com"
-    });
-
-    let response = app
-        .oneshot(
-            Request::builder()
-                .method("POST")
-                .uri("/api/auth/register")
-                .header("content-type", "application/json")
-                .body(Body::from(payload.to_string()))
-                .unwrap(),
-        )
-        .await
-        .unwrap();
-
-
-    let cookie_header = response
-        .headers()
-        .get("set-cookie")
-        .expect("login response should set a session cookie")
-        .to_str()
-        .unwrap()
-        .to_string();
-
-    return cookie_header.split(';').next().unwrap().to_string();
-}
 
 #[tokio::test]
 async fn updates_profile_phtoto() {
@@ -113,5 +80,49 @@ async fn updates_notification_sounds() {
 
     assert_eq!(convo_response.status(), StatusCode::OK);
 
+
+}
+
+#[tokio::test]
+async fn updates_and_retrieves_privacy_settings() {
+    
+    let app = set_up_backend().await;
+    let cookie_value = register_user(app.clone()).await;
+
+    let payload = serde_json::json!({
+        "email_visibility":"friends",
+        "description_visibility":"public"
+    });
+
+    let post_response = app.clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/user/change_privacy_settings")
+                .header("content-type", "application/json")
+                .header("cookie", cookie_value.clone())
+                .body(Body::from(payload.to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(post_response.status(), StatusCode::OK);
+
+
+    let fetch_response = app
+        .oneshot(
+            Request::builder()
+                .method("GET")
+                .uri("/api/user/get_privacy_settings")
+                .header("content-type", "application/json")
+                .header("cookie", cookie_value.clone())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(fetch_response.status(), StatusCode::OK);
 
 }
