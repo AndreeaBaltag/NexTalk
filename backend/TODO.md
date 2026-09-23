@@ -4,14 +4,19 @@
     - FileSystem/users_files/uid/custom_notification_sounds/conversations
 
 
- [ ] make an endpoint that uploads chat custom backgrounds 
+ [] make an endpoint that uploads chat custom backgrounds 
     - the folder should be named custom_backgrounds
     - FileSystem/users_files/uid/custom_backgrounds/chat_id 
+
+
+
+ [ ] make privacy settings endpoints
+      - a single endpoint that updates both fields (who can see my email and description)
 
 
 ------------------------------------------------------------------------------
 
  How the new endpoints look like:
-    - "/api/user/update_group_notifications",
+    - "/api/user/update_group_notifications",  -- formdata should be audio
     - "/api/user/update_convo_notifications",
-    - "/api/user/update_chat_background?<chat_id>"
+    - "/api/chat/update_chat_background?<chat_id>" -- formdata should be photo

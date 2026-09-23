@@ -67,7 +67,3 @@ pub struct GlobalConvSettings {
     pub autoDeleteMessage: String,
 }
 
-#[derive(Deserialize)]
-pub struct UpdateChatBackground {
-    pub chat_id: String
-}

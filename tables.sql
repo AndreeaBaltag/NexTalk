@@ -8,6 +8,10 @@ create table user  (user_id varchar(255) primary key,
                     preferences json default ('{ "data-palette": 1, "defaultFont": "font1", "defaultPatternBackground": "bg1" }'),
                     email_visibility enum('private', 'friends', 'public') default 'public',
                     description_visibility enum('private', 'friends', 'public') default 'public',
+                    new_chat_availability ENUM('everyone', 'friends only') default 'everyone',
+                    notification_preferences json default ('{"muteAllMessages": false, "muteGroupMessages": false, "muteAllCalls": false, "muteGroupCalls": false}'),
+                    global_conversation_autodelete tinyint(1),
+                    global_conversation_autodelete_message varchar(512),
 					public_key text,
                     encrypted_private_key text);
 
@@ -122,10 +126,3 @@ delete from session;
 
 describe user;
 describe session;
-
-describe user;
-				
-alter table user 
-add column new_chat_availability ENUM('everyone', 'friends only') default 'everyone';
-
-DELETE FROM user WHERE email like '%test%'

@@ -2,11 +2,11 @@ pub mod auth;
 pub mod state;
 pub mod user;
 pub mod utilities;
+pub mod chat;
 
 use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
 use crate::state::AppState;
 use crate::user::{
-    chat_backgrounds::update_chat_background,
     notifications_sound::{ update_conversation_notification_sound, update_group_notification_sound },
     profile_photo::{get_profile_photo, set_profile_photo},
     user_handler::{
@@ -14,6 +14,8 @@ use crate::user::{
         get_user_context, change_theme, change_global_conversation_settings
     },
 };
+use crate::chat::{ chat_backgrounds::update_chat_background };
+
 use axum::{
     Router,
     routing::{delete, get, post},
@@ -42,6 +44,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/profile_photo", get(get_profile_photo))
         .route("/api/user/update_group_notifications", post(update_group_notification_sound))
         .route("/api/user/update_convo_notifications", post(update_conversation_notification_sound))
-        .route("/api/user/update_chat_background", post(update_chat_background))
+        .route("/api/chat/update_chat_background", post(update_chat_background))
         .with_state(state);
 }
