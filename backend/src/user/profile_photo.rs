@@ -25,7 +25,7 @@ pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, mu
         ("image/png", "png")
     ];
 
-    match store_file(multipart,"photo", &user_id, "FileSystem/profile_photos", 5*1024*1024, &ALLOWED).await {
+    match store_file(multipart,"photo", &user_id, "FileSystem/profile_photos", 50*1024*1024, &ALLOWED).await {
         Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Profile photo updated"))).into_response()),
         Err(err) => {
             let (status, body) = map_upload_error(err);
@@ -47,7 +47,6 @@ pub async fn get_profile_photo(State(state): State<AppState>, jar: CookieJar) ->
         ("image/jpeg", "jpg"),
         ("image/png", "png")
     ];
-
 
     match get_file(&user_id, "FileSystem/profile_photos", &ALLOWED).await {
         Ok((bytes, content_type)) => {

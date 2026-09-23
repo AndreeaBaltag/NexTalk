@@ -22,11 +22,15 @@ pub async fn set_up_backend() -> axum::Router {
         .await
         .expect("Failed to connect to the database");
 
+    let host_ip = std::env::var("KEY_PATH")
+        .expect("KEY_PATH must be set in .env file");
+
     clean_test_users(&pool).await;
 
     let state = AppState {
         pool,
         logged_users: Arc::new(Mutex::new(HashMap::new())),
+        host_ip: host_ip.clone() 
     };
     return build_router(state);
 

@@ -7,12 +7,14 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
     sqlx::query_as!(
         UserProfile,
         r#"SELECT 
-            username, description, phone_number, 
+            username, 
+            description, 
+            phone_number, 
             preferences as "preferences!: SqlxJson<Value>", 
             notification_preferences as "notification_preferences!: SqlxJson<Value>",
-            COALESCE(global_conversation_autodelete, 0) as "global_conversation_autodelete!: bool", 
-            COALESCE(global_conversation_autodelete_message, '') as "global_conversation_autodelete_message!",
-            COALESCE(new_chat_availability, 'everyone') as "new_chat_availability!"
+            global_conversation_autodelete as "global_conversation_autodelete!: bool", 
+            global_conversation_autodelete_message as "global_conversation_autodelete_message!",
+            new_chat_availability as "new_chat_availability!"
         FROM user WHERE user_id = ?"#,
         user_id
     )
@@ -40,11 +42,11 @@ pub async fn set_new_username(pool: &MySqlPool, user_id: &str, username: &str) -
 
 pub async fn get_description(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
-        r#"SELECT description FROM user WHERE user_id = ?"#, user_id
+        r#"SELECT COALESCE(description, '') as "description!" FROM user WHERE user_id = ?"#, 
+        user_id
     )
     .fetch_optional(pool)
     .await
-    .map(|opt| opt.flatten())
 }
 
 pub async fn set_new_description(pool: &MySqlPool, user_id: &str, description: &str) -> Result<u64, sqlx::Error> {

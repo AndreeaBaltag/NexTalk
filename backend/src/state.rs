@@ -6,4 +6,5 @@ use sqlx::MySqlPool;
 pub struct AppState {
     pub pool: MySqlPool,
     pub logged_users: Arc<Mutex<HashMap<String, String>>>, // session_id -> user_id
+    pub host_ip: String
 }

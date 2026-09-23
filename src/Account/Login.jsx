@@ -9,6 +9,8 @@ import Password from "../assets/icons/Password.svg?react"
 import "./Account.css"
 
 export default function Login() {    
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
     const [loginCredentials, setloginCredentials] = useState({})
     const [errorMessage, setErrorMessage] = useState("")
     
@@ -42,7 +44,7 @@ export default function Login() {
 
         const payload = { email: rawEmail, password: rawPassword }
 
-        let response = await customFetch("https://192.168.1.176:3000/api/auth/login", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

@@ -76,10 +76,6 @@ pub async fn change_username(State(state): State<AppState>, jar: CookieJar, Json
     }
 
     match set_new_username(&state.pool, &user_id, &payload.username).await {
-        Ok(0) => (
-            jar, 
-            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
-        ),
         Ok(_) => (
             jar, 
             (StatusCode::OK, Json(ApiResponse::success("Username updated successfully"))).into_response()
@@ -174,10 +170,6 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
     };
 
     match set_new_password(&state.pool, &user_id, &new_hash).await {
-        Ok(0) => (
-            jar, 
-            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
-        ),
         Ok(_) => (
             jar, 
             (StatusCode::OK, Json(ApiResponse::success("Password changed successfully"))).into_response()

@@ -18,11 +18,6 @@ export default function AvatarAndActive() {
     return (
         <div id="avatarAndActive">
             <div id="userDisplay">
-                <div className="avatarWrapper">
-                    <User />
-                    <div className="activeCircle"></div>
-                </div>
-
                 <h2 className="cursive">{userInfo.username}</h2>
                 <More className={moreOpen ? "active" : ""} onClick={() => setMoreOpen(!moreOpen)}/>
             </div>

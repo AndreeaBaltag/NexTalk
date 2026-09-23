@@ -20,6 +20,7 @@ import Seen from "../assets/icons/Seen.svg?react"
 import "./Account.css"
 
 export default function Settings() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
     const { isLogged, setIsLogged } = useTheme() 
     const navigate = useNavigate()
 
@@ -31,7 +32,7 @@ export default function Settings() {
     const [openPage, setOpenPage] = useState("")
 
     const logout = async () => {
-        let response = await customFetch("https://192.168.1.185:3000/api/auth/logout", {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
             method: "DELETE",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

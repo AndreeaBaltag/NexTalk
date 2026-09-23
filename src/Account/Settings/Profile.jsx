@@ -2,13 +2,13 @@ import { useState, useEffect } from "react"
 
 import { customFetch, useTheme } from "../../Contexts"
 
-import Test from "../../assets/Test.jpg"
 import Check from "../../assets/icons/Check.svg?react"
 import ChangePhoto from "../../assets/icons/ChangePhoto.svg?react"
 
 import "../Account.css"
 
 export default function Profile() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
     const { userInfo, setUserInfo } = useTheme()
     
     const [profileData, setProfileData] = useState({
@@ -57,7 +57,7 @@ export default function Profile() {
             }
 
             try {
-                let response = await customFetch("https://192.168.1.176:3000/api/user/change_username", {
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_username`, {
                     method: "POST",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -82,7 +82,7 @@ export default function Profile() {
 
         if (isDescriptionChanged) {
             try {
-                let response = await customFetch("https://192.168.1.176:3000/api/user/change_description", {
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_description`, {
                     method: "POST",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -102,13 +102,39 @@ export default function Profile() {
         }
     }
 
+    const changeProfilePhoto = async (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+
+        const formData = new FormData()
+        formData.append("photo", file)
+
+        try {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/update_profile_photo`, {
+                method: "POST",
+                credentials: "include",
+                body: formData
+            })
+
+            if (response.ok) {
+                const newPhotoUrl = URL.createObjectURL(file)
+
+                setUserInfo(prev => ({
+                    ...prev, profile_photo: newPhotoUrl
+                }))
+            } else setErrorMessage("Failed to upload profile photo")
+        } catch (err) {
+            setErrorMessage("Server connection error")
+        }
+    }
+
     return (
         <div className="settingsContent profileContainer">
             <h1>Profile</h1>
 
             <div id="changeProfilePicture">
                 <div className="avatarWrapper" onClick={uploadPfp}>
-                    <img src={Test} alt="Profile" />
+                    <img src={userInfo.profile_photo} alt="Profile" />
 
                     <div className="photoOverlay">
                         <ChangePhoto id="changeButton" />
@@ -116,7 +142,9 @@ export default function Profile() {
                     </div>
                 </div>
 
-                <input type="file" hidden name="pfpImgInput" accept="image/png, image/jpeg" />
+                <input type="file" hidden name="pfpImgInput" accept="image/png, image/jpeg" 
+                    onChange={changeProfilePhoto}
+                />
             </div>
 
             <div className="profileFields" onKeyDown={handleKeyDown}>

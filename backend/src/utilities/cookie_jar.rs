@@ -33,4 +33,3 @@ pub fn extract_cookie(jar: &CookieJar) -> Option<String> {
 
     return Some(session_id);
 }
-

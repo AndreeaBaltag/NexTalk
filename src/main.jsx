@@ -23,7 +23,7 @@ function AppContent() {
         const root = document.getElementById('root')
         if (!root) return
 
-        root.setAttribute("data-palette", themePreferences?.dataPallette || 1)
+        root.setAttribute("data-palette", themePreferences?.dataPalette || 1)
         root.className = themePreferences?.defaultFont || "font1"
     }, [themePreferences])
 

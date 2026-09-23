@@ -49,17 +49,28 @@ pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &
 }
 
 
-pub async fn get_file(file_name:&str, destination: &str, allowed_types: &[(&str, &str)]) -> Result<(Vec<u8>, String), FetchFileError> {
-   
+pub async fn get_file(file_name: &str, destination: &str, allowed_types: &[(&str, &str)])
+-> Result<(Vec<u8>, String), FetchFileError> {
     println!("get_file: looking for file_name={:?}, destination={:?}", file_name, destination);
 
     for (content_type, extension) in allowed_types {
         let path = PathBuf::from(destination).join(format!("{}.{}", file_name, extension));
 
         if fs::metadata(&path).await.is_ok() {
-        let bytes = fs::read(&path).await.map_err(|_| FetchFileError::ReadFailed)?;
-        return Ok((bytes, content_type.to_string()));
+            match fs::read(&path).await {
+                Ok(bytes) => return Ok((bytes, content_type.to_string())),
+                Err(_) => return Err(FetchFileError::ReadFailed),
+            }
         }
     }
-    return Err(FetchFileError::NotFound);
+
+    let default_path = PathBuf::from(destination).join("Default.png");
+    if fs::metadata(&default_path).await.is_ok() {
+        match fs::read(&default_path).await {
+            Ok(bytes) => return Ok((bytes, "image/png".to_string())),
+            Err(_) => return Err(FetchFileError::ReadFailed),
+        }
+    }
+
+    Err(FetchFileError::NotFound)
 }
