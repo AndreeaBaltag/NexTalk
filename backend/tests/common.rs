@@ -1,0 +1,72 @@
+use sqlx::MySqlPool;
+use backend::{build_router, state::AppState};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use axum::body::Body;
+use axum::http::{Request};
+use tower::ServiceExt;
+
+
+async fn clean_test_users(pool: &MySqlPool) {
+    let _ = sqlx::query!("DELETE FROM user WHERE email like '%test%'")
+        .execute(pool)
+        .await;
+}
+
+pub async fn set_up_backend() -> axum::Router {
+    dotenvy::dotenv().ok();
+    let database_url =
+        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in .env file");
+
+    let pool = MySqlPool::connect(&database_url)
+        .await
+        .expect("Failed to connect to the database");
+
+    let host_ip = std::env::var("KEY_PATH")
+        .expect("KEY_PATH must be set in .env file");
+
+    clean_test_users(&pool).await;
+
+    let state = AppState {
+        pool,
+        logged_users: Arc::new(Mutex::new(HashMap::new())),
+        host_ip: host_ip.clone() 
+    };
+    return build_router(state);
+
+
+}
+
+
+pub async fn register_user(app: axum::Router) -> String
+{
+    let payload = serde_json::json!({
+        "username": "testuser",
+        "password": "testpass123",
+        "phone_number": "1234567890",
+        "email": "test@example.com"
+    });
+
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/auth/register")
+                .header("content-type", "application/json")
+                .body(Body::from(payload.to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+
+    let cookie_header = response
+        .headers()
+        .get("set-cookie")
+        .expect("login response should set a session cookie")
+        .to_str()
+        .unwrap()
+        .to_string();
+
+    return cookie_header.split(';').next().unwrap().to_string();
+}

@@ -4,7 +4,7 @@ use crate::utilities::cookie_jar::extract_cookie;
 use crate::auth::models::ApiResponse;
 use crate::state::AppState;
 
-pub async fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, String), (StatusCode, Json<ApiResponse>)> {
+pub fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, String), (StatusCode, Json<ApiResponse>)> {
     let Some(session_id) = extract_cookie(&jar) else {
          return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))));
     };

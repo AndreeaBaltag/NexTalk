@@ -59,10 +59,9 @@ async fn main() {
         .await
         .unwrap();
 
-    let addr_string = format!("{}:3000", host_ip);
-    let addr = addr_string.parse::<std::net::SocketAddr>().unwrap();
+    let addr = "0.0.0.0:3000".parse().unwrap();
 
-    println!("The server is running on https://{}", addr_string);
+    println!("The server is running on https://{}", addr);
 
     axum_server::bind_rustls(addr, config)
     .serve(app.clone().into_make_service())

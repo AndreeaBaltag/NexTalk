@@ -66,3 +66,14 @@ pub struct GlobalConvSettings {
     #[serde(default)]
     pub autoDeleteMessage: String,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
+#[serde(rename_all = "lowercase")]
+pub enum Visibility { Private, Friends, Public }
+
+#[derive(Deserialize, Serialize)]
+pub struct PrivacySettings {
+    pub email_visibility: Visibility, 
+    pub description_visibility: Visibility
+}

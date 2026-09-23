@@ -1,5 +1,5 @@
 use axum::{http::StatusCode, Json};
-use crate::auth::models::ApiResponse;
+use crate::{auth::models::ApiResponse, utilities::file_handling::{ UploadError, FetchFileError }};
 
 pub fn handle_database_error(err: &sqlx::Error) -> (StatusCode, Json<ApiResponse>) {
     eprintln!("Database error : {}", err);
@@ -36,4 +36,22 @@ pub fn handle_hash_error(err: &argon2::password_hash::Error) -> (StatusCode, Jso
         StatusCode::INTERNAL_SERVER_ERROR,
         Json(ApiResponse::error("Failed to process security credentials")),
     )
+}
+
+
+pub fn map_upload_error(err: UploadError) -> (StatusCode, Json<ApiResponse>) {
+    match err {
+        UploadError::MissingField => (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Missing file"))),
+        UploadError::ReadFailed => (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Failed to read file"))),
+        UploadError::TooLarge => (StatusCode::PAYLOAD_TOO_LARGE, Json(ApiResponse::error("File too large"))),
+        UploadError::WriteFailed => (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to store the file"))),
+        UploadError::UnsupportedType => (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Unsupported file type"))),
+    }
+}
+
+pub fn map_fetch_error(err: FetchFileError) -> (StatusCode, Json<ApiResponse>) {
+    match err {
+        FetchFileError::NotFound => (StatusCode::NOT_FOUND, Json(ApiResponse::error("File not found"))),
+        FetchFileError::ReadFailed => (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to read file"))),
+    }
 }
