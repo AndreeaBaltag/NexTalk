@@ -34,7 +34,7 @@ pub async fn update_chat_background(State(state): State<AppState>, Query(params)
 
     let destination = format!("FileSystem/user_files/{}/custom_backgrounds", user_id);
 
-    const ALLOWED: [(&str, &str); 2] =[
+    const ALLOWED: [(&str, &str); 2] = [
         ("image/jpeg", "jpg"),
         ("image/png", "png")
     ];
