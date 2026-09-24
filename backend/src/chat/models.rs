@@ -6,3 +6,5 @@ use serde_json::Value;
 pub struct ChatBackgroundRequest {
     pub chat_id: String
 }
+
+
