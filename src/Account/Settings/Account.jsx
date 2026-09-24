@@ -164,12 +164,12 @@ export default function Account() {
                 <h2>Your statistics</h2>
                 
                 <div id="profileStatistics">
-                    <h3>Messages sent: <span style={{ fontWeight: "300", marginLeft: "5px" }}>3</span></h3>
-                    <h3>Messages received: <span style={{ fontWeight: "300", marginLeft: "5px" }}>4</span></h3>
-                    <h3>Reacted to messages: <span style={{ fontWeight: "300", marginLeft: "5px" }}>5</span></h3>
-                    <h3>Reactions received: <span style={{ fontWeight: "300", marginLeft: "5px" }}>6</span></h3>
-                    <h3>Contacts: <span style={{ fontWeight: "300", marginLeft: "5px" }}>2</span></h3>
-                    <h3>Chats most with: <span style={{ fontWeight: "300", marginLeft: "5px" }}>Gigel calu (@gigelcalu)</span></h3>
+                    <h3 className="statPair"><span className="statLabel">Messages sent:</span><span className="statValue">3</span></h3>
+                    <h3 className="statPair"><span className="statLabel">Messages received:</span><span className="statValue">4</span></h3>
+                    <h3 className="statPair"><span className="statLabel">Reacted to messages:</span><span className="statValue">5</span></h3>
+                    <h3 className="statPair"><span className="statLabel">Reactions received:</span><span className="statValue">6</span></h3>
+                    <h3 className="statFull">Contacts: <span className="statValue">2</span></h3>
+                    <h3 className="statFull">Chats most with: <span className="statValue">Gigel calu (@gigelcalu)</span></h3>
                 </div>
 
                 <div id="deleteAccount">

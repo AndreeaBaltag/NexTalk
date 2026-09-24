@@ -16,7 +16,7 @@ export default function Calls() {
     const [addOpen, setAddOpen] = useState(false)
      
     return (
-        <div className="conversationList font1">
+        <div className="conversationList">
             <AvatarAndActive />
 
             <h1>Calls</h1>

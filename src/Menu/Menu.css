@@ -1,10 +1,10 @@
 #menu {
     position: relative;
-    width: 70px; height: 100%; 
+    width: 70px; height: 100%;
     display: flex; flex-direction: column;
     align-items: center; justify-content: space-between;
-    flex-shrink: 0; 
-    border-right: 2px solid var(--border, rgba(255, 255, 255, 0.1));
+    flex-shrink: 0;
+    border-right: 2px solid var(--border);
     padding: 20px 0;
     z-index: 999;
 }
@@ -15,11 +15,10 @@
 }
 
 #theme-toggle:hover {scale: 1.2;}
-
 #theme-toggle[type="sun"]:hover {color: rgb(255, 217, 0);}
 
 #menu svg:not(#theme-toggle):hover, #menu a.active svg {
-    color: var(--c2); 
+    color: var(--c2);
 }
 
 #menu img {
@@ -30,11 +29,15 @@
 #menu img:hover {scale: 1.07;}
 
 .conversationList {
-    position: relative; 
-    left: 70px; 
+    position: relative;
+    left: 70px;
     width: 450px; height: 100%;
     display: flex; flex-direction: column;
-    box-shadow: var(--border, rgba(0, 0, 0, 0.1)) 0px 7px 29px 0px;
+    box-shadow: var(--border) 0px 7px 29px 0px;
+}
+
+.conversationList, #savedMessages {
+    border-right: 2px solid var(--border);
 }
 
 .menuList {
@@ -55,7 +58,7 @@
 #avatarAndActive {
     width: 100%; height: 215px;
     display: flex; flex-direction: column;
-    border-bottom: 2px solid var(--border, rgba(255, 255, 255, 0.1));
+    border-bottom: 2px solid var(--border);
 }
 
 #avatarAndActive svg {opacity: 0.75;}
@@ -64,33 +67,33 @@
     display: flex; flex-direction: row;
     align-items: center; justify-content: space-between;
     padding: 10px 20px;
-    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-} 
+    border-bottom: 1px solid var(--border);
+}
 
 #avatarAndActive #userDisplay h2 {
     width: 71.5%;
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
     top: 6px; left: 30px;
     margin: 0;
 }
+
+#avatarAndActive svg.active {color: var(--c2);}
 
 .conversationList #searchContexts {
     display: flex; flex-direction: row;
     align-items: center; justify-content: space-between;
     padding: 15px 20px;
-    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+    border-bottom: 1px solid var(--border);
 }
 
 .conversationList #searchContexts svg {
     width: 24px; height: 24px;
 }
 
-.conversationList #searchContexts svg:hover, #avatarAndActive svg.active {
-    color: var(--c2);
-}
+.conversationList #searchContexts svg:hover {color: var(--c2);}
 
 .conversationList #searchContexts input {
-    font-size: 15px;
+    font-size: var(--fs-base);
     background: none; border: none; outline: none;
     color: var(--text);
     margin-left: -12%;
@@ -110,7 +113,7 @@
 }
 
 .activeCircle {
-    position: absolute; 
+    position: absolute;
     bottom: 0px; right: 0px;
     width: 12px; height: 12px;
     background-color: rgb(0, 200, 83);
@@ -121,8 +124,7 @@
 
 #menuActiveUsers {
     width: 100%;
-    display: flex; flex-direction: row;
-    align-items: center;
+    display: flex; flex-direction: row; align-items: center;
     gap: 16px;
     padding: 10px 20px;
     overflow-x: auto;
@@ -130,19 +132,14 @@
     scrollbar-color: var(--c2) transparent;
 }
 
-#menuActiveUsers::-webkit-scrollbar {
-    height: 4px;
-}
-
+#menuActiveUsers::-webkit-scrollbar {height: 4px;}
 #menuActiveUsers::-webkit-scrollbar-track {
     background: transparent;
 }
-
 #menuActiveUsers::-webkit-scrollbar-thumb {
-    background: var(--border, rgba(255, 255, 255, 0.2));
+    background: var(--border);
     border-radius: 10px;
 }
-
 #menuActiveUsers::-webkit-scrollbar-thumb:hover {
     background: var(--c2);
 }
@@ -159,13 +156,10 @@
 
 .activeUserCard h4 {
     margin: 0;
-    font-size: 12px; font-weight: 500;
+    font-size: var(--fs-base);
     color: var(--text);
+    opacity: var(--op-part); font-weight: 300;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
-}
-
-.conversationList, #savedMessages {
-    border-right: 2px solid var(--border, rgba(255, 255, 255, 0.1));
 }
 
 .listItem {
@@ -176,9 +170,7 @@
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
 }
 
-.listItem:hover {
-    background-color: var(--border);
-}
+.listItem:hover {background-color: var(--border);}
 
 .listItem:first-of-type {margin-top: 5px;}
 
@@ -195,10 +187,10 @@
 }
 
 .listItem .activeUserCard h2 {
-    margin: 2px 0 0 14px;
-    font-size: 18px;
-    line-height: 1.2;
+    margin: 0px 0 0 14px;
+    font-size: var(--fs-xl);
 }
+.settingsContent .menuList h2 {font-size: var(--fs-lg);}
 
 .menuList .listItem:not(:has(.lastMessage)):not(:has(.callInfo)) .activeUserCard h2 {
     margin: 0 0 0 14px;
@@ -206,19 +198,19 @@
 
 .menuList .listItem .date {
     position: absolute; right: 20px; top: 27px;
-    font-size: 13px; font-weight: 550;
+    font-size: var(--fs-xs); font-weight: 550;
     margin: 0;
 }
 
 .listItem .lastMessage {
     position: absolute;
-    left: 75px; top: 40px;
+    left: 75px; top: 38px;
 }
 
 .listItem .lastMessage p {
     margin: 0;
-    font-size: 14px;
-    opacity: 0.75;
+    font-size: var(--fs-sm);
+    opacity: var(--op-part);
 }
 
 .callInfo {
@@ -229,21 +221,22 @@
 
 .callInfo svg {
     width: 18px; height: 18px;
+    opacity: var(--op-part);
 }
 
 .callInfo h4 {
     position: static;
     margin: 0;
-    font-size: 14px; font-weight: 400;
-    opacity: 0.8;
+    font-size: var(--fs-sm); font-weight: 400;
+    opacity: var(--op-part);
 }
 
 .contactOptionsBtn {
     position: absolute; right: 15px; top: 18px;
     visibility: hidden;
-    opacity: .75;
+    opacity: var(--op-part);
 }
-.contactOptionsBtn:hover {color: var(--c2); opacity: 1;}
+.contactOptionsBtn:hover {color: var(--c2); opacity: var(--op-full);}
 .listItem:hover .contactOptionsBtn {visibility: visible;}
 
 #savedMessages {width: calc(100% - 70px); top: -100%;}
@@ -251,17 +244,16 @@
 .menuList.settingsList svg {
     width: 24px; height: 24px;
     margin-top: 10px;
-    opacity: .75;
+    opacity: var(--op-part);
 }
 
 .menuList.settingsList .lastMessage {
     left: 54px; top: 20px;
+    opacity: var(--op-part);
 }
 .menuList.settingsList .listItem:hover svg {color: var(--c2)}
 
-.settingsPageWrapper {
-    margin-left: 4%;
-}
+.settingsPageWrapper {margin-left: 4%;}
 
 @media screen and (max-width: 500px) {
     #menu {
@@ -270,10 +262,11 @@
         flex-direction: row; align-items: center;
         padding-inline: 15px;
         border-right: none;
-        border-top: 2px solid var(--border, rgba(255, 255, 255, 0.1));
+        border-top: 2px solid var(--border);
     }
-    
+
     #menu svg {width: 24px; height: 24px;}
+
     .conversationList {
         top: 0; left: 0;
         height: calc(100% - 50px);
@@ -281,7 +274,7 @@
     .conversationList:has(#avatarAndActive) {
         top: 0%; width: 100%;
     }
-    
+
     #menuCenter {
         flex-direction: row; align-items: center;
     }
