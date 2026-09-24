@@ -61,7 +61,7 @@ export default function Settings() {
         <div className={`settingsWrapper ${openPage !== "" ? "page-open" : ""}`}>
             
             <div className="conversationList">
-                <h1 className="cursive" style={{ marginLeft: "65px" }}>
+                <h1 className="cursive" style={{ marginLeft: "65px", marginTop: "24px" }}>
                     {userInfo.username}
                 </h1>
 

@@ -5,13 +5,13 @@
     align-items: center; justify-content: space-between;
     flex-shrink: 0;
     border-right: 2px solid var(--border);
-    padding: 20px 0;
+    padding: var(--space-4) 0;
     z-index: 999;
 }
 
 #menuCenter {
     display: flex; flex-direction: column;
-    gap: 20px;
+    gap: var(--space-4);
 }
 
 #theme-toggle:hover {scale: 1.2;}
@@ -41,9 +41,11 @@
 }
 
 .menuList {
-    width: 100%; height: 100%;
+    width: 100%;
+    flex: 1;
     display: flex; flex-direction: column;
-    padding-inline: 10px;
+    padding-inline: var(--space-2);
+    overflow-y: auto;
 }
 
 .conversationList:has(#avatarAndActive) {top: -100%;}
@@ -52,7 +54,7 @@
 }
 
 .conversationList h1, #savedMessages h1 {
-    margin-left: 25px;
+    margin: var(--space-2) var(--space-4);
 }
 
 #avatarAndActive {
@@ -66,7 +68,7 @@
 #avatarAndActive #userDisplay {
     display: flex; flex-direction: row;
     align-items: center; justify-content: space-between;
-    padding: 10px 20px;
+    padding: var(--space-4) var(--space-4);
     border-bottom: 1px solid var(--border);
 }
 
@@ -82,7 +84,8 @@
 .conversationList #searchContexts {
     display: flex; flex-direction: row;
     align-items: center; justify-content: space-between;
-    padding: 15px 20px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--border);
 }
 
@@ -125,8 +128,8 @@
 #menuActiveUsers {
     width: 100%;
     display: flex; flex-direction: row; align-items: center;
-    gap: 16px;
-    padding: 10px 20px;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4);
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--c2) transparent;
@@ -148,7 +151,7 @@
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     flex-shrink: 0;
-    gap: 6px;
+    gap: var(--space-1);
     cursor: pointer;
 }
 
@@ -187,7 +190,7 @@
 }
 
 .listItem .activeUserCard h2 {
-    margin: 0px 0 0 14px;
+    margin: -2px 0 0 14px;
     font-size: var(--fs-xl);
 }
 .settingsContent .menuList h2 {font-size: var(--fs-lg);}
@@ -204,7 +207,7 @@
 
 .listItem .lastMessage {
     position: absolute;
-    left: 75px; top: 38px;
+    left: 73px; top: 38px;
 }
 
 .listItem .lastMessage p {
@@ -214,9 +217,9 @@
 }
 
 .callInfo {
-    position: absolute; left: 73px; top: 38px;
+    position: absolute; left: 73px; top: 40px;
     display: flex; flex-direction: row;
-    align-items: center; gap: 6px;
+    align-items: center; gap: var(--space-2);
 }
 
 .callInfo svg {
@@ -257,10 +260,10 @@
 
 @media screen and (max-width: 500px) {
     #menu {
-        position: absolute; bottom: 0;
+        position: fixed; bottom: 0; left: 0;
         width: 100%; height: 50px;
         flex-direction: row; align-items: center;
-        padding-inline: 15px;
+        padding: 0 var(--space-4);
         border-right: none;
         border-top: 2px solid var(--border);
     }
@@ -280,4 +283,6 @@
     }
 
     .contactOptionsBtn {visibility: visible;}
+
+    #savedMessages {top: 0;}
 }

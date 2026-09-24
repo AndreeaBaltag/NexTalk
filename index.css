@@ -10,6 +10,10 @@
     --background: light-dark(rgb(240, 240, 240), rgb(22, 23, 27));
     --background2: light-dark(rgba(214, 207, 207, 0.541), rgba(74, 74, 78, 0.726));
 
+    --space-1: 4px; --space-2: 8px;   
+    --space-4: 16px; --space-6: 24px;  
+    --space-8: 32px; --space-12: 48px;
+
     --fs-2xs: 12px; --fs-xs: 13px;
     --fs-sm: 14px;
     --fs-base: 15px;

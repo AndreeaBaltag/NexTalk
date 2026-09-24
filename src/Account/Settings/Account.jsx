@@ -157,7 +157,7 @@ export default function Account() {
                     )}
                 </div>
 
-                <button className="saveProfileBtn" style={{ marginTop: "0" }} onClick={handleChangePassword}>
+                <button className="saveProfileBtn" onClick={handleChangePassword}>
                     Save
                 </button>
 
