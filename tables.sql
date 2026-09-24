@@ -126,3 +126,5 @@ delete from session;
 
 describe user;
 describe session;
+
+describe friend_request;

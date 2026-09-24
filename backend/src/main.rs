@@ -12,6 +12,7 @@ mod auth;
 mod utilities;
 mod state;
 mod user;
+mod friends;
 
 #[tokio::main]
 async fn main() {

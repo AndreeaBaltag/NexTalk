@@ -63,7 +63,7 @@ pub async fn register_user(app: axum::Router) -> String
     let cookie_header = response
         .headers()
         .get("set-cookie")
-        .expect("login response should set a session cookie")
+        .expect("register response should set a session cookie")
         .to_str()
         .unwrap()
         .to_string();
