@@ -6,7 +6,7 @@ import "./Menu.css"
 
 export default function Contacts() {
     return (
-        <div className="conversationList font1">
+        <div className="conversationList">
             <AvatarAndActive />
             
             <h1>Contacts</h1>

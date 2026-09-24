@@ -1,49 +1,103 @@
 import { useState } from "react"
-
 import { customFetch, useTheme } from "../../Contexts.jsx"
-
 import "../Account.css"
 
 export default function NotificationSettings() {
     const KEY_PATH = import.meta.env.VITE_KEY_PATH
     const { userInfo, setUserInfo } = useTheme()
 
-    const [notificationsData, setNotificationsData] = useState(userInfo.notificationPreferences)
-    const [errorMessage, setErrorMessage] = useState("")
+    const [notificationsData, setNotificationsData] = useState(userInfo.notificationPreferences || {})
+    const [responseMessage, setResponseMessage] = useState({ status: 0, message: "" })
     
-    const audioFormats = ".wav, .mp3, .flac, .ogg, .aac, audio/wav, audio/mpeg, audio/flac, audio/ogg, audio/aac"
+    const audioFormats = ".wav, .mp3, .flac, .ogg, audio/wav, audio/mpeg, audio/flac, audio/ogg, audio/aac"
+
+    const updateChatNotificationSound = async (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+
+        const audioFormData = new FormData()
+        audioFormData.append("audio", file)
+
+        try {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_private_sound`, {
+                method: "POST",
+                credentials: "include",
+                body: audioFormData
+            })
+
+            let data = await response.json()
+            setResponseMessage({ status: response.status, message: data.message })
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        } catch (err) {
+            setResponseMessage({ status: 500, message: "Server connection error" })
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        }
+    }
+
+    const updateGroupNotificationSound = async (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+
+        const audioFormData = new FormData()
+        audioFormData.append("audio", file)
+
+        try {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_group_sound`, {
+                method: "POST",
+                credentials: "include",
+                body: audioFormData
+            })
+
+            let data = await response.json()
+            setResponseMessage({ status: response.status, message: data.message })
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        } catch (err) {
+            setResponseMessage({ status: 500, message: "Server connection error" })
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        }
+    }
     
     const handleChange = (e) => {
-        const { name, value, type, checked, files } = e.target
+        const { name, value, type, checked } = e.target
 
         setNotificationsData((prev) => ({
             ...prev,
-            [name]: type === "checkbox" ? checked : type === "file" ? files[0] : value
+            [name]: type === "checkbox" ? checked : value
         }))
     }
 
     const updateProfileNotificationSettings = async () => {
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_notification_settings`, {
-            method: "POST",
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(notificationsData)
-        })
+        try {
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_notification_settings`, {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(notificationsData)
+            })
 
-        let data = await response.json()
-        setErrorMessage(data.message)
+            let data = await response.json()
+            const isOk = response.status === 200 || data.status === 200
 
-        if (response.status === 200 || data.status === 200) {
-            setUserInfo((prevInfo) => ({
-                ...prevInfo,
-                notificationPreferences: {
-                    ...prevInfo?.notificationPreferences,
-                    ...(data.notificationPreferences || notificationsData)
-                }
-            }))
+            setResponseMessage({ 
+                status: isOk ? 200 : response.status, 
+                message: data.message || (isOk ? "Notification settings updated" : "Failed to update settings") 
+            })
 
-            setTimeout(() => { setErrorMessage("") }, 4000)                
-        } 
+            if (isOk) {
+                setUserInfo((prevInfo) => ({
+                    ...prevInfo,
+                    notificationPreferences: {
+                        ...prevInfo?.notificationPreferences,
+                        ...(data.notificationPreferences || notificationsData)
+                    }
+                }))
+            }
+
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        } catch (err) {
+            setResponseMessage({ status: 500, message: "Server connection error" })
+            setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
+        }
     }
 
     return (
@@ -55,7 +109,7 @@ export default function NotificationSettings() {
                         <input
                             type="checkbox"
                             name="muteAllMessages"
-                            checked={notificationsData.muteAllMessages}
+                            checked={notificationsData.muteAllMessages || false}
                             onChange={handleChange}
                             className="customCheckbox"
                         />
@@ -68,7 +122,7 @@ export default function NotificationSettings() {
                         <input
                             type="checkbox"
                             name="muteGroupMessages"
-                            checked={notificationsData.muteAllMessages || notificationsData.muteGroupMessages}
+                            checked={notificationsData.muteAllMessages || notificationsData.muteGroupMessages || false}
                             disabled={notificationsData.muteAllMessages}
                             onChange={handleChange}
                             className="customCheckbox"
@@ -78,14 +132,29 @@ export default function NotificationSettings() {
                 </div>
 
                 <div className="profileField">
-                    <label>Custom Message Sound</label>
+                    <label>Custom Chat Notification Sound</label>
                     <div className="inputWrapper">
                         <input
                             type="file"
-                            name="messageSound"
+                            name="chatSound"
                             accept={audioFormats}
                             disabled={notificationsData.muteAllMessages}
-                            onChange={handleChange}
+                            onChange={updateChatNotificationSound}
+                            style={{ fontSize: "14px", padding: "4px 0" }}
+                        />
+                    </div>
+                    <p className="fieldInfo">Supported formats: WAV, MP3, FLAC, OGG, AAC</p>
+                </div>
+
+                <div className="profileField">
+                    <label>Custom Group Notification Sound</label>
+                    <div className="inputWrapper">
+                        <input
+                            type="file"
+                            name="groupSound"
+                            accept={audioFormats}
+                            disabled={notificationsData.muteAllMessages || notificationsData.muteGroupMessages}
+                            onChange={updateGroupNotificationSound}
                             style={{ fontSize: "14px", padding: "4px 0" }}
                         />
                     </div>
@@ -100,7 +169,7 @@ export default function NotificationSettings() {
                         <input
                             type="checkbox"
                             name="muteAllCalls"
-                            checked={notificationsData.muteAllCalls}
+                            checked={notificationsData.muteAllCalls || false}
                             onChange={handleChange}
                             className="customCheckbox"
                         />
@@ -113,7 +182,7 @@ export default function NotificationSettings() {
                         <input
                             type="checkbox"
                             name="muteGroupCalls"
-                            checked={notificationsData.muteAllCalls || notificationsData.muteGroupCalls}
+                            checked={notificationsData.muteAllCalls || notificationsData.muteGroupCalls || false}
                             disabled={notificationsData.muteAllCalls}
                             onChange={handleChange}
                             className="customCheckbox"
@@ -121,24 +190,17 @@ export default function NotificationSettings() {
                         <span>Disable group call notifications</span>
                     </label>
                 </div>
-
-                <div className="profileField">
-                    <label>Custom Call Ringtone</label>
-                    <div className="inputWrapper">
-                        <input
-                            type="file"
-                            name="callSound"
-                            accept={audioFormats}
-                            disabled={notificationsData.muteAllCalls}
-                            onChange={handleChange}
-                            style={{ fontSize: "14px", padding: "4px 0" }}
-                        />
-                    </div>
-                    <p className="fieldInfo">Supported formats: WAV, MP3, FLAC, OGG, AAC</p>
-                </div>
             </div>
 
-            {errorMessage && <h2 style={{color: "rgb(255, 67, 67)"}}>{errorMessage}</h2>}
+            {responseMessage.message && (
+                <h2 style={{ 
+                    color: responseMessage.status === 200 ? "rgb(0, 200, 83)" : "rgb(255, 67, 67)",
+                    fontSize: "14px",
+                    marginTop: "15px"
+                }}>
+                    {responseMessage.message}
+                </h2>
+            )}
             
             <button className="saveProfileBtn" 
                 style={{ marginTop: "30px" }}
@@ -146,7 +208,6 @@ export default function NotificationSettings() {
             >
                 Save Notification Settings
             </button>
-
         </div>
     )
 }

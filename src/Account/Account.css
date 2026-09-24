@@ -1,11 +1,7 @@
-.formContainer {
-    width: 100%; height: 100%;
-}
-
 .container-style {
     position: relative;
     width: 100%;
-    height: 100vh; 
+    height: 100vh;
     background: transparent;
     overflow: hidden;
 }
@@ -23,58 +19,30 @@
 
     -webkit-mask-repeat: repeat;
     mask-repeat: repeat;
-    -webkit-mask-size: 350px; 
+    -webkit-mask-size: 350px;
     mask-size: 350px;
 
     opacity: .5;
     pointer-events: none;
 }
 
-.bg1::before {
-    -webkit-mask-image: url('../assets/bgModels/bg1.png');
-    mask-image: url('../assets/bgModels/bg1.png');
-}
-
-.bg2::before {
-    -webkit-mask-image: url('../assets/bgModels/bg2.png');
-    mask-image: url('../assets/bgModels/bg2.png');
-}
-
-.bg3::before {
-    -webkit-mask-image: url('../assets/bgModels/bg3.png');
-    mask-image: url('../assets/bgModels/bg3.png');
-}
-
-.bg4::before {
-    -webkit-mask-image: url('../assets/bgModels/bg4.png');
-    mask-image: url('../assets/bgModels/bg4.png');
-}
-
-.bg5::before {
-    -webkit-mask-image: url('../assets/bgModels/bg5.png');
-    mask-image: url('../assets/bgModels/bg5.png');
-}
-
-.bg6::before {
-    -webkit-mask-image: url('../assets/bgModels/bg6.png');
-    mask-image: url('../assets/bgModels/bg6.png');
-}
-
-.bg7::before {
-    -webkit-mask-image: url('../assets/bgModels/bg7.png');
-    mask-image: url('../assets/bgModels/bg7.png');
-}
-
-.bg8::before {
-    -webkit-mask-image: url('../assets/bgModels/bg8.png');
-    mask-image: url('../assets/bgModels/bg8.png');
-}
+.bg1::before { -webkit-mask-image: url('../assets/bgModels/bg1.png'); mask-image: url('../assets/bgModels/bg1.png'); }
+.bg2::before { -webkit-mask-image: url('../assets/bgModels/bg2.png'); mask-image: url('../assets/bgModels/bg2.png'); }
+.bg3::before { -webkit-mask-image: url('../assets/bgModels/bg3.png'); mask-image: url('../assets/bgModels/bg3.png'); }
+.bg4::before { -webkit-mask-image: url('../assets/bgModels/bg4.png'); mask-image: url('../assets/bgModels/bg4.png'); }
+.bg5::before { -webkit-mask-image: url('../assets/bgModels/bg5.png'); mask-image: url('../assets/bgModels/bg5.png'); }
+.bg6::before { -webkit-mask-image: url('../assets/bgModels/bg6.png'); mask-image: url('../assets/bgModels/bg6.png'); }
+.bg7::before { -webkit-mask-image: url('../assets/bgModels/bg7.png'); mask-image: url('../assets/bgModels/bg7.png'); }
+.bg8::before { -webkit-mask-image: url('../assets/bgModels/bg8.png'); mask-image: url('../assets/bgModels/bg8.png'); }
 
 .chat-content {
     position: relative;
     z-index: 1;
 }
 
+.formContainer {
+    width: 100%; height: 100%;
+}
 .formContainer {
     background-color: var(--background2);
     display: flex; flex-direction: column;
@@ -84,8 +52,8 @@
     padding-inline: 20px;
 }
 .formContainer h1 {
-    font-size: 3rem;
     text-align: center;
+    margin-top: 47px;
 }
 
 .formContainer .fields {
@@ -107,7 +75,7 @@
     text-indent: 36px;
     outline: none;
     border: 2px solid var(--border);
-    font-size: 20px;
+    font-size: var(--fs-lg);
 }
 .formContainer .field input:focus {border: 2px solid var(--c2);}
 .formContainer .field svg {
@@ -116,10 +84,10 @@
 }
 
 .formContainer button {
-    width: 150px; height: 36px; 
+    width: 150px; height: 36px;
     border-radius: 999px; border: none;
     margin-bottom: 20px;
-    font-size: 20px; font-weight: bold;
+    font-size: var(--fs-xl); font-weight: bold;
     color: var(--text); background-color: rgb(0, 200, 83);
     cursor: pointer;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
@@ -131,7 +99,7 @@
 
 .formContainer a {
     margin-bottom: 47px;
-    font-size: 18px; text-decoration: none;
+    font-size: var(--fs-lg); text-decoration: none;
     font-weight: bold;
     color: var(--text);
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
@@ -149,6 +117,26 @@
 }
 
 .listItem.active svg {color: var(--c2);}
+
+.settingsWrapper {
+    position: relative; top: -100%;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+}
+
+.settingsPageWrapper {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+}
+.settingsPageWrapper .settingsContent {
+    width: 100%;
+}
+
+.mobileBackBtn {display: none;}
+.mobileBackBtn:hover svg {color: var(--c2);}
 
 .profileContainer #changeProfilePicture {
     display: flex; flex-direction: row;
@@ -188,9 +176,8 @@
     text-align: center;
     padding: 10px;
 }
-
 .profileContainer .avatarWrapper:hover .photoOverlay {
-    opacity: 1;
+    opacity: var(--op-full);
 }
 
 .profileContainer .photoOverlay svg {
@@ -200,14 +187,13 @@
 }
 
 .profileContainer .photoOverlay span {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--fs-2xs);
     letter-spacing: 0.5px;
 }
 
 .profileFields {
     display: flex; flex-direction: column;
-    margin-left: 37px;  
+    margin-left: 37px;
     gap: 22px;
     width: 50%;
 }
@@ -219,21 +205,9 @@
 }
 
 .profileField label {
-    font-size: 13px;
+    font-size: var(--fs-base);
     font-weight: 500;
-    color: var(--c2, rgb(0, 200, 83));
-}
-
-.profileField .inputWrapper {
-    position: relative;
-    width: 100%;
-    border-bottom: 2px solid var(--border, rgba(255, 255, 255, 0.15));
-    transition: border-color 0.2s ease;
-}
-
-.profileField .inputWrapper input:focus {opacity: 1;}
-.profileField .inputWrapper:focus-within {
-    border-bottom-color: var(--c2, rgb(0, 200, 83));
+    color: var(--c2);
 }
 
 .profileField input {
@@ -242,16 +216,66 @@
     border: none;
     outline: none;
     color: var(--text);
-    font-size: 16px;
+    font-size: var(--fs-md);
     padding: 8px 0;
+}
+
+.profileField .inputWrapper {
+    position: relative;
+    width: 100%;
+    border-bottom: 2px solid var(--border);
+    transition: border-color 0.2s ease;
+}
+.profileField .inputWrapper input {
+    opacity: var(--op-trans);
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+.profileField .inputWrapper input:focus {opacity: var(--op-full);}
+.profileField .inputWrapper:focus-within {
+    border-bottom-color: var(--c2);
+}
+
+.inputWrapper svg {
+    position: absolute; right: 10px; top: 8px;
+    width: 24px; height: 24px;
 }
 
 .profileField .fieldInfo {
     margin: 2px 0 0 0;
-    font-size: 12px;
+    font-size: var(--fs-2xs);
     color: var(--text);
-    opacity: 0.6;
-    line-height: 1.4;
+    opacity: var(--op-trans);
+    line-height: var(--lh-normal);
+}
+
+.profileField input:disabled,
+.profileField .inputWrapper:has(input:disabled) {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.profileField label:has(input:disabled) {
+    opacity: var(--op-trans);
+    cursor: not-allowed;
+}
+.profileField label:has(input:disabled) .customCheckbox {
+    cursor: not-allowed;
+}
+
+.profileField .customCheckbox {
+    width: 18px; height: 18px;
+    accent-color: var(--c2);
+    cursor: pointer;
+}
+
+.checkboxLabel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: var(--fs-base);
+    font-weight: 500;
+    color: var(--text) !important;
+    user-select: none;
 }
 
 .saveProfileBtn {
@@ -260,104 +284,71 @@
     padding: 10px 24px;
     border-radius: 8px;
     border: none;
-    background-color: var(--c2, rgb(0, 200, 83));
+    background-color: var(--c2);
     color: #fff;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s;
 }
-
 .saveProfileBtn:hover {
     filter: brightness(0.9);
 }
-
 .saveProfileBtn:active {
     transform: scale(0.98);
 }
 
-#profileStatistics {
-    position: relative; left: 40px; top: -37px;
-    width: calc(100% - 37px);
-}
-
-.settingsWrapper {
-    position: relative; top: -100%;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    overflow: hidden; 
-}
-
-.settingsPageWrapper {
-    width: 60%;
-    display: flex;
-    flex-direction: column;
-}
-
-.settingsPageWrapper .settingsContent {
-    width: 100%;
-}
-
-.mobileBackBtn {display: none;}
-
-#deleteAccount {
-    margin-top: 10px;
-}
-
 #overflow {
-    max-height: 317px;
+    max-height: 368px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 6px; 
+    gap: 6px;
 }
-
 #overflow .listItem {
     flex-shrink: 0;
 }
 
-.checkboxLabel {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text) !important;
-    user-select: none;
+#profileStatistics {
+    position: relative; left: 40px; top: -35px;
+    width: calc(100% - 37px);
+    display: grid;
+    grid-template-columns: max-content max-content max-content max-content;
+    column-gap: 6px;
+    row-gap: 10px;
+    align-items: baseline;
 }
 
-.profileField .customCheckbox {
-    width: 18px; height: 18px;
-    accent-color: var(--c2, rgb(0, 200, 83));
-    cursor: pointer;
+#profileStatistics h3 {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
 }
 
-#autoDeleteCheckbox:checked + span {color: var(--c2);}
+#profileStatistics .statPair {
+    display: contents;
+}
 
-.profileField .inputWrapper input {
-    opacity: 0.4;
-    transition: opacity 0.2s ease, color 0.2s ease;
+#profileStatistics .statLabel {
+    white-space: nowrap;
 }
-.inputWrapper svg {
-    position: absolute; right: 10px; top: 8px;
-    width: 24px; height: 24px;
+
+#profileStatistics .statFull {
+    grid-column: 1 / -1;
 }
-.profileField:has(#autoDeleteCheckbox:checked) .fieldInfo,
-.profileField:has(#autoDeleteCheckbox:checked) .inputWrapper input {
-    color: var(--text);
-    opacity: 1;
+
+#profileStatistics .statValue {
+    font-weight: 300;
+    margin-right: 40px;
 }
 
 #visualSettings {
     position: relative; left: 37px;
     width: calc(100% - 37px); height: 100%;
     display: flex; flex-direction: row;
-    gap: 40px; 
+    gap: 40px;
     background-color: transparent;
 }
-
 #visualSettings .inputWrapper {
     margin-left: 37px;
     width: calc(100% - 37px);
@@ -365,7 +356,7 @@
 
 #colorsAndFonts, #imageOptions {
     height: 100%;
-    flex: 1; 
+    flex: 1;
     width: 50%;
     display: flex;
     flex-direction: column;
@@ -389,14 +380,19 @@
     mask-repeat: no-repeat;
     cursor: pointer;
     border: 2px solid transparent;
-    opacity: 0.6;
+    opacity: var(--op-trans);
     transition: 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
 }
-
 .bg-preview:hover, .bg-preview.active {
-    opacity: 1;
+    opacity: var(--op-full);
     border-color: var(--c2);
     transform: scale(1.05);
+}
+
+#imageOptions:has(.themeToggleCb:checked) .bgGrid {
+    opacity: var(--op-part);
+    filter: saturate(0.5);
+    pointer-events: none;
 }
 
 .paletteGrid {
@@ -415,30 +411,39 @@
     border: 2px solid transparent;
     transition: 0.2s;
 }
-
 .palette-preview:hover, .palette-preview.active {
     border-color: var(--text);
     transform: scale(1.05);
 }
-
 .palette-preview div {
     flex: 1;
     height: 100%;
 }
 
+#colorsAndFonts:has(.themeToggleCb:checked) .paletteGrid {
+    opacity: var(--op-part);
+    filter: saturate(0.5);
+    pointer-events: none;
+}
+
 .customThemeField .inputWrapper {
-    opacity: 0.4;
+    opacity: var(--op-trans);
     pointer-events: none;
     transition: opacity 0.2s ease, color 0.2s ease;
 }
-
 .customThemeField:has(.themeToggleCb:checked) .inputWrapper {
-    opacity: 1;
+    opacity: var(--op-full);
     pointer-events: auto;
 }
-
 .themeToggleCb:checked + span {
     color: var(--c2);
+}
+#autoDeleteCheckbox:checked + span {color: var(--c2);}
+
+.profileField:has(#autoDeleteCheckbox:checked) .fieldInfo,
+.profileField:has(#autoDeleteCheckbox:checked) .inputWrapper input {
+    color: var(--text);
+    opacity: var(--op-full);
 }
 
 .colorInputsWrapper {
@@ -446,7 +451,6 @@
     gap: 10px;
     border-bottom: none !important;
 }
-
 .colorInputsWrapper input[type="color"] {
     width: 32px;
     height: 32px;
@@ -456,40 +460,10 @@
     cursor: pointer;
     overflow: hidden;
 }
-
 .colorInputsWrapper input[type="color"]::-webkit-color-swatch {
     border: none;
     border-radius: 50%;
 }
-
-#imageOptions:has(.themeToggleCb:checked) .bgGrid {
-    opacity: 0.75;
-    filter: saturate(0.5);
-    pointer-events: none;
-}
-
-#colorsAndFonts:has(.themeToggleCb:checked) .paletteGrid {
-    opacity: 0.75;
-    filter: saturate(0.5);
-    pointer-events: none;
-}
-
-.profileField input:disabled,
-.profileField .inputWrapper:has(input:disabled) {
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-.profileField label:has(input:disabled) {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.profileField label:has(input:disabled) .customCheckbox {
-    cursor: not-allowed;
-}
-
-.mobileBackBtn:hover svg {color: var(--c2);}
 
 @media screen and (min-width: 501px) and (max-width: 1440px) {
     .container-style:has(.formContainer) {margin-top: -62.5%;}
@@ -498,9 +472,9 @@
 @media screen and (max-width: 500px) {
     .formContainer {width: 110%; margin-left: -5%;}
     .formContainer .field, .fields {width: 100%;}
-    .formContainer h1 {width: 100%; font-size: 2.25rem;}
-    .formContainer .field input {font-size: 15px;}
-    
+    .formContainer h1 {width: 100%;}
+    .formContainer .field input {font-size: var(--fs-base);}
+
     .container-style:has(.formContainer) {margin-top: 0%;}
 
     .settingsPageWrapper {
@@ -535,7 +509,6 @@
     .settingsWrapper.page-open .conversationList {
         transform: translateX(-100%);
     }
-    
     .settingsWrapper.page-open .settingsPageWrapper {
         transform: translateX(-100%);
     }
@@ -546,33 +519,30 @@
         margin-left: -30px;
         gap: 4px;
         padding: 15px 20px;
-        font-size: 17px;
+        font-size: var(--fs-lg);
         font-weight: 500;
-        color: var(--c2, rgb(0, 200, 83));
+        color: var(--c2);
         cursor: pointer;
-        border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+        border-bottom: 1px solid var(--border);
         z-index: 10;
         background-color: var(--background);
     }
+    .mobileBackBtn:active { opacity: var(--op-part); }
 
     .profileFields {
-        width: 100%; 
+        width: 100%;
         margin-left: 0;
         margin-top: 15px;
     }
 
     #profileStatistics {
-        margin-left: 10px; 
+        margin-left: 10px;
     }
-    
-    .mobileBackBtn:active { opacity: 0.7; }
 
     .saveProfileBtn {margin-top: 0;}
-
-    #visualSettings {left: 0;}
-
     #deleteAccount .saveProfileBtn {margin-top: 25px;}
 
+    #visualSettings {left: 0;}
     #visualSettings .inputWrapper {
         margin-left: 0;
         width: 100%;

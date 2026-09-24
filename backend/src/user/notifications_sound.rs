@@ -29,9 +29,11 @@ async fn update_notification_sound(state: AppState, jar: CookieJar, multipart: M
         Err((status, body)) => return (jar, (status, body).into_response())
     };
 
-    const ALLOWED: [(&str, &str); 2] =[
-        ("audio/mpeg", "mp3"),
-        ("audio/wav", "wav")
+    const ALLOWED: [(&str, &str); 8] = [
+        ("audio/mpeg", "mp3"), ("audio/mp3", "mp3"),        
+        ("audio/wav", "wav"), ("audio/x-wav", "wav"),      
+        ("audio/flac", "flac"), ("audio/x-flac", "flac"),   
+        ("audio/ogg", "ogg"), ("application/ogg", "ogg")
     ];
 
     let destination = format!("FileSystem/user_files/{}/custom_notifications", user_id);
