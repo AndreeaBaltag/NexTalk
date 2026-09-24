@@ -1,11 +1,10 @@
-use sqlx::MySqlPool;
+use axum::body::Body;
+use axum::http::Request;
 use backend::{build_router, state::AppState};
+use sqlx::MySqlPool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use axum::body::Body;
-use axum::http::{Request};
 use tower::ServiceExt;
-
 
 async fn clean_test_users(pool: &MySqlPool) {
     let _ = sqlx::query!("DELETE FROM user WHERE email like '%test%'")
@@ -22,29 +21,28 @@ pub async fn set_up_backend() -> axum::Router {
         .await
         .expect("Failed to connect to the database");
 
-    let host_ip = std::env::var("KEY_PATH")
-        .expect("KEY_PATH must be set in .env file");
+    let host_ip = std::env::var("KEY_PATH").expect("KEY_PATH must be set in .env file");
 
     clean_test_users(&pool).await;
 
     let state = AppState {
         pool,
         logged_users: Arc::new(Mutex::new(HashMap::new())),
-        host_ip: host_ip.clone() 
+        host_ip: host_ip.clone(),
     };
     return build_router(state);
-
-
 }
 
+pub async fn register_user(app: axum::Router) -> String {
+    return register_user_(app, "test@example.com", "testuser").await;
+}
 
-pub async fn register_user(app: axum::Router) -> String
-{
+pub async fn register_user_(app: axum::Router, email: &str, username: &str) -> String {
     let payload = serde_json::json!({
-        "username": "testuser",
+        "username": username,
         "password": "testpass123",
         "phone_number": "1234567890",
-        "email": "test@example.com"
+        "email": email
     });
 
     let response = app
@@ -58,7 +56,6 @@ pub async fn register_user(app: axum::Router) -> String
         )
         .await
         .unwrap();
-
 
     let cookie_header = response
         .headers()

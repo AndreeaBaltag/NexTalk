@@ -3,6 +3,7 @@ pub mod state;
 pub mod user;
 pub mod utilities;
 pub mod chat;
+pub mod friends;
 
 use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
 use crate::state::AppState;
@@ -13,9 +14,10 @@ use crate::user::{
         change_description, change_notification_settings, change_password, change_username,
         get_user_context, change_theme, change_global_conversation_settings, update_privacy_settings,
         fetch_privacy_settings
-    },
+    }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
+use crate::friends::friends_handler::{ send_friend_request, answer_friend_request };
 
 use axum::{
     Router,
@@ -49,5 +51,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/get_privacy_settings", get(fetch_privacy_settings))
         .route("/api/chat/update_chat_background", post(update_chat_background))
         .route("/api/chat/get_chat_background", get(get_chat_background))
+
+        .route("/api/friends/send_friend_request", post(send_friend_request))
+        .route("/api/friends/answer_request", post(answer_friend_request))
         .with_state(state);
 }

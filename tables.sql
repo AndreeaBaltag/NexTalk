@@ -127,4 +127,4 @@ delete from session;
 describe user;
 describe session;
 
-describe friend_request;
+select * from friend_request;

@@ -10,3 +10,9 @@ pub struct FriendRequest {
 #[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
 pub enum FriendRequestStatus { Pending, Rejected, Accepted}
+
+#[derive(Deserialize)]
+pub struct AnswerRequest {
+    pub username: String, 
+    pub status: FriendRequestStatus
+}
