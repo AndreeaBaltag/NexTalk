@@ -19,7 +19,7 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
     };
 
     let found_users= match search_users_by_name(&state.pool, &params.username).await {
-        Ok(users) if users.is_empty() => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("Uses not found"))).into_response()),
+        Ok(users) if users.is_empty() => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("Users not found"))).into_response()),
         Ok(users) =>  users,
         Err(err) => {
             let (status, body) = handle_database_error(&err);
