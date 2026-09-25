@@ -1,7 +1,7 @@
 use sqlx::{types::Json as SqlxJson, MySqlPool};
 use serde_json::{Value};
 
-use crate::user::models::{UserProfile, PrivacySettings, Visibility};
+use crate::user::models::{UserProfile, PrivacySettings, Visibility, User};
 
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
@@ -140,3 +140,14 @@ pub async fn get_privacy_settings(pool: &MySqlPool, user_id: &str) -> Result<Opt
         .fetch_optional(pool).await
 
 }
+
+pub async fn search_users_by_name(pool: &MySqlPool, username: &str) -> Result<Vec<User>, sqlx::Error> {
+
+    let users = sqlx::query_as!(User, 
+        "SELECT username FROM user WHERE username like ?
+        ORDER BY username ASC", format!("%{}%", username))
+        .fetch_all(pool).await?;
+
+    return Ok(users)
+
+} 

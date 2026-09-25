@@ -1,5 +1,6 @@
 use axum::body::Body;
 use axum::http::Request;
+use axum::response::Response;
 use backend::{build_router, state::AppState};
 use sqlx::MySqlPool;
 use std::collections::HashMap;
@@ -66,4 +67,23 @@ pub async fn register_user_(app: axum::Router, email: &str, username: &str) -> S
         .to_string();
 
     return cookie_header.split(';').next().unwrap().to_string();
+}
+
+
+pub async fn send_request(app: axum::Router, method: &str, url: &str, payload: serde_json::Value, cookie: &str)
+ -> Response {
+    
+    app
+        .oneshot(
+            Request::builder()
+            .method(method)
+            .uri(url)
+            .header("content-type", "application/json")
+            .header("cookie", cookie)
+            .body(Body::from(payload.to_string()))
+            .unwrap(),
+        )
+        .await
+        .unwrap()
+
 }
