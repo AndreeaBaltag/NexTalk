@@ -83,7 +83,7 @@
 
 .conversationList #searchContexts {
     display: flex; flex-direction: row;
-    align-items: center; justify-content: space-between;
+    align-items: center; 
     gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--border);
@@ -93,13 +93,13 @@
     width: 24px; height: 24px;
 }
 
-.conversationList #searchContexts svg:hover {color: var(--c2);}
+.conversationList #searchContexts svg:first-of-type:hover,
+.conversationList #searchContexts input:focus + svg {color: var(--c2);}
 
 .conversationList #searchContexts input {
     font-size: var(--fs-base);
     background: none; border: none; outline: none;
     color: var(--text);
-    margin-left: -12%;
     width: 70%;
 }
 
@@ -257,6 +257,135 @@
 .menuList.settingsList .listItem:hover svg {color: var(--c2)}
 
 .settingsPageWrapper {margin-left: 4%;}
+
+#friendsModal {
+    position: absolute; top: 110px;
+    width: 100%;
+    max-height: 420px;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+    z-index: 999;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    overflow-y: auto;
+}
+
+#friendsModal h2 {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    margin: 0;
+}
+
+#friendsModal #searchContexts {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: var(--space-2) var(--space-2);
+    display: flex;
+    align-items: center;
+    background: transparent;
+}
+
+#friendsModal #searchContexts input {
+    width: 100%;
+    margin-left: 0;
+}
+
+.requestsSection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.requestsSection h3 {
+    font-size: var(--fs-base);
+    font-weight: 500;
+    margin: 0;
+    opacity: var(--op-part);
+}
+
+.noRequests {
+    font-size: var(--fs-sm);
+    opacity: var(--op-part);
+    margin: var(--space-2) 0;
+}
+
+.requestsList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.requestCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2);
+    background: var(--border);
+    border-radius: 12px;
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+.requestCard:hover {
+    scale: 1.04;
+    cursor: pointer;
+}
+
+.requestUserInfo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.requestUserInfo span {
+    font-size: var(--fs-base);
+    font-weight: 500;
+}
+
+.requestActions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.requestActions button {
+    border: none;
+    padding: var(--space-1) var(--space-4);
+    border-radius: 8px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.requestActions button:active {
+    transform: scale(0.95);
+}
+
+.btnAccept {
+    background-color: var(--c2);
+    color: #fff;
+}
+
+.btnAccept:hover {
+    filter: brightness(0.9);
+}
+
+.btnReject {
+    background-color: transparent;
+    border: 1px solid var(--border) !important;
+    color: var(--text);
+    opacity: var(--op-part);
+}
+
+.btnReject:hover {
+    opacity: var(--op-full);
+    background-color: rgba(255, 0, 0, 0.15);
+    color: #ff4d4d;
+    border-color: transparent !important;
+}
 
 @media screen and (max-width: 500px) {
     #menu {
