@@ -5,7 +5,7 @@ use axum_server::tls_rustls::RustlsConfig;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use backend::{build_router, state::AppState};
+use backend::{build_router, state::AppState, utilities::session::populate_logged_users_map};
 use std::env;
 
 mod auth;
@@ -48,6 +48,8 @@ async fn main() {
         logged_users: Arc::new(Mutex::new(HashMap::new())),
         host_ip: host_ip.clone() 
     };
+
+    populate_logged_users_map(&state).await;
 
     let app = build_router(state)
         .layer(DefaultBodyLimit::max(50 * 1024 * 1024))

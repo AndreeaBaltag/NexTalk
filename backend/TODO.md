@@ -5,6 +5,10 @@
  [x] make a friend request endpoint 
 
 
+ [ ] make an endpoint that returns the users based on a given name
+     
+ [ ] make a feature where the logged users map updates when the server starts
+
 ------------------------------------------------------------------------------
 
 How the new endpoints look like:
@@ -14,6 +18,5 @@ How the new endpoints look like:
    - "/api/chat/get_chat_background?<chat_id>"
    - "/api/user/update_privacy_settings"
    - "/api/user/get_privacy_settings"
-
 
 
