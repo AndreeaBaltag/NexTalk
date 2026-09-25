@@ -14,7 +14,8 @@ use crate::user::{
         change_description, change_notification_settings, change_password, change_username,
         get_user_context, change_theme, change_global_conversation_settings, update_privacy_settings,
         fetch_privacy_settings
-    }
+    },
+    contacts::{ search_users }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
 use crate::friends::friends_handler::{ send_friend_request, answer_friend_request };
@@ -54,5 +55,7 @@ pub fn build_router(state: AppState) -> Router {
 
         .route("/api/friends/send_friend_request", post(send_friend_request))
         .route("/api/friends/answer_request", post(answer_friend_request))
+       
+       .route("/api/user/search_users", get(search_users))
         .with_state(state);
 }

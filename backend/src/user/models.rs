@@ -77,3 +77,21 @@ pub struct PrivacySettings {
     pub email_visibility: Visibility, 
     pub description_visibility: Visibility
 }
+
+
+pub struct User {
+    pub user_id: String,
+    pub username: String
+}
+
+
+#[derive(Deserialize)]
+pub struct SearchUsersRequest {
+    pub username: String
+}
+
+#[derive(Serialize)]
+pub struct SearchUsersResponse {
+    pub username: String,
+    pub photo_base64: Option<String>
+}

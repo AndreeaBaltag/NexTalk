@@ -2,7 +2,7 @@
       - make one generic endpoint that updates one or more assets and one that fetches one or more
 
 
- [ ] make a friend request endpoint 
+ [x] make a friend request endpoint 
 
 
 ------------------------------------------------------------------------------
