@@ -2,6 +2,8 @@ import { useState } from "react"
 import { useTheme } from "../Contexts.jsx"
 
 import Add from "../assets/icons/Add.svg?react"
+import AddFriend from "../assets/icons/AddFriend.svg?react"
+import BlockUser from "../assets/icons/BlockUser.svg?react"
 import User from "../assets/icons/User.svg?react"
 import Search from "../assets/icons/Search.svg?react"
 
@@ -9,19 +11,19 @@ import "./Menu.css"
 
 function FriendsModal() {
     const [searchUsers, setSearchUsers] = useState("")
+    const [searchResults, setSearchResults] = useState([
+        "Gigel Frone", "Fane Baros", "Mișu Pișu"
+    ])
 
     const [requests, setRequests] = useState([
         { id: 1, username: "Alex_Dev" },
         { id: 2, username: "Elena99" }
     ])
 
-    const handleAccept = (id) => {
-        
-    }
-
-    const handleReject = (id) => {
-
-    }
+    const handleAccept = (username) => {}
+    const handleReject = (username) => {}
+    const handleAddFriend = (username) => {}
+    const handleBlockUser = (username) => {}
 
     return (
         <div id="friendsModal">
@@ -36,6 +38,38 @@ function FriendsModal() {
                 />
                 <Search />
             </div>
+
+            {searchResults.length !== 0 && (
+                <div id="userSearchResults">
+                    {searchResults.map((username, index) => (
+                        <div className="searchResultCard" key={index}>
+                            <div className="requestUserInfo">
+                                <div className="avatarWrapper">
+                                    <User />
+                                </div>
+                                <span>{username}</span>
+                            </div>
+                            
+                            <div className="searchResultActions">
+                                <button 
+                                    className="iconActionBtn addBtn" 
+                                    title="Add Friend"
+                                    onClick={() => handleAddFriend(username)}
+                                >
+                                    <AddFriend />
+                                </button>
+                                <button 
+                                    className="iconActionBtn blockBtn" 
+                                    title="Block User"
+                                    onClick={() => handleBlockUser(username)}
+                                >
+                                    <BlockUser />
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             <div className="requestsSection">
                 <h3>Friend requests</h3>

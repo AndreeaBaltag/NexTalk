@@ -42,7 +42,7 @@
 
 .menuList {
     width: 100%;
-    flex: 1;
+    flex: 1; gap: var(--space-2);
     display: flex; flex-direction: column;
     padding-inline: var(--space-2);
     overflow-y: auto;
@@ -167,7 +167,7 @@
 
 .listItem {
     position: relative;
-    width: 100%; height: 70px;
+    width: 100%; height: 60px;
     border-radius: 16px;
     cursor: pointer;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
@@ -178,7 +178,7 @@
 .listItem:first-of-type {margin-top: 5px;}
 
 .listItem .activeUserCard {
-    position: absolute; left: 10px; top: 13px;
+    position: absolute; left: 10px; top: 8px;
     display: flex; flex-direction: row;
     align-items: flex-start;
 }
@@ -186,7 +186,7 @@
 .menuList .listItem:not(:has(.lastMessage)):not(:has(.callInfo)) .activeUserCard {
     top: 50%; transform: translateY(-50%);
     align-items: center;
-    height: 70px;
+    height: 60px;
 }
 
 .listItem .activeUserCard h2 {
@@ -200,14 +200,14 @@
 }
 
 .menuList .listItem .date {
-    position: absolute; right: 20px; top: 27px;
+    position: absolute; right: 20px; top: 22px;
     font-size: var(--fs-xs); font-weight: 550;
     margin: 0;
 }
 
 .listItem .lastMessage {
     position: absolute;
-    left: 73px; top: 38px;
+    left: 73px; top: 31px;
 }
 
 .listItem .lastMessage p {
@@ -261,7 +261,7 @@
 #friendsModal {
     position: absolute; top: 110px;
     width: 100%;
-    max-height: 420px;
+    height: calc(100% - 110px);
     background: var(--background);
     border-bottom: 1px solid var(--border);
     box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.25);
@@ -270,8 +270,8 @@
     padding: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    overflow-y: auto;
+    gap: var(--space-2);
+    overflow: hidden;
 }
 
 #friendsModal h2 {
@@ -298,7 +298,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    margin-top: var(--space-2);
+    margin-top: var(--space-2); margin-bottom: var(--space-2);
 }
 
 .requestsSection h3 {
@@ -366,7 +366,7 @@
 
 .btnAccept {
     background-color: var(--c2);
-    color: #fff;
+    color: var(--text);
 }
 
 .btnAccept:hover {
@@ -382,9 +382,95 @@
 
 .btnReject:hover {
     opacity: var(--op-full);
-    background-color: rgba(255, 0, 0, 0.15);
-    color: #ff4d4d;
+    background-color: var(--red);
     border-color: transparent !important;
+}
+
+.searchResultCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2);
+    border-radius: 12px;
+    background: transparent;
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.searchResultCard:hover {
+    background-color: var(--border);
+    cursor: pointer;
+}
+
+.searchResultActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.iconActionBtn {
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.iconActionBtn svg {
+    width: 20px;
+    height: 20px;
+    opacity: var(--op-part);
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.iconActionBtn:hover svg {opacity: var(--op-full);}
+
+.iconActionBtn.addBtn:hover svg {color: var(--c2);}
+
+.iconActionBtn.blockBtn:hover svg {color: var(--red);}
+
+#userSearchResults, .requestsSection {
+    flex: 1;
+    min-height: 0; 
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+#userSearchResults,
+.requestsList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto; overflow-x: hidden;
+    padding-right: 4px; 
+    
+    scrollbar-width: thin;
+    scrollbar-color: var(--c2) transparent;
+}
+
+#userSearchResults::-webkit-scrollbar,
+.requestsList::-webkit-scrollbar {
+    width: 4px;
+}
+
+#userSearchResults::-webkit-scrollbar-track,
+.requestsList::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#userSearchResults::-webkit-scrollbar-thumb,
+.requestsList::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+#userSearchResults::-webkit-scrollbar-thumb:hover,
+.requestsList::-webkit-scrollbar-thumb:hover {
+    background: var(--c2);
 }
 
 @media screen and (max-width: 500px) {
