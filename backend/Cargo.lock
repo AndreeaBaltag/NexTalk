@@ -179,6 +179,7 @@ dependencies = [
  "axum",
  "axum-extra",
  "axum-server",
+ "base64",
  "dotenvy",
  "reqwest",
  "serde",

@@ -79,8 +79,8 @@ pub struct PrivacySettings {
 }
 
 
-#[derive(Serialize)]
 pub struct User {
+    pub user_id: String,
     pub username: String
 }
 
@@ -88,4 +88,10 @@ pub struct User {
 #[derive(Deserialize)]
 pub struct SearchUsersRequest {
     pub username: String
+}
+
+#[derive(Serialize)]
+pub struct SearchUsersResponse {
+    pub username: String,
+    pub photo_base64: Option<String>
 }

@@ -144,7 +144,7 @@ pub async fn get_privacy_settings(pool: &MySqlPool, user_id: &str) -> Result<Opt
 pub async fn search_users_by_name(pool: &MySqlPool, username: &str) -> Result<Vec<User>, sqlx::Error> {
 
     let users = sqlx::query_as!(User, 
-        "SELECT username FROM user WHERE username like ?
+        "SELECT user_id, username FROM user WHERE username like ?
         ORDER BY username ASC", format!("%{}%", username))
         .fetch_all(pool).await?;
 
