@@ -93,8 +93,8 @@ export default function Settings() {
 
                     <div className="listItem" onClick={() => logout()}>
                         <div className="activeUserCard">
-                            <Logout style={{ marginTop: "3px", color: "rgb(255, 67, 67)" }} />
-                            <h2 style={{ color: "rgb(255, 67, 67)" }}>Log out</h2>
+                            <Logout style={{ marginTop: "3px"}} className="red"/>
+                            <h2 className="red">Log out</h2>
                         </div>
                     </div>
                 </div>

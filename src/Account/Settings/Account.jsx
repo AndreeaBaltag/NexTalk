@@ -147,11 +147,11 @@ export default function Account() {
                             placeholder="Confirm new password" 
                             maxLength="25"
                         />
-                        {passwordErrorMessage.status === 200 && <Check style={{ color: "rgb(0, 200, 83)" }} />}
+                        {passwordErrorMessage.status === 200 && <Check className="green" />}
                     </div>
 
                     {passwordErrorMessage.status !== 200 && passwordErrorMessage.message && (
-                        <h2 style={{ color: "rgb(255, 67, 67)", fontSize: "14px", marginTop: "5px" }}>
+                        <h2 className="red" style={{ fontSize: "14px", marginTop: "5px" }}>
                             {passwordErrorMessage.message}
                         </h2>
                     )}
@@ -191,7 +191,7 @@ export default function Account() {
                     </button>
 
                     {deleteErrorMessage.message && (
-                        <h2 style={{ color: "rgb(255, 67, 67)", fontSize: "14px", marginTop: "5px" }}>
+                        <h2 className="red" style={{ fontSize: "14px", marginTop: "5px" }}>
                             {deleteErrorMessage.message}
                         </h2>
                     )}

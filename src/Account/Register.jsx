@@ -127,7 +127,7 @@ export default function Register() {
 
                     <button onClick={register} type="button">Register</button>
 
-                    {errorMessage && <h2 style={{color: errorMessage === "user registered successfully" ? "rgb(0, 200, 83)" : "rgb(255, 67, 67)"}}>
+                    {errorMessage && <h2 className={errorMessage === "user registered successfully" ? "green" : "red"}>
                         {errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1)}
                     </h2>}
 

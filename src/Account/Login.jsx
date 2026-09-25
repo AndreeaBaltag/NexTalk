@@ -91,7 +91,7 @@ export default function Login() {
 
                     <button type="button" onClick={() => login()}>Login</button>
 
-                    {errorMessage && <h2 style={{color: errorMessage === "login successful" ? "rgb(0, 200, 83)" : "rgb(255, 67, 67)"}}>
+                    {errorMessage && <h2 className={errorMessage === "login successful" ? "green" : "red"}>
                         {errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1)}
                     </h2>}
 

@@ -97,11 +97,7 @@ export default function Privacy() {
                 </div>
 
                 {responseMessage.message && (
-                    <h2 style={{ 
-                        color: responseMessage.status === 200 ? "rgb(0, 200, 83)" : "rgb(255, 67, 67)",
-                        fontSize: "14px",
-                        marginTop: "5px"
-                    }}>
+                    <h2 className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "14px", marginTop: "15px" }}>
                         {responseMessage.message}
                     </h2>
                 )}

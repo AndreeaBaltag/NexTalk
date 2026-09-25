@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useTheme } from "../Contexts.jsx"
 
 import Add from "../assets/icons/Add.svg?react"
-import More from "../assets/icons/More.svg?react"
 import User from "../assets/icons/User.svg?react"
 import Search from "../assets/icons/Search.svg?react"
 
@@ -77,7 +76,6 @@ function FriendsModal() {
 
 export default function AvatarAndActive() {
     const [friendsOpen, setfriendsOpen] = useState(false)
-    const [moreOpen, setMoreOpen] = useState(false)
     const { userInfo } = useTheme()
 
     const [searchConversations, setSearchConversations] = useState("")
@@ -86,7 +84,6 @@ export default function AvatarAndActive() {
         <div id="avatarAndActive">
             <div id="userDisplay">
                 <h2 className="cursive">{userInfo.username}</h2>
-                <More className={moreOpen ? "active" : ""} onClick={() => setMoreOpen(!moreOpen)}/>
             </div>
 
             <div id="searchContexts">
