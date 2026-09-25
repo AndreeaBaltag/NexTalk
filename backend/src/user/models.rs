@@ -1,6 +1,9 @@
+use axum::middleware::FromExtractorLayer;
 use serde::{ Deserialize, Serialize };
 use sqlx::types::Json as SqlxJson;
 use serde_json::Value;
+
+use crate::friends::models::FriendRequestStatus;
 
 #[derive(Serialize)]
 pub struct GlobalUserInfo {
@@ -69,7 +72,6 @@ pub struct GlobalConvSettings {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
-#[serde(rename_all = "lowercase")]
 pub enum Visibility { Private, Friends, Public }
 
 #[derive(Deserialize, Serialize)]
@@ -79,9 +81,11 @@ pub struct PrivacySettings {
 }
 
 
+
 pub struct User {
     pub user_id: String,
-    pub username: String
+    pub username: String,
+    pub friend_request_status: FriendRequestStatus
 }
 
 
@@ -93,5 +97,6 @@ pub struct SearchUsersRequest {
 #[derive(Serialize)]
 pub struct SearchUsersResponse {
     pub username: String,
-    pub photo_base64: Option<String>
+    pub photo_base64: Option<String>,
+    pub friend_request_status: FriendRequestStatus
 }

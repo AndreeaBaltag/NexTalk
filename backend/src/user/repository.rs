@@ -2,6 +2,8 @@ use sqlx::{types::Json as SqlxJson, MySqlPool};
 use serde_json::{Value};
 
 use crate::user::models::{UserProfile, PrivacySettings, Visibility, User};
+use crate::friends::models::FriendRequestStatus;
+
 
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
@@ -144,8 +146,11 @@ pub async fn get_privacy_settings(pool: &MySqlPool, user_id: &str) -> Result<Opt
 pub async fn search_users_by_name(pool: &MySqlPool, username: &str) -> Result<Vec<User>, sqlx::Error> {
 
     let users = sqlx::query_as!(User, 
-        "SELECT user_id, username FROM user WHERE username like ?
-        ORDER BY username ASC", format!("%{}%", username))
+        r#"SELECT user.user_id, user.username, 
+        friend_request.status as "friend_request_status!: FriendRequestStatus" FROM user 
+        JOIN friend_request on user.user_id = friend_request.receiver_id
+        WHERE user.username like ?
+        ORDER BY username ASC"#, format!("%{}%", username))
         .fetch_all(pool).await?;
 
     return Ok(users)
