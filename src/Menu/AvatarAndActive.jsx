@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useTheme } from "../Contexts.jsx"
+import { useState, useEffect } from "react"
+import { useTheme, customFetch } from "../Contexts.jsx"
 
 import Add from "../assets/icons/Add.svg?react"
 import AddFriend from "../assets/icons/AddFriend.svg?react"
@@ -9,21 +9,74 @@ import Search from "../assets/icons/Search.svg?react"
 
 import "./Menu.css"
 
+const fetchSuggestions = async (username) => {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/user/search_users?username=${username}`, {
+        method: "GET",
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+    })
+
+    const data = await result.json()
+    return data
+}
+
 function FriendsModal() {
     const [searchUsers, setSearchUsers] = useState("")
-    const [searchResults, setSearchResults] = useState([
-        "Gigel Frone", "Fane Baros", "Mișu Pișu"
-    ])
+    const [debouncedSearch, setDebouncedSearch] = useState("")
+
+    const [searchResults, setSearchResults] = useState([])
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchUsers)
+        }, 400)
+
+        return () => clearTimeout(timer)
+    }, [searchUsers])
+
+    useEffect(() => {
+        const getSuggestions = async () => {
+            if (debouncedSearch.trim() !== "") {
+                try {
+                    const data = await fetchSuggestions(debouncedSearch)
+                    
+                    if (Array.isArray(data) && data.length > 0) setSearchResults(data)
+                    else setSearchResults([])
+                } catch (error) {
+                    console.error("Error fetching user suggestions:", error)
+                    setSearchResults([])
+                }
+            } else setSearchResults([])
+        }
+
+        getSuggestions()
+    }, [debouncedSearch])
 
     const [requests, setRequests] = useState([
         { id: 1, username: "Alex_Dev" },
         { id: 2, username: "Elena99" }
     ])
 
+    const handleAddFriend = async (username) => {
+        if (!username) return
+        const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
+        const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/send_friend_request`, {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({username: username})
+        })
+
+        const data = await result.json()
+        console.log(data)
+    }
+
+    const handleBlockUser = (username) => {}
     const handleAccept = (username) => {}
     const handleReject = (username) => {}
-    const handleAddFriend = (username) => {}
-    const handleBlockUser = (username) => {}
 
     return (
         <div id="friendsModal">
@@ -41,27 +94,39 @@ function FriendsModal() {
 
             {searchResults.length !== 0 && (
                 <div id="userSearchResults">
-                    {searchResults.map((username, index) => (
-                        <div className="searchResultCard" key={index}>
+                    {searchResults.map((user, index) => (
+                        <div className="searchResultCard" key={user.username || index}>
                             <div className="requestUserInfo">
                                 <div className="avatarWrapper">
-                                    <User />
+                                    {user.photo_base64 ? (
+                                        <img 
+                                            src={
+                                                user.photo_base64.startsWith("data:") 
+                                                    ? user.photo_base64 
+                                                    : `data:image/png;base64,${user.photo_base64}`
+                                            } 
+                                            alt={user.username} 
+                                        />
+                                    ) : (
+                                        <User />
+                                    )}
                                 </div>
-                                <span>{username}</span>
+                                <span>{user.username}</span>
                             </div>
                             
                             <div className="searchResultActions">
                                 <button 
                                     className="iconActionBtn addBtn" 
                                     title="Add Friend"
-                                    onClick={() => handleAddFriend(username)}
+                                    onClick={() => handleAddFriend(user.username)}
                                 >
                                     <AddFriend />
                                 </button>
+
                                 <button 
                                     className="iconActionBtn blockBtn" 
                                     title="Block User"
-                                    onClick={() => handleBlockUser(username)}
+                                    onClick={() => handleBlockUser(user.username)}
                                 >
                                     <BlockUser />
                                 </button>
