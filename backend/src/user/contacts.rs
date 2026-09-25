@@ -43,7 +43,8 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
 
         results.push(SearchUsersResponse{
             username: user.username,
-            photo_base64: photo
+            photo_base64: photo,
+            friend_request_status: user.friend_request_status
         });
     }
 

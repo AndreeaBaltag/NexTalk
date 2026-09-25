@@ -2,12 +2,7 @@
       - make one generic endpoint that updates one or more assets and one that fetches one or more
 
 
- [x] make a friend request endpoint 
-
-
- [ ] make an endpoint that returns the users based on a given name
-     
- [ ] make a feature where the logged users map updates when the server starts
+ [ ] make the search_users endpoint also return the friend_request status
 
 ------------------------------------------------------------------------------
 
