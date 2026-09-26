@@ -14,6 +14,8 @@ import bg8 from "../../assets/bgModels/bg8.png"
 import "../Account.css"
 
 export default function ConversationSettings() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
     const { themePreferences, setThemePreferences, userInfo, setUserInfo } = useTheme()
 
     const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8]
@@ -181,7 +183,8 @@ export default function ConversationSettings() {
                     </div>
                 </div>
 
-                <button className="saveProfileBtn" onClick={() => updateAutoDelete()} title="Save Auto-delete settings">
+                <button className="saveProfileBtn" onClick={() => updateAutoDelete()} 
+                    style={{marginTop: "-8px"}} title="Save Auto-delete settings">
                     Save Auto-delete Settings
                 </button>
             </div>
@@ -256,6 +259,7 @@ export default function ConversationSettings() {
                             />
                             <span>Custom Palette</span>
                         </label>
+                        
                         <div className="inputWrapper colorInputsWrapper" style={{ marginLeft: "37px", width: "calc(100% - 37px)" }}>
                             {themeData.customColors.map((color, i) => (
                                 <input 
@@ -288,9 +292,7 @@ export default function ConversationSettings() {
                 </div>
             </div>
             
-            <button className="saveProfileBtn" style={{ marginTop: "var(--space-8)"}}
-                onClick={() => updateTheme()} title="Save theme settings"
-            >
+            <button className="saveProfileBtn" onClick={() => updateTheme()} title="Save theme settings">
                 Save Theme Settings
             </button>
         </div>

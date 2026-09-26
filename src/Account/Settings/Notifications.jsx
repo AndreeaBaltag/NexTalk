@@ -162,7 +162,7 @@ export default function NotificationSettings() {
                 </div>
             </div>
 
-            <h1 style={{ marginTop: "35px" }}>Calls</h1>
+            <h1 style={{ marginTop: "32px" }}>Calls</h1>
             <div className="profileFields">
                 <div className="profileField">
                     <label className="checkboxLabel">
@@ -192,18 +192,17 @@ export default function NotificationSettings() {
                 </div>
             </div>
 
-            {responseMessage.message && (
-                <h2 className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "14px", marginTop: "15px" }}>
-                    {responseMessage.message}
-                </h2>
-            )}
-            
-            <button className="saveProfileBtn" 
-                style={{ marginTop: "30px" }}
-                onClick={() => updateProfileNotificationSettings()}
+            <button className="saveProfileBtn" onClick={() => updateProfileNotificationSettings()}
+                title="Save notification settings" style={{marginTop: "16px"}}    
             >
                 Save Notification Settings
             </button>
+            
+            {responseMessage.message && (
+                <h2 className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "var(--fs-base)"}}>
+                    {responseMessage.message}
+                </h2>
+            )}
         </div>
     )
 }

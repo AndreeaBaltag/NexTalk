@@ -149,17 +149,18 @@ export default function Account() {
                         />
                         {passwordErrorMessage.status === 200 && <Check className="green" />}
                     </div>
-
-                    {passwordErrorMessage.status !== 200 && passwordErrorMessage.message && (
-                        <h2 className="red" style={{ fontSize: "14px", marginTop: "5px" }}>
-                            {passwordErrorMessage.message}
-                        </h2>
-                    )}
                 </div>
 
-                <button className="saveProfileBtn" onClick={handleChangePassword} title="Save new password">
+                <button className="saveProfileBtn" onClick={handleChangePassword} 
+                    style={{marginTop: "-8px"}} title="Save new password">
                     Save
                 </button>
+
+                {passwordErrorMessage.status !== 200 && passwordErrorMessage.message && (
+                    <h2 className="red" style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
+                        {passwordErrorMessage.message}
+                    </h2>
+                )}
 
                 <h2>Your statistics</h2>
                 
@@ -185,17 +186,18 @@ export default function Account() {
                             />
                         </div>
                     </div>
-
-                    <button className="saveProfileBtn" onClick={handleDeleteAccount} title="Delete account">
-                        Delete Account
-                    </button>
-
-                    {deleteErrorMessage.message && (
-                        <h2 className="red" style={{ fontSize: "14px", marginTop: "5px" }}>
-                            {deleteErrorMessage.message}
-                        </h2>
-                    )}
                 </div>
+
+                <button className="saveProfileBtn" onClick={handleDeleteAccount} 
+                    style={{marginTop: "-8px"}} title="Delete account">
+                    Delete Account
+                </button>
+
+                {deleteErrorMessage.message && (
+                    <h2 className="red" style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
+                        {deleteErrorMessage.message}
+                    </h2>
+                )}
             </div>
         </div>
     )

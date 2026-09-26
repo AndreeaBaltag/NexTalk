@@ -182,12 +182,14 @@ export default function Profile() {
                     <h4>{userInfo.phone_number || "N/A"}</h4>
                 </div>
 
-                <button className="saveProfileBtn" onClick={updateProfileData} title="Save profile information">
+                <button className="saveProfileBtn" onClick={updateProfileData} 
+                    style={{marginTop: "-24px"}} title="Save profile information"
+                >
                     Save Profile
                 </button>
 
                 {errorMessage && (
-                    <h2 style={{ color: "rgb(255, 67, 67)", fontSize: "14px", marginTop: "5px" }}>
+                    <h2 className="red" style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
                         {errorMessage}
                     </h2>
                 )}
