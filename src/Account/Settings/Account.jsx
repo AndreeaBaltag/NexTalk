@@ -157,7 +157,7 @@ export default function Account() {
                     )}
                 </div>
 
-                <button className="saveProfileBtn" onClick={handleChangePassword}>
+                <button className="saveProfileBtn" onClick={handleChangePassword} title="Save new password">
                     Save
                 </button>
 
@@ -186,7 +186,7 @@ export default function Account() {
                         </div>
                     </div>
 
-                    <button className="saveProfileBtn" onClick={handleDeleteAccount}>
+                    <button className="saveProfileBtn" onClick={handleDeleteAccount} title="Delete account">
                         Delete Account
                     </button>
 

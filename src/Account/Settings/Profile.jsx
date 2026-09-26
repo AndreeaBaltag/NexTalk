@@ -182,7 +182,7 @@ export default function Profile() {
                     <h4>{userInfo.phone_number || "N/A"}</h4>
                 </div>
 
-                <button className="saveProfileBtn" onClick={updateProfileData}>
+                <button className="saveProfileBtn" onClick={updateProfileData} title="Save profile information">
                     Save Profile
                 </button>
 

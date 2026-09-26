@@ -143,7 +143,7 @@ function FriendsModal() {
                                         handleBlockUser(user.username)
                                     }
                                 >
-                                    {user.friend_request_status == "pending" ? <CancelFriendRequest /> : <BlockUser />}
+                                    {user.friend_request_status == "pending" ? <CancelFriendRequest className="red"/> : <BlockUser className="red"/>}
                                 </button>
                             </div>
                         </div>

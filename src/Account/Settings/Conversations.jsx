@@ -181,12 +181,12 @@ export default function ConversationSettings() {
                     </div>
                 </div>
 
-                <button className="saveProfileBtn" onClick={() => updateAutoDelete()}>
+                <button className="saveProfileBtn" onClick={() => updateAutoDelete()} title="Save Auto-delete settings">
                     Save Auto-delete Settings
                 </button>
             </div>
 
-            <h1 style={{marginTop: "37px"}}>Default chat theme</h1>
+            <h1 style={{marginTop: "var(--space-8)"}}>Default chat theme</h1>
 
             <div id="visualSettings">
                 <div id="imageOptions" className={!themeData.customPaletteEnabled ? `palette-${themeData.palette}` : ''}
@@ -288,8 +288,8 @@ export default function ConversationSettings() {
                 </div>
             </div>
             
-            <button className="saveProfileBtn" style={{ marginTop: "50px"}}
-                onClick={() => updateTheme()}
+            <button className="saveProfileBtn" style={{ marginTop: "var(--space-8)"}}
+                onClick={() => updateTheme()} title="Save theme settings"
             >
                 Save Theme Settings
             </button>

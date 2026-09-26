@@ -256,8 +256,6 @@
 }
 .menuList.settingsList .listItem:hover svg {color: var(--c2)}
 
-.settingsPageWrapper {margin-left: 4%;}
-
 #friendsModal {
     position: absolute; top: 110px;
     width: 100%;

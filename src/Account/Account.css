@@ -132,7 +132,7 @@
 }
 
 .settingsPageWrapper {
-    width: 60%;
+    width: 60%; margin-left: 4%;
     display: flex;
     flex-direction: column;
 }
@@ -468,7 +468,7 @@
 }
 
 @media screen and (max-width: 500px) {
-    .formContainer {width: 110%; margin-left: -5%;}
+    .formContainer {width: 150%; margin-left: -25%;}
     .formContainer .field, .fields {width: 100%;}
     .formContainer h1 {width: 100%;}
     .formContainer .field input {font-size: var(--fs-base);}
@@ -476,7 +476,7 @@
     .container-style:has(.formContainer) {margin-top: 0%;}
 
     .settingsPageWrapper {
-        overflow-y: auto;
+        overflow-y: auto; margin-left: 0;
         height: 100%;
     }
 
@@ -514,9 +514,9 @@
     .mobileBackBtn {
         display: flex;
         align-items: center;
-        margin-left: -30px;
+        margin-left: -16px;
         gap: 4px;
-        padding: 15px 20px;
+        padding: var(--space-1) var(--space-4);
         font-size: var(--fs-lg);
         font-weight: 500;
         color: var(--c2);
@@ -533,9 +533,7 @@
         margin-top: 15px;
     }
 
-    #profileStatistics {
-        margin-left: 10px;
-    }
+    #profileStatistics {left: 0;}
 
     .saveProfileBtn {margin-top: 0;}
     #deleteAccount .saveProfileBtn {margin-top: 25px;}

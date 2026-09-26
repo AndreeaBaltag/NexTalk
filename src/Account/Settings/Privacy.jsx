@@ -102,9 +102,7 @@ export default function Privacy() {
                     </h2>
                 )}
 
-                <button className="saveProfileBtn"
-                    onClick={() => updateProfilePrivacy()}
-                >
+                <button className="saveProfileBtn" onClick={() => updateProfilePrivacy()} title="Save privacy settings">
                     Save Privacy Settings
                 </button>
 
