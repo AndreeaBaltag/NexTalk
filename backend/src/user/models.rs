@@ -85,7 +85,7 @@ pub struct PrivacySettings {
 pub struct User {
     pub user_id: String,
     pub username: String,
-    pub friend_request_status: FriendRequestStatus
+    pub friend_request_status: Option<FriendRequestStatus> 
 }
 
 
@@ -98,5 +98,5 @@ pub struct SearchUsersRequest {
 pub struct SearchUsersResponse {
     pub username: String,
     pub photo_base64: Option<String>,
-    pub friend_request_status: FriendRequestStatus
+    pub friend_request_status: Option<FriendRequestStatus> 
 }

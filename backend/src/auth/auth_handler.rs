@@ -76,25 +76,27 @@ pub async fn handle_register(State(state): State<AppState>, jar: CookieJar, Json
     );
 }
 
-pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) 
--> (StatusCode, CookieJar, Json<ApiResponse>) {
+pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) -> (StatusCode, CookieJar, Json<ApiResponse>) {
     if let Some(session_id) = extract_cookie(&jar) {
         let _ = expire_session(&state.pool, &session_id).await;
         state.logged_users.lock().unwrap().remove(&session_id);
     }
 
-    let mut removal_cookie = Cookie::from("session_id");
-    removal_cookie.set_path("/");
-    removal_cookie.set_secure(true);
-    removal_cookie.set_same_site(SameSite::None);
+    let removal_cookie = Cookie::build(("session_id", ""))
+        .path("/")
+        .secure(true)
+        .http_only(true)
+        .same_site(SameSite::None)
+        .partitioned(true) 
+        .build();
 
     let jar = jar.remove(removal_cookie);
 
-    return (
+    (
         StatusCode::OK,
         jar,
-        Json(ApiResponse::success("logged out successfully")),
-    );
+        Json(ApiResponse::success("Logged out successfully")),
+    )
 }
 
 pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,) 

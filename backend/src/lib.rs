@@ -56,6 +56,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/friends/send_friend_request", post(send_friend_request))
         .route("/api/friends/answer_request", post(answer_friend_request))
        
-       .route("/api/user/search_users", get(search_users))
+        .route("/api/user/search_users", get(search_users))
         .with_state(state);
 }
