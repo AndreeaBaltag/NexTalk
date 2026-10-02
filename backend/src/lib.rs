@@ -13,7 +13,7 @@ use crate::user::{
     user_handler::{
         change_description, change_notification_settings, change_password, change_username,
         get_user_context, change_theme, change_global_conversation_settings, update_privacy_settings,
-        fetch_privacy_settings
+        fetch_privacy_settings, change_user_asset
     },
     contacts::{ search_users }
 };
@@ -32,8 +32,10 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/auth/logout", delete(handle_logout))
         .route("/api/auth/delete_account", delete(delete_account))
         .route("/api/user/get_user_context", get(get_user_context))
+        .route("/api/user/change_asset/{asset_name}", post(change_user_asset))
+        /* 
         .route("/api/user/change_username", post(change_username))
-        .route("/api/user/change_description", post(change_description))
+        .route("/api/user/change_description", post(change_description)) */
         .route("/api/user/change_password", post(change_password))
         .route(
             "/api/user/change_notification_settings",

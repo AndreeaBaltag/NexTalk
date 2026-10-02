@@ -1,16 +1,9 @@
-use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
-use axum_extra::extract::cookie::CookieJar;
+use axum::{Json, extract::{Path, State}, http::StatusCode, response::IntoResponse};
+use axum_extra::extract::cookie::{CookieJar};
 
 use crate::state::AppState;
+use crate::auth::models::ApiResponse;
 
-use crate::user::models::{
-    ChangeDescriptionRequest, ChangePasswordRequest, ChangeThemeRequest, ChangeUsernameRequest, GlobalConvSettings, GlobalUserInfo, NotifSettingsRequest, PrivacySettings
-};
-use crate::user::repository::{
-    get_user_data, get_username, get_description, get_password,
-    set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
-    set_global_conversation_preferences, change_privacy_settings, get_privacy_settings
-};
 use crate::utilities::{
     cookie_jar::extract_cookie,
     session::authorize_user,
@@ -18,15 +11,33 @@ use crate::utilities::{
     error_handling::handle_database_error
 };
 
-use crate::auth::models::ApiResponse;
+use crate::user::{
+    models::{
+    ChangeDescriptionRequest, 
+    ChangePasswordRequest, 
+    ChangeThemeRequest,
+    ChangeUsernameRequest, 
+    GlobalConvSettings, 
+    GlobalUserInfo, 
+    NotifSettingsRequest, 
+    PrivacySettings,
+    ChangeAssetRequest
+},
+    repository::{
+        get_user_data, get_username, get_description, get_password,
+        set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
+        set_global_conversation_preferences, change_privacy_settings, get_privacy_settings,
+        set_user_asset
+    }
+};
+
+
 
 pub async fn get_user_context(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
-    };
 
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
     };
 
     let profile = match get_user_data(&state.pool, &user_id).await {
@@ -85,6 +96,30 @@ pub async fn change_username(State(state): State<AppState>, jar: CookieJar, Json
             (jar, (status, body).into_response())
         }
     }
+} // to wipe out
+
+pub async fn change_user_asset(State(state): State<AppState>, Path(asset_name): Path<String>, jar: CookieJar, Json(payload): Json<ChangeAssetRequest>) -> (CookieJar, impl IntoResponse) {
+    
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let allowed_columns = ["username", "description", "notification_settings", "theme"];
+
+    if !allowed_columns.contains(&asset_name.as_str()) {
+        return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Asset name not supported"))).into_response())
+    }
+
+    match set_user_asset(&state.pool, &user_id, &payload.new_asset,&asset_name).await {
+        Ok(true) => (jar, (StatusCode::OK, Json(ApiResponse::success(format!("{} updated successfully", asset_name)))).into_response()),
+        Ok(false) => (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error(format!("New {} must be different", asset_name)))).into_response()),
+        Err(err) => {
+                    let (status, body) = handle_database_error(&err);
+                    (jar, (status, body).into_response())
+        }
+    }
+    
 }
 
 pub async fn change_description(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeDescriptionRequest>,) -> (CookieJar, impl IntoResponse) {

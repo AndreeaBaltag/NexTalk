@@ -128,3 +128,6 @@ describe user;
 describe session;
 
 select * from friend_request;
+
+create table friend_request (sender_id varchar(255),
+							receiver_id varchar(255) 

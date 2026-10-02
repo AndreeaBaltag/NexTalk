@@ -31,11 +31,11 @@ pub struct UserProfile {
 #[derive(Deserialize)]
 pub struct ChangeUsernameRequest {
     pub username: String,
-}
+} // to wipe out
 #[derive(Deserialize)]
 pub struct ChangeDescriptionRequest {
     pub description: String,
-}
+} // to wipe out
 
 #[derive(Deserialize)]
 pub struct ChangePasswordRequest {
@@ -99,4 +99,10 @@ pub struct SearchUsersResponse {
     pub username: String,
     pub photo_base64: Option<String>,
     pub friend_request_status: FriendRequestStatus
+}
+
+#[derive(Deserialize)]
+
+pub struct ChangeAssetRequest {
+    pub new_asset : String
 }

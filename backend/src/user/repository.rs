@@ -154,5 +154,17 @@ pub async fn search_users_by_name(pool: &MySqlPool, username: &str) -> Result<Ve
         .fetch_all(pool).await?;
 
     return Ok(users)
-
 } 
+
+
+pub async fn set_user_asset(pool: &MySqlPool, user_id: &str, asset: &str, column: &str) -> Result<bool, sqlx::Error> {
+
+    let query_string = format!("UPDATE user SET {} = ? WHERE user_id = ?", column);
+    let result = sqlx::query(&query_string)
+        .bind(asset)
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}

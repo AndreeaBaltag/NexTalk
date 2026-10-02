@@ -2,7 +2,7 @@
       - make one generic endpoint that updates one or more assets and one that fetches one or more
 
 
- [ ] make the search_users endpoint also return the friend_request status
+ [x] make the search_users endpoint also return the friend_request status
 
 ------------------------------------------------------------------------------
 
