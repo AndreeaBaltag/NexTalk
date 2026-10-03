@@ -61,8 +61,8 @@
 }
 
 .formContainer .fields {
-    display: flex; flex-direction: column;
-    gap: var(--space-6);
+    display: flex; flex-direction: column; align-items: center;
+    gap: var(--space-4);
     margin-bottom: var(--spce-8);
 }
 
@@ -522,9 +522,14 @@
         font-weight: 500;
         color: var(--c2);
         cursor: pointer;
-        border-bottom: 1px solid var(--border);
+        outline: none;
+        border: 1px solid var(--border);
         z-index: 10;
         background-color: var(--background);
+    }
+    .mobileBackBtn svg {
+        width: 24px; height: 24px;
+        stroke-width: 2; opacity: var(--op-part);
     }
     .mobileBackBtn:active { opacity: var(--op-part); }
 
