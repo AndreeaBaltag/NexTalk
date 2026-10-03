@@ -5,37 +5,13 @@ use serde_json::Value;
 
 use crate::friends::models::FriendRequestStatus;
 
-#[derive(Serialize)]
-pub struct GlobalUserInfo {
-    pub username: String,
-    pub preferences: SqlxJson<Value>,
-    pub description: Option<String>,
-    pub phone_number: Option<String>,
-    pub notification_preferences: SqlxJson<Value>,
-    pub global_conversation_autodelete: bool,
-    pub global_conversation_autodelete_message: String,
-    pub new_chat_availability: String,
-}
-
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 pub struct UserProfile {
     pub username: String, 
     pub description: Option<String>, 
-    pub phone_number: Option<String>,
-    pub preferences: SqlxJson<Value>,
-    pub notification_preferences: SqlxJson<Value>,
-    pub global_conversation_autodelete: bool,
-    pub global_conversation_autodelete_message: String,
-    pub new_chat_availability: String,
+    pub phone_number: Option<String>
 }
 
-#[derive(Deserialize)]
-pub struct ChangeUsernameRequest {
-    pub username: String,
-} // to wipe out
-#[derive(Deserialize)]
-pub struct ChangeDescriptionRequest {
-    pub description: String,
-} // to wipe out
 
 #[derive(Deserialize)]
 pub struct ChangePasswordRequest {

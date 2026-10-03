@@ -11,12 +11,7 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
         r#"SELECT 
             username, 
             description, 
-            phone_number, 
-            preferences as "preferences!: SqlxJson<Value>", 
-            notification_preferences as "notification_preferences!: SqlxJson<Value>",
-            global_conversation_autodelete as "global_conversation_autodelete!: bool", 
-            global_conversation_autodelete_message as "global_conversation_autodelete_message!",
-            new_chat_availability as "new_chat_availability!"
+            phone_number
         FROM user WHERE user_id = ?"#,
         user_id
     )
@@ -30,7 +25,7 @@ pub async fn get_username(pool: &MySqlPool, user_id: &str) -> Result<Option<Stri
     )
     .fetch_optional(pool)
     .await
-}
+} // to delete
 
 pub async fn set_new_username(pool: &MySqlPool, user_id: &str, username: &str) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
@@ -40,7 +35,7 @@ pub async fn set_new_username(pool: &MySqlPool, user_id: &str, username: &str) -
     .await?;
 
     Ok(result.rows_affected())
-}
+} // to delete
 
 pub async fn get_description(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
@@ -49,7 +44,7 @@ pub async fn get_description(pool: &MySqlPool, user_id: &str) -> Result<Option<S
     )
     .fetch_optional(pool)
     .await
-}
+} // to delete
 
 pub async fn set_new_description(pool: &MySqlPool, user_id: &str, description: &str) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
@@ -59,7 +54,7 @@ pub async fn set_new_description(pool: &MySqlPool, user_id: &str, description: &
     .await?;
 
     Ok(result.rows_affected())
-}
+} // to delete
 
 pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
@@ -82,7 +77,7 @@ pub async fn set_new_password(pool: &MySqlPool, user_id: &str, password: &str) -
 pub async fn set_notification_preferences(pool: &MySqlPool, user_id: &str, notif_prefs: &Value) 
 -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
-        r#"UPDATE user SET notification_preferences = ? WHERE user_id = ?"#,
+        r#"UPDATE user_settings SET notification_preferences = ? WHERE user_id = ?"#,
         SqlxJson(notif_prefs),
         user_id
     )
@@ -90,27 +85,27 @@ pub async fn set_notification_preferences(pool: &MySqlPool, user_id: &str, notif
     .await?;
 
     Ok(result.rows_affected())
-}
+} // to delete
 
 pub async fn set_theme_preferences(pool: &MySqlPool, user_id: &str, theme_prefs: &Value) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
-            r#"UPDATE user SET preferences = ? WHERE user_id = ?"#,
+            r#"UPDATE user_settings SET theme_preferences = ? WHERE user_id = ?"#,
             SqlxJson(theme_prefs), user_id
         )
         .execute(pool)
         .await?;
 
     Ok(result.rows_affected())
-}
+} // to delete
 
 pub async fn set_global_conversation_preferences(
     pool: &MySqlPool, user_id: &str, 
     new_conv_requests: &str, auto_delete_on_message: bool, auto_delete_message: &str) 
 -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
-        r#"UPDATE user 
-           SET global_conversation_autodelete = ?, 
-               global_conversation_autodelete_message = ?, 
+        r#"UPDATE user_settings 
+           SET convo_delete_enabled = ?, 
+               convo_delete_message = ?, 
                new_chat_availability = ? 
            WHERE user_id = ?"#,
         auto_delete_on_message, auto_delete_message, new_conv_requests, user_id                
@@ -119,25 +114,25 @@ pub async fn set_global_conversation_preferences(
     .await?;
 
     Ok(result.rows_affected())
-}
+} 
 
 
 pub async fn change_privacy_settings(pool: &MySqlPool, user_id: &str, email_visibility: &Visibility, description_visibility: &Visibility) -> Result<u64, sqlx::Error> {
 
     let result = sqlx::query!(
-        "UPDATE user SET email_visibility = ?, description_visibility = ? WHERE user_id = ?",
+        "UPDATE user_settings SET email_visibility = ?, description_visibility = ? WHERE user_id = ?",
          email_visibility, description_visibility, user_id)
          .execute(pool).await?;
 
     return Ok(result.rows_affected());
-}
+} 
 
 pub async fn get_privacy_settings(pool: &MySqlPool, user_id: &str) -> Result<Option<PrivacySettings>, sqlx::Error> {
 
     sqlx::query_as!(PrivacySettings, 
         r#"SELECT email_visibility as "email_visibility!: Visibility", 
         description_visibility as "description_visibility!: Visibility"
-        FROM user 
+        FROM user_settings 
         WHERE user_id = ?"#, user_id)
         .fetch_optional(pool).await
 
@@ -162,6 +157,24 @@ pub async fn set_user_asset(pool: &MySqlPool, user_id: &str, asset: &str, column
     let query_string = format!("UPDATE user SET {} = ? WHERE user_id = ?", column);
     let result = sqlx::query(&query_string)
         .bind(asset)
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn update_user_settings(pool: &MySqlPool, user_id: &str, setting: &str, columns: &[&str]) -> Result<bool, sqlx::Error> {
+
+    let mut columns_str = String::from("");
+    for column in columns {
+        columns_str.push_str(column);
+        columns_str.push_str(" = ? ");
+    }
+
+    let query_string = format!("UPDATE user_settings SET {}WHERE user_id = ?", columns_str);
+    let result = sqlx::query(&query_string)
+        .bind(setting)
         .bind(user_id)
         .execute(pool)
         .await?;

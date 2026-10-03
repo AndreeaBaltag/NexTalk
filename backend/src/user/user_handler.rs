@@ -13,19 +13,17 @@ use crate::utilities::{
 
 use crate::user::{
     models::{
-    ChangeDescriptionRequest, 
     ChangePasswordRequest, 
     ChangeThemeRequest,
-    ChangeUsernameRequest, 
     GlobalConvSettings, 
-    GlobalUserInfo, 
     NotifSettingsRequest, 
     PrivacySettings,
     ChangeAssetRequest
 },
     repository::{
-        get_user_data, get_username, get_description, get_password,
-        set_new_username, set_new_description, set_new_password, set_notification_preferences, set_theme_preferences, 
+        get_user_data, 
+        get_password, set_new_password,
+        set_notification_preferences, set_theme_preferences, 
         set_global_conversation_preferences, change_privacy_settings, get_privacy_settings,
         set_user_asset
     }
@@ -49,54 +47,8 @@ pub async fn get_user_context(State(state): State<AppState>, jar: CookieJar) -> 
         }
     };
 
-    let user_info = GlobalUserInfo {
-        username: profile.username, description: profile.description, phone_number: profile.phone_number,
-        preferences: profile.preferences,
-        notification_preferences: profile.notification_preferences,
-        global_conversation_autodelete: profile.global_conversation_autodelete,
-        global_conversation_autodelete_message: profile.global_conversation_autodelete_message,
-        new_chat_availability: profile.new_chat_availability,
-    };
-
-    (jar, (StatusCode::OK, Json(user_info)).into_response())
+    (jar, (StatusCode::OK, Json(profile)).into_response())
 }
-
-pub async fn change_username(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeUsernameRequest>,) -> (CookieJar, impl IntoResponse) {
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
-    };
-
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
-    };
-
-    let current_username = match get_username(&state.pool, &user_id).await {
-        Ok(Some(info)) => info,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response());
-        }
-    };
-
-    if payload.username == current_username {
-        return (
-            jar, 
-            (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New username must be different"))).into_response()
-        );
-    }
-
-    match set_new_username(&state.pool, &user_id, &payload.username).await {
-        Ok(_) => (
-            jar, 
-            (StatusCode::OK, Json(ApiResponse::success("Username updated successfully"))).into_response()
-        ),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
-    }
-} // to wipe out
 
 pub async fn change_user_asset(State(state): State<AppState>, Path(asset_name): Path<String>, jar: CookieJar, Json(payload): Json<ChangeAssetRequest>) -> (CookieJar, impl IntoResponse) {
     
@@ -122,55 +74,13 @@ pub async fn change_user_asset(State(state): State<AppState>, Path(asset_name): 
     
 }
 
-pub async fn change_description(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeDescriptionRequest>,) -> (CookieJar, impl IntoResponse) {
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
-    };
-
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
-    };
-
-    let current_description = match get_description(&state.pool, &user_id).await {
-        Ok(Some(info)) => info,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response());
-        }
-    };
-
-    if payload.description == current_description {
-        return (
-            jar, 
-            (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New description must be different"))).into_response()
-        );
-    }
-
-    match set_new_description(&state.pool, &user_id, &payload.description).await {
-        Ok(0) => (
-            jar, 
-            (StatusCode::NOT_FOUND, Json(ApiResponse::error("User not found"))).into_response()
-        ),
-        Ok(_) => (
-            jar, 
-            (StatusCode::OK, Json(ApiResponse::success("Description updated successfully"))).into_response()
-        ),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
-    }
-}
 
 pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangePasswordRequest>,) 
 -> (CookieJar, impl IntoResponse) {
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))).into_response());
-    };
-
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))).into_response());
+    
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
     };
 
     let stored_hash = match get_password(&state.pool, &user_id).await {
@@ -183,32 +93,20 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
     };
 
     if verify_password(&stored_hash, &payload.current_password).is_err() {
-        return (
-            jar, 
-            (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Incorrect password"))).into_response()
-        );
+        return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Incorrect password"))).into_response());
     }
 
     if verify_password(&stored_hash, &payload.new_password).is_ok() {
-        return (
-            jar, 
-            (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New password must be different"))).into_response()
-        );
+        return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New password must be different"))).into_response());
     }
 
     let new_hash = match hash_password(&payload.new_password) {
         Ok(hash) => hash,
-        Err(_) => return (
-            jar, 
-            (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to hash new password"))).into_response()
-        ),
+        Err(_) => return (jar, (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to hash new password"))).into_response()),
     };
 
     match set_new_password(&state.pool, &user_id, &new_hash).await {
-        Ok(_) => (
-            jar, 
-            (StatusCode::OK, Json(ApiResponse::success("Password changed successfully"))).into_response()
-        ),
+        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Password changed successfully"))).into_response()),
         Err(err) => {
             let (status, body) = handle_database_error(&err);
             (jar, (status, body).into_response())
