@@ -217,7 +217,7 @@
 }
 
 .callInfo {
-    position: absolute; left: 73px; top: 40px;
+    position: absolute; left: 70px; top: 32px;
     display: flex; flex-direction: row;
     align-items: center; gap: var(--space-2);
 }

@@ -45,8 +45,8 @@
     display: flex; flex-direction: column;
     align-items: center;
     backdrop-filter: blur(1px);
-    border-radius: 20px;
-    padding-inline: 20px;
+    border-radius: 24px;
+    padding-inline: 24px;
 }
 .formContainer h1 {
     text-align: center;
@@ -75,7 +75,7 @@
     position: absolute; left: 0; top: 0;
     color: var(--text); background: var(--background2);
     width: 100%; height: 100%;
-    border-radius: 10px;
+    border-radius: var(--space-4);
     text-indent: 36px;
     outline: none;
     border: 2px solid var(--border);
@@ -89,13 +89,15 @@
 
 .formContainer button {
     width: 150px; height: 36px;
+    margin-bottom: 14px;
     border-radius: 999px; border: none;
-    margin-bottom: 20px;
     font-size: var(--fs-xl); font-weight: bold;
     color: var(--text); background-color: var(--green);
     cursor: pointer;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
 }
+
+.formContainer:has(.red) button {margin-bottom: 0;}
 .formContainer button:hover {
     scale: 1.1;
     color: var(--background);
@@ -470,6 +472,7 @@
 
 @media screen and (max-width: 500px) {
     .formContainer {width: 150%; margin-left: -25%;}
+    .formContainer:has(.red) {width: 110%; margin-left: -5%;}
     .formContainer .field, .fields {width: 100%;}
     .formContainer h1 {width: 100%;}
     .formContainer .field input {font-size: var(--fs-base);}
