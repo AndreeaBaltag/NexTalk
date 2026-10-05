@@ -150,11 +150,4 @@ create table user_settings( user_id varchar(255),
                             foreign key (user_id) references user (user_id) on delete cascade);
                             
                             
-alter table user
-drop column preferences,
-drop column notification_preferences, 
-drop column email_visibility,
-drop column description_visibility,
-drop column global_conversation_autodelete,
-drop column global_conversation_autodelete_message,
-drop column new_chat_availability;
+describe user_settings;

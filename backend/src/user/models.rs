@@ -1,17 +1,22 @@
-use axum::middleware::FromExtractorLayer;
-use serde::{ Deserialize, Serialize };
-use sqlx::types::Json as SqlxJson;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use serde_with::skip_serializing_none;
+
 
 use crate::friends::models::FriendRequestStatus;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 pub struct UserProfile {
-    pub username: String, 
-    pub description: Option<String>, 
-    pub phone_number: Option<String>
+    pub username: String,
+    pub description: Option<String>,
+    pub phone_number: Option<String>,
 }
 
+pub struct User {
+    pub user_id: String,
+    pub username: String,
+    pub friend_request_status: FriendRequestStatus,
+}
 
 #[derive(Deserialize)]
 pub struct ChangePasswordRequest {
@@ -20,65 +25,81 @@ pub struct ChangePasswordRequest {
 }
 
 #[derive(Deserialize)]
-pub struct NotifSettingsRequest {
-    pub muteAllMessages: bool,
-    pub muteGroupMessages: bool,
-    pub muteAllCalls: bool,
-    pub muteGroupCalls: bool
-}
-
-#[derive(Deserialize)]
-pub struct ChangeThemeRequest {
-    pub dataPalette: i16,
-    pub defaultFont: String,
-    pub defaultPatternBackground: String,
-    pub customBgEnabled: bool,
-    pub customPaletteEnabled: bool,
-    pub customColors: Value, 
-}
-
-#[derive(Deserialize)] 
-pub struct GlobalConvSettings {
-    pub newConvRequests: String,
-    #[serde(default)]
-    pub autoDeleteOnMessage: bool,
-    #[serde(default)]
-    pub autoDeleteMessage: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
-#[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
-pub enum Visibility { Private, Friends, Public }
-
-#[derive(Deserialize, Serialize)]
-pub struct PrivacySettings {
-    pub email_visibility: Visibility, 
-    pub description_visibility: Visibility
-}
-
-
-
-pub struct User {
-    pub user_id: String,
-    pub username: String,
-    pub friend_request_status: FriendRequestStatus
-}
-
-
-#[derive(Deserialize)]
 pub struct SearchUsersRequest {
-    pub username: String
+    pub username: String,
 }
 
 #[derive(Serialize)]
 pub struct SearchUsersResponse {
     pub username: String,
     pub photo_base64: Option<String>,
-    pub friend_request_status: FriendRequestStatus
+    pub friend_request_status: FriendRequestStatus,
 }
 
 #[derive(Deserialize)]
 
 pub struct ChangeAssetRequest {
-    pub new_asset : String
+    pub new_asset: String,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct Theme {
+    pub data_palette: i16,
+    pub default_font: String,
+    pub default_pattern_background: String,
+    pub custom_bg_enabled: bool,
+    pub custom_palette_enabled: bool,
+    pub custom_colors: Value,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct NotifSettings {
+    pub mute_all_messages: bool,
+    pub mute_group_messages: bool,
+    pub mute_all_calls: bool,
+    pub mute_group_calls: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
+pub enum Visibility {
+    Private,
+    Friends,
+    Public,
+}
+
+
+#[skip_serializing_none]         
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)] 
+
+pub struct ChangeSettingsRequest {
+    pub theme: Option<Theme>,
+    pub notification: Option<NotifSettings>,
+    pub email_visibility: Option<Visibility>,
+    pub description_visibility: Option<Visibility>,
+    pub convo_delete_enabled: Option<bool>,
+    pub convo_delete_message: Option<String>,
+}
+
+
+impl ChangeSettingsRequest {
+    pub fn to_columns(&self) -> (Vec<String>, Vec<String>) {
+        let Ok(Value::Object(map)) = serde_json::to_value(self) else {
+            return (vec![], vec![]);
+        };
+
+        let mut columns = Vec::with_capacity(map.len());
+        let mut values = Vec::with_capacity(map.len());
+
+        for (key, value) in map {
+            columns.push(key);
+            values.push(match value {
+                Value::String(s) => s,
+                Value::Bool(b) => (b as u8).to_string(),
+                other => other.to_string(),
+            });
+        }
+        (columns, values)
+    }
 }

@@ -1,11 +1,10 @@
 use axum::{Json, extract::{Path, State}, http::StatusCode, response::IntoResponse};
 use axum_extra::extract::cookie::{CookieJar};
 
-use crate::state::AppState;
+use crate::{state::{AppState}, user::{models::ChangeSettingsRequest, repository::set_user_settings}};
 use crate::auth::models::ApiResponse;
 
 use crate::utilities::{
-    cookie_jar::extract_cookie,
     session::authorize_user,
     crypto::{hash_password, verify_password},
     error_handling::handle_database_error
@@ -13,18 +12,12 @@ use crate::utilities::{
 
 use crate::user::{
     models::{
-    ChangePasswordRequest, 
-    ChangeThemeRequest,
-    GlobalConvSettings, 
-    NotifSettingsRequest, 
-    PrivacySettings,
-    ChangeAssetRequest
-},
+        ChangePasswordRequest,
+        ChangeAssetRequest
+    },
     repository::{
         get_user_data, 
         get_password, set_new_password,
-        set_notification_preferences, set_theme_preferences, 
-        set_global_conversation_preferences, change_privacy_settings, get_privacy_settings,
         set_user_asset
     }
 };
@@ -57,7 +50,7 @@ pub async fn change_user_asset(State(state): State<AppState>, Path(asset_name): 
         Err((status, body)) => return (jar, (status, body).into_response())
     };
 
-    let allowed_columns = ["username", "description", "notification_settings", "theme"];
+    let allowed_columns = ["username", "description"];
 
     if !allowed_columns.contains(&asset_name.as_str()) {
         return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Asset name not supported"))).into_response())
@@ -74,6 +67,46 @@ pub async fn change_user_asset(State(state): State<AppState>, Path(asset_name): 
     
 }
 
+pub async fn change_user_settings(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangeSettingsRequest>) -> (CookieJar, impl IntoResponse) {
+    
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let allowed_columns = ["notification_preferences", 
+    "theme_preferences",
+    "email_visibility", 
+    "description_visibility", 
+    "new_chat_availability", 
+    "convo_delete_enabled",
+    "convo_delete_message" ];
+
+
+    let (keys, values) = payload.to_columns();
+
+    if keys.is_empty() {
+        return (jar, (StatusCode::BAD_REQUEST,
+            Json(ApiResponse::error("No settings provided"))).into_response());
+    }
+
+    if keys.iter().any(|k|  !allowed_columns.contains(&k.as_str())) {
+        return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Asset name not supported"))).into_response())
+    }
+
+    let key_refs: Vec<&str> = keys.iter().map(String::as_str).collect();
+    let value_refs: Vec<&str> = values.iter().map(String::as_str).collect();
+
+    match set_user_settings(&state.pool, &user_id, &key_refs, &value_refs).await {
+        Ok(true) => (jar, (StatusCode::OK, Json(ApiResponse::success("Settings updated successfully"))).into_response()),
+        Ok(false) => (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("The settings values must be different"))).into_response()),
+        Err(err) => {
+                    let (status, body) = handle_database_error(&err);
+                    (jar, (status, body).into_response())
+        }
+    }
+
+}
 
 pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<ChangePasswordRequest>,) 
 -> (CookieJar, impl IntoResponse) {
@@ -114,6 +147,8 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
     }
 }
 
+
+/* 
 pub async fn change_notification_settings(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<NotifSettingsRequest>) 
 -> (CookieJar, impl IntoResponse) {
     let Some(session_id) = extract_cookie(&jar) else {
@@ -252,3 +287,7 @@ pub async fn fetch_privacy_settings(State(state): State<AppState>, jar: CookieJa
     (jar, (StatusCode::OK, Json(info)).into_response())
 
 }
+
+
+
+ */

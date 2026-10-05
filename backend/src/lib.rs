@@ -5,16 +5,12 @@ pub mod utilities;
 pub mod chat;
 pub mod friends;
 
-use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
+use crate::auth::auth_handler::{ delete_account, handle_login, handle_logout, handle_register };
 use crate::state::AppState;
 use crate::user::{
     notifications_sound::{ update_conversation_notification_sound, update_group_notification_sound },
-    profile_photo::{get_profile_photo, set_profile_photo},
-    user_handler::{
-        change_notification_settings, change_password, 
-        get_user_context, change_theme, change_global_conversation_settings, update_privacy_settings,
-        fetch_privacy_settings, change_user_asset
-    },
+    profile_photo::{ get_profile_photo, set_profile_photo },
+    user_handler::{ change_password, get_user_context, change_user_asset },
     contacts::{ search_users }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
@@ -36,7 +32,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/change_password", post(change_password))
         .route("/api/user/change_asset/{asset_name}", post(change_user_asset))
 
-        .route(
+       /*  .route(
             "/api/user/change_notification_settings",
             post(change_notification_settings),
         )//
@@ -47,7 +43,9 @@ pub fn build_router(state: AppState) -> Router {
         )//
         .route("/api/user/get_privacy_settings", 
         get(fetch_privacy_settings))
-
+        .route("/api/user/change_privacy_settings",
+         post(update_privacy_settings))//
+ */
       
         .route("/api/user/search_users", get(search_users))
 
@@ -55,7 +53,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/profile_photo", get(get_profile_photo))
         .route("/api/user/change_group_sound", post(update_group_notification_sound))
         .route("/api/user/change_private_sound", post(update_conversation_notification_sound))
-        .route("/api/user/change_privacy_settings", post(update_privacy_settings))
         
         .route("/api/chat/custom_background", post(update_chat_background))
         .route("/api/chat/get_chat_background", get(get_chat_background))
