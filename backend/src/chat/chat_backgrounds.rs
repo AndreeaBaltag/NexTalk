@@ -43,7 +43,7 @@ pub async fn update_chat_background(State(state): State<AppState>, Query(params)
         Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Background photo updated"))).into_response()),
         Err(err) => {
             let (status, body) = map_upload_error(err);
-            return (jar, (status, body).into_response());
+            (jar, (status, body).into_response())
         }
     }
 
@@ -82,7 +82,7 @@ pub async fn get_chat_background(Query(params): Query<ChatBackgroundRequest>, St
         }
         Err(err) => {
             let (status, body) = map_fetch_error(err);
-            return (jar, (status, body).into_response());
+            (jar, (status, body).into_response())
         }
     }
 }

@@ -9,7 +9,7 @@ pub struct FriendRequest {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
-pub enum FriendRequestStatus { Pending, Rejected, Accepted}
+pub enum FriendRequestStatus { Pending, Rejected, Accepted }
 
 #[derive(Deserialize)]
 pub struct AnswerRequest {

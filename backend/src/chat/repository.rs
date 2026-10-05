@@ -1,5 +1,4 @@
-use sqlx::{types::Json as SqlxJson, MySqlPool};
-use serde_json::{Value};
+use sqlx::{ MySqlPool };
 
 pub async fn verify_chat_membership(pool: &MySqlPool, user_id: &str, chat_id: &str) -> Result<bool, sqlx::Error> {
 

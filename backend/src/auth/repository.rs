@@ -19,7 +19,7 @@ pub async fn insert_user(pool: &MySqlPool, user_id:&str, password_hash:&str, use
             .await?;
 
     tx.commit().await?;
-    return Ok(());
+    Ok(())
 }
 
 pub struct UserAuthRow {
@@ -45,7 +45,7 @@ pub async fn create_session(pool :&MySqlPool, user_id: &str, session_id: &str) -
             .execute(pool)
             .await?;
     
-    return Ok(());
+    Ok(())
 }
 
 pub async fn expire_session(pool: &MySqlPool, session_id: &str) -> Result<(), sqlx::Error> {
@@ -56,7 +56,7 @@ pub async fn expire_session(pool: &MySqlPool, session_id: &str) -> Result<(), sq
         .execute(pool)
         .await?;
 
-    return Ok(());
+    Ok(())
 }
 
 pub async fn delete_acc(pool: &MySqlPool, user_id: &str) -> Result<u64, sqlx::Error> {

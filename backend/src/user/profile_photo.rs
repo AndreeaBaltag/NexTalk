@@ -29,7 +29,7 @@ pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, mu
         Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Profile photo updated"))).into_response()),
         Err(err) => {
             let (status, body) = map_upload_error(err);
-            return (jar, (status, body).into_response());
+            (jar, (status, body).into_response())
         } 
     }
 
@@ -58,7 +58,7 @@ pub async fn get_profile_photo(State(state): State<AppState>, jar: CookieJar) ->
         }
         Err(err) => {
             let (status, body) = map_fetch_error(err);
-            return (jar, (status, body).into_response());
+            (jar, (status, body).into_response())
         }
     }
 }

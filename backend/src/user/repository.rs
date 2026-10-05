@@ -1,6 +1,6 @@
-use sqlx::{MySqlPool};
+use sqlx::{types::Json as SqlxJson, MySqlPool};
 
-use crate::user::models::{UserProfile, User};
+use crate::user::models::{UserProfile, UserSettings, ChatAvailability, Theme, NotifSettings, User, Visibility};
 use crate::friends::models::FriendRequestStatus;
 
 
@@ -49,7 +49,7 @@ pub async fn search_users_by_name(pool: &MySqlPool, username: &str) -> Result<Ve
         ORDER BY username ASC"#, format!("%{}%", username))
         .fetch_all(pool).await?;
 
-    return Ok(users)
+    Ok(users)
 } 
 
 
@@ -79,4 +79,23 @@ pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str
     let result = query.bind(user_id).execute(pool).await?;
     
     Ok(result.rows_affected() > 0)
+}
+
+pub async fn get_user_settings(pool: &MySqlPool, user_id: &str) -> Result<Option<UserSettings>, sqlx::Error> {
+  
+    sqlx::query_as!(
+        UserSettings,
+        r#"SELECT
+            theme_preferences        AS "theme_preferences: SqlxJson<Theme>",
+            notification_preferences AS "notification_preferences: SqlxJson<NotifSettings>",
+            email_visibility         AS "email_visibility: Visibility",
+            description_visibility   AS "description_visibility: Visibility",
+            convo_delete_enabled     AS "convo_delete_enabled: bool",
+            convo_delete_message,
+            new_chat_availability    AS "new_chat_availability: ChatAvailability"
+        FROM user_settings WHERE user_id = ?"#,
+        user_id
+    )
+    .fetch_optional(pool)
+    .await
 }

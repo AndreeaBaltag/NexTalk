@@ -41,7 +41,7 @@ pub async fn handle_login(State(state): State<AppState>, jar: CookieJar, Json(pa
 
     state.logged_users.lock().unwrap().insert(session_id.clone(), row.user_id.clone());
 
-    return (StatusCode::OK, jar, Json(ApiResponse::success("login successful")));
+    (StatusCode::OK, jar, Json(ApiResponse::success("login successful")))
 }
 
 pub async fn handle_register(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<RegisterRequest>) -> (StatusCode, CookieJar, Json<ApiResponse>) {
@@ -70,10 +70,10 @@ pub async fn handle_register(State(state): State<AppState>, jar: CookieJar, Json
 
     state.logged_users.lock().unwrap().insert(session_id.clone(), user_id.clone());
 
-    return (
+    (
         StatusCode::CREATED, jar,
         Json(ApiResponse::success("user registered successfully")),
-    );
+    )
 }
 
 pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) 
@@ -90,11 +90,11 @@ pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar)
 
     let jar = jar.remove(removal_cookie);
 
-    return (
+    (
         StatusCode::OK,
         jar,
         Json(ApiResponse::success("logged out successfully")),
-    );
+    )
 }
 
 pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,) 
@@ -126,7 +126,7 @@ pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json
         Ok(_) => (StatusCode::OK, jar, Json(ApiResponse::success("Account deleted successfully"))),
         Err(err) => {
             let (status, body) = handle_database_error(&err);
-            return (status, jar, body);
+            (status, jar, body)
         }
     }
 }

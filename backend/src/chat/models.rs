@@ -1,6 +1,4 @@
-use serde::{ Deserialize, Serialize };
-use sqlx::types::Json as SqlxJson;
-use serde_json::Value;
+use serde::{ Deserialize };
 
 #[derive(Deserialize)]
 pub struct ChatBackgroundRequest {

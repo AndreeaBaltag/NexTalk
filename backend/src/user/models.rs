@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use serde_with::skip_serializing_none;
+use sqlx::types::Json as SqlxJson;
 
 
 use crate::friends::models::FriendRequestStatus;
@@ -42,7 +43,7 @@ pub struct ChangeAssetRequest {
     pub new_asset: String,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 pub struct Theme {
     pub data_palette: i16,
     pub default_font: String,
@@ -52,7 +53,7 @@ pub struct Theme {
     pub custom_colors: Value,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 pub struct NotifSettings {
     pub mute_all_messages: bool,
     pub mute_group_messages: bool,
@@ -68,22 +69,25 @@ pub enum Visibility {
     Public,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+pub enum ChatAvailability { Private, Friends }
+
 
 #[skip_serializing_none]         
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(deny_unknown_fields)] 
-
-pub struct ChangeSettingsRequest {
-    pub theme: Option<Theme>,
-    pub notification: Option<NotifSettings>,
+pub struct UserSettings {
+    pub theme_preferences: Option<SqlxJson<Theme>>,
+    pub notification_preferences: Option<SqlxJson<NotifSettings>>,
     pub email_visibility: Option<Visibility>,
     pub description_visibility: Option<Visibility>,
     pub convo_delete_enabled: Option<bool>,
     pub convo_delete_message: Option<String>,
+    pub new_chat_availability: Option<ChatAvailability>
 }
 
 
-impl ChangeSettingsRequest {
+impl UserSettings {
     pub fn to_columns(&self) -> (Vec<String>, Vec<String>) {
         let Ok(Value::Object(map)) = serde_json::to_value(self) else {
             return (vec![], vec![]);

@@ -2,16 +2,14 @@ use axum_extra::extract::cookie::{Cookie, CookieJar};
 use time::Duration;
 
 pub fn create_cookie(session_id: String) -> Cookie<'static> {
-    let cookie = Cookie::build(("session_id", session_id.clone()))
+    Cookie::build(("session_id", session_id.clone()))
         .http_only(true)
         .secure(true)
         .same_site(axum_extra::extract::cookie::SameSite::None)
         .partitioned(true)
         .path("/")
         .max_age(Duration::days(30))
-        .build();
-
-    return cookie;
+        .build()
 }
 
 pub fn extract_cookie(jar: &CookieJar) -> Option<String> {
@@ -31,5 +29,5 @@ pub fn extract_cookie(jar: &CookieJar) -> Option<String> {
     let session_cookie = jar.get("session_id")?;
     let session_id = session_cookie.value().to_string();
 
-    return Some(session_id);
+    Some(session_id)
 }
