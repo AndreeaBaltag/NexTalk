@@ -10,7 +10,7 @@ use crate::state::AppState;
 use crate::user::{
     notifications_sound::{ update_conversation_notification_sound, update_group_notification_sound },
     profile_photo::{ get_profile_photo, set_profile_photo },
-    user_handler::{ change_password, get_user_context, change_user_asset },
+    user_handler::{ change_password, get_user_context, change_user_asset, change_user_settings },
     contacts::{ search_users }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
@@ -31,21 +31,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/get_user_context", get(get_user_context))
         .route("/api/user/change_password", post(change_password))
         .route("/api/user/change_asset/{asset_name}", post(change_user_asset))
+        
+        .route("/api/settings/change_settings", post(change_user_settings))
 
-       /*  .route(
-            "/api/user/change_notification_settings",
-            post(change_notification_settings),
-        )//
-        .route("/api/user/change_theme", post(change_theme))//
-        .route(
-            "/api/user/global_conversation_preferences",
-            post(change_global_conversation_settings),
-        )//
-        .route("/api/user/get_privacy_settings", 
-        get(fetch_privacy_settings))
-        .route("/api/user/change_privacy_settings",
-         post(update_privacy_settings))//
- */
       
         .route("/api/user/search_users", get(search_users))
 

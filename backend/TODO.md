@@ -1,7 +1,5 @@
  [ ] do a code clean-up on the endpoints that update/fetch user's assets
-      - make one generic endpoint that updates one or more assets and one that fetches one or more
 
-     Made the change description and username endpoint into one and made one generic query function to update all the user assets
 
 
  [x] make the search_users endpoint also return the friend_request status
