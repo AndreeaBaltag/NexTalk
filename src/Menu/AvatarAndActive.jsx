@@ -2,7 +2,9 @@ import { useState, useEffect } from "react"
 import { useTheme, customFetch } from "../Contexts.jsx"
 
 import Add from "../assets/icons/Add.svg?react"
-import AddFriend from "../assets/icons/AddFriend.svg?react"
+import AddFriendRequest from "../assets/icons/AddFriendRequest.svg?react"
+import CancelFriendRequest from "../assets/icons/CancelFriendRequest.svg?react"
+import RemoveFriend from "../assets/icons/RemoveFriend.svg?react"
 import BlockUser from "../assets/icons/BlockUser.svg?react"
 import User from "../assets/icons/User.svg?react"
 import Search from "../assets/icons/Search.svg?react"
@@ -63,21 +65,29 @@ function FriendsModal() {
         if (!username) return
         const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
-        const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/send_friend_request`, {
+        await customFetch(`https://${KEY_PATH}:3000/api/friends/send_friend_request`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({username: username})
         })
+    }
 
-        const data = await result.json()
-        console.log(data)
+    const answerFriendRequest = async (username, status) => {
+        if (!username || !status) return
+
+        const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
+        await customFetch(`https://${KEY_PATH}:3000/api/friends/answer_request`, {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({username: username, status: status})
+        })
     }
 
     const handleBlockUser = (username) => {}
-    const handleAccept = (username) => {}
-    const handleReject = (username) => {}
-
+    
     return (
         <div id="friendsModal">
             <h2>Add friend</h2>
@@ -117,18 +127,23 @@ function FriendsModal() {
                             <div className="searchResultActions">
                                 <button 
                                     className="iconActionBtn addBtn" 
-                                    title="Add Friend"
-                                    onClick={() => handleAddFriend(user.username)}
+                                    title={user.friend_request_status == "pending" ? "Accept Friend Request" :
+                                    user.friend_request_status == "accepted" ? "Remove Friend" :
+                                    "Add Friend"}
+                                    onClick={() => {user.friend_request_status == "pending" && answerFriendRequest(user.username, "accepted")}}
                                 >
-                                    <AddFriend />
+                                    {user.friend_request_status == "accepted" ? <RemoveFriend /> : <AddFriendRequest />}
                                 </button>
 
                                 <button 
                                     className="iconActionBtn blockBtn" 
-                                    title="Block User"
-                                    onClick={() => handleBlockUser(user.username)}
+                                    title={user.friend_request_status == "pending" ? "Remove Friend Request" : "Block User"}
+                                    onClick={() => 
+                                        user.friend_request_status == "pending" ? answerFriendRequest(user.username, "rejected") :
+                                        handleBlockUser(user.username)
+                                    }
                                 >
-                                    <BlockUser />
+                                    {user.friend_request_status == "pending" ? <CancelFriendRequest className="red"/> : <BlockUser className="red"/>}
                                 </button>
                             </div>
                         </div>

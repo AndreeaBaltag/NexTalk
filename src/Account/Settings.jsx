@@ -9,7 +9,6 @@ import Notifications from "./Settings/Notifications.jsx"
 import Privacy from "./Settings/Privacy.jsx"
 import Profile from "./Settings/Profile.jsx"
 
-import AboutIcon from "../assets/icons/About.svg?react"
 import Chat from "../assets/icons/Chat.svg?react"
 import Logout from "../assets/icons/Logout.svg?react"
 import Notification from "../assets/icons/Notification.svg?react"
@@ -102,12 +101,12 @@ export default function Settings() {
 
             <div className="settingsPageWrapper">
                 {openPage !== "" && (
-                    <div className="mobileBackBtn" onClick={() => setOpenPage("")}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <button className="mobileBackBtn" onClick={() => setOpenPage("")} title="Back">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M15 18l-6-6 6-6"/>
                         </svg>
                         <span>Back</span>
-                    </div>
+                    </button>
                 )}
                 {renderSubPage()}
             </div>

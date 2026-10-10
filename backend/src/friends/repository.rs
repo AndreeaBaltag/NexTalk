@@ -32,9 +32,8 @@ pub async fn create_friend_request(pool: &MySqlPool, sender_id: &str, receiver_i
 
 pub async fn modify_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str, status: &FriendRequestStatus) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "UPDATE friend_request SET status = ? WHERE sender_id = ? and receiver_id = ?", 
+        "UPDATE friend_request SET status = ?, answered_at = CURRENT_TIMESTAMP() WHERE sender_id = ? and receiver_id = ?", 
         status, sender_id, receiver_id)
         .execute(pool).await?;
-
     Ok(())
 }

@@ -69,41 +69,23 @@ pub enum Visibility {
     Public,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
-pub enum ChatAvailability { Private, Friends }
 
 
-#[skip_serializing_none]         
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
-#[serde(deny_unknown_fields)] 
-pub struct UserSettings {
-    pub theme_preferences: Option<SqlxJson<Theme>>,
-    pub notification_preferences: Option<SqlxJson<NotifSettings>>,
-    pub email_visibility: Option<Visibility>,
-    pub description_visibility: Option<Visibility>,
-    pub convo_delete_enabled: Option<bool>,
-    pub convo_delete_message: Option<String>,
-    pub new_chat_availability: Option<ChatAvailability>
+pub struct User {
+    pub user_id: String,
+    pub username: String,
+    pub friend_request_status: Option<FriendRequestStatus> 
 }
 
 
-impl UserSettings {
-    pub fn to_columns(&self) -> (Vec<String>, Vec<String>) {
-        let Ok(Value::Object(map)) = serde_json::to_value(self) else {
-            return (vec![], vec![]);
-        };
+#[derive(Deserialize)]
+pub struct SearchUsersRequest {
+    pub username: String
+}
 
-        let mut columns = Vec::with_capacity(map.len());
-        let mut values = Vec::with_capacity(map.len());
-
-        for (key, value) in map {
-            columns.push(key);
-            values.push(match value {
-                Value::String(s) => s,
-                Value::Bool(b) => (b as u8).to_string(),
-                other => other.to_string(),
-            });
-        }
-        (columns, values)
-    }
+#[derive(Serialize)]
+pub struct SearchUsersResponse {
+    pub username: String,
+    pub photo_base64: Option<String>,
+    pub friend_request_status: Option<FriendRequestStatus> 
 }

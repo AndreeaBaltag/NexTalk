@@ -13,22 +13,21 @@ use crate::{
 
 pub async fn search_users(State(state): State<AppState>, Query(params): Query<SearchUsersRequest>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
 
-    let (_session_id, _user_id) = match authorize_user(&state, &jar) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
         Ok(ids) => ids,
         Err((status, body)) => return (jar, (status, body).into_response())
     };
 
-    let found_users= match search_users_by_name(&state.pool, &params.username).await {
+    let found_users = match search_users_by_name(&state.pool, &user_id, &params.username).await {
         Ok(users) if users.is_empty() => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("Users not found"))).into_response()),
-        Ok(users) =>  users,
+        Ok(users) => users,
         Err(err) => {
             let (status, body) = handle_database_error(&err);
             return (jar, (status, body).into_response());
         }
     };
 
-    
-    const ALLOWED: [(&str, &str); 2] =[
+    const ALLOWED: [(&str, &str); 2] = [
         ("image/jpeg", "jpg"),
         ("image/png", "png")
     ];
@@ -41,7 +40,7 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
             Err(_) => None
         };
 
-        results.push(SearchUsersResponse{
+        results.push(SearchUsersResponse {
             username: user.username,
             photo_base64: photo,
             friend_request_status: user.friend_request_status
@@ -50,5 +49,4 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
 
     (jar, (StatusCode::OK, Json(results)).into_response())
 }
-
 

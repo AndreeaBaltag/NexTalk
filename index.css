@@ -53,7 +53,6 @@
     --c1: #E89005; --c2: #EC7505; --c3: #D84A05; --c4: #F42B03; --c5: #E70E02;
 }
 
-/* Fonts */
 @font-face {
     font-family: "cursive";
     src: url("./src/assets/fonts/Awesome.ttf") format("truetype");

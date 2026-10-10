@@ -96,17 +96,17 @@ export default function Privacy() {
                     </div>
                 </div>
 
-                {responseMessage.message && (
-                    <h2 className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "14px", marginTop: "15px" }}>
-                        {responseMessage.message}
-                    </h2>
-                )}
-
-                <button className="saveProfileBtn"
-                    onClick={() => updateProfilePrivacy()}
+                <button className="saveProfileBtn" onClick={() => updateProfilePrivacy()} 
+                    style={{marginTop: "-8px"}} title="Save privacy settings"
                 >
                     Save Privacy Settings
                 </button>
+                {responseMessage.message && (
+
+                    <h2 className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
+                        {responseMessage.message}
+                    </h2>
+                )}
 
                 <h2 style={{ marginTop: "20px", marginBottom: "-10px" }}>Blocked Accounts</h2>
                 

@@ -67,35 +67,25 @@ pub async fn set_user_asset(pool: &MySqlPool, user_id: &str, asset: &str, column
 
 pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str], columns: &[&str]) -> Result<bool, sqlx::Error> {
 
-    let joined = columns.join(" = ?, ") + " = ?, ";
-
-    let query_string = format!("UPDATE user_settings SET {}WHERE user_id = ?", joined);
-    let mut query = sqlx::query(&query_string);
-
-    for setting in settings {
-        query = query.bind(setting);
-    }
-    
-    let result = query.bind(user_id).execute(pool).await?;
-    
-    Ok(result.rows_affected() > 0)
 }
 
-pub async fn get_user_settings(pool: &MySqlPool, user_id: &str) -> Result<Option<UserSettings>, sqlx::Error> {
-  
-    sqlx::query_as!(
-        UserSettings,
-        r#"SELECT
-            theme_preferences        AS "theme_preferences: SqlxJson<Theme>",
-            notification_preferences AS "notification_preferences: SqlxJson<NotifSettings>",
-            email_visibility         AS "email_visibility: Visibility",
-            description_visibility   AS "description_visibility: Visibility",
-            convo_delete_enabled     AS "convo_delete_enabled: bool",
-            convo_delete_message,
-            new_chat_availability    AS "new_chat_availability: ChatAvailability"
-        FROM user_settings WHERE user_id = ?"#,
-        user_id
+pub async fn search_users_by_name(pool: &MySqlPool, current_user_id: &str, username: &str) -> Result<Vec<User>, sqlx::Error> {
+    let users = sqlx::query_as!(
+        User, 
+        r#"SELECT 
+            u.user_id, u.username, 
+            fr.status as "friend_request_status: FriendRequestStatus" 
+        FROM user u
+        LEFT JOIN friend_request fr 
+            ON (fr.sender_id = ? AND fr.receiver_id = u.user_id)
+            OR (fr.sender_id = u.user_id AND fr.receiver_id = ?)
+        WHERE u.username LIKE ? AND u.user_id != ? ORDER BY u.username ASC"#,
+        current_user_id, current_user_id,
+        format!("%{}%", username),
+        current_user_id
     )
-    .fetch_optional(pool)
-    .await
+    .fetch_all(pool)
+    .await?;
+
+    Ok(users)
 }

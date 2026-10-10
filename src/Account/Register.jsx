@@ -123,9 +123,10 @@ export default function Register() {
                                 onChange={handleChange} 
                             />
                         </div>
+                        
+                        <button onClick={register} type="button" title="register">Register</button>
                     </div>
 
-                    <button onClick={register} type="button">Register</button>
 
                     {errorMessage && <h2 className={errorMessage === "user registered successfully" ? "green" : "red"}>
                         {errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1)}
