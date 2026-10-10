@@ -49,4 +49,3 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
 
     (jar, (StatusCode::OK, Json(results)).into_response())
 }
-
