@@ -8,11 +8,11 @@ pub fn hash_password(password: &str) -> Result<String, HashError> {
     let argon2 = Argon2::default();
 
     let hash = argon2.hash_password(password.as_bytes(), &salt)?;
-    return Ok(hash.to_string())
+    Ok(hash.to_string())
 }
 
 pub fn verify_password(stored_hash: &str, password: &str) -> Result<(), HashError> {
 
     let parsed_hash = PasswordHash::new(stored_hash)?;
-    return Argon2::default().verify_password(password.as_bytes(), &parsed_hash);
+    Argon2::default().verify_password(password.as_bytes(), &parsed_hash)
 }

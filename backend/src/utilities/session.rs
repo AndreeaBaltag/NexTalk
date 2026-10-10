@@ -1,6 +1,5 @@
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{Json, http::StatusCode};
 use axum_extra::extract::cookie::CookieJar;
-use crate::utilities::session;
 use crate::utilities::{
     cookie_jar::extract_cookie,
     common_queries::get_sessions
@@ -9,7 +8,7 @@ use crate::auth::models::ApiResponse;
 use crate::state::AppState;
 
 pub fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, String), (StatusCode, Json<ApiResponse>)> {
-    let Some(session_id) = extract_cookie(&jar) else {
+    let Some(session_id) = extract_cookie(jar) else {
          return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))));
     };
 
@@ -17,7 +16,7 @@ pub fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, Stri
         return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))));
     };
 
-    return Ok((session_id, user_id));
+    Ok((session_id, user_id))
 }
 
 

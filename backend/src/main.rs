@@ -8,11 +8,6 @@ use std::sync::{Arc, Mutex};
 use backend::{build_router, state::AppState, utilities::session::populate_logged_users_map};
 use std::env;
 
-mod auth;
-mod utilities;
-mod state;
-mod user;
-mod friends;
 
 #[tokio::main]
 async fn main() {

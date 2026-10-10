@@ -1,4 +1,4 @@
-use axum::{Json, extract::State, http::{StatusCode, header}, response::IntoResponse, body::Body};
+use axum::{Json, extract::State, http::{StatusCode}, response::IntoResponse};
 use axum_extra::extract::cookie::{CookieJar};
 
 
@@ -41,12 +41,12 @@ pub async fn send_friend_request(State(state): State<AppState>,
     };
 
     match create_friend_request(&state.pool, &user_id, &receiver_id).await {
-        Ok(_) => return (jar, (StatusCode::OK, Json(ApiResponse::success(format!("Friend request sent to {}", payload.username)))).into_response()),
+        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success(format!("Friend request sent to {}", payload.username)))).into_response()),
         Err(err) => {
             let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
+            (jar, (status, body).into_response())
         }
-    };
+    }
 
 }
 
@@ -68,10 +68,10 @@ pub async fn answer_friend_request(State(state): State<AppState>,
     };
 
     match modify_friend_request(&state.pool, &sender_id,&user_id, &payload.status).await {
-        Ok(_) => return (jar, (StatusCode::OK, Json(ApiResponse::success("Friend request answered"))).into_response()),
+        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Friend request answered"))).into_response()),
         Err(err) => {
             let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
+            (jar, (status, body).into_response())
         }
     }
 }

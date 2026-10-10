@@ -128,3 +128,26 @@ describe user;
 describe session;
 
 select * from friend_request;
+
+create table friend_request (sender_id varchar(255),
+							receiver_id varchar(255),
+                            
+                            primary key(sender_id, receiver_id),
+							sent_at timestamp default current_timestamp,
+                            answered_at timestamp default current_timestamp,
+                            status enum('accpeted', 'pending', 'rejected'));
+
+
+create table user_settings( user_id varchar(255),
+							theme_preferences json default ('{ "data-palette": 1, "defaultFont": "font1", "defaultPatternBackground": "bg1" }'),
+							notification_preferences json default ('{"muteAllMessages": false, "muteGroupMessages": false, "muteAllCalls": false, "muteGroupCalls": false}'),
+                            email_visibility enum ('public', 'friends', 'private'),
+							description_visibility enum ('public', 'friends', 'private'),
+							new_chat_availability enum ('everyone', 'friends'),
+                            convo_delete_enabled bool default false,
+                            convo_delete_message varchar(512),
+                            
+                            foreign key (user_id) references user (user_id) on delete cascade);
+                            
+                            
+describe user_settings;

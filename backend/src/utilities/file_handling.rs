@@ -1,4 +1,3 @@
-use argon2::password_hash::ParamsString;
 use axum::extract::Multipart;
 use std::path::PathBuf;
 use tokio::fs;
@@ -43,7 +42,7 @@ pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &
         return Ok(path);
     }
 
-    return Err(UploadError::MissingField);
+    Err(UploadError::MissingField)
 
 
 }
