@@ -72,7 +72,8 @@ pub enum Visibility {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
-pub enum ChatAvailability { Private, Friends }
+#[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
+pub enum ChatAvailability { Public, Friends }
 
 
 #[skip_serializing_none]         

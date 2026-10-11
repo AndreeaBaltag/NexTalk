@@ -13,7 +13,10 @@ use crate::user::{
     user_handler::{ change_password, get_user_context, change_user_asset, change_user_settings, fetch_user_settings },
     contacts::{ search_users }
 };
-use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
+use crate::chat::{ 
+    chat_backgrounds::{ update_chat_background, get_chat_background },
+    chat_settings::{ change_chat_settings, fetch_chat_settings} 
+};
 use crate::friends::friends_handler::{ send_friend_request, answer_friend_request };
 
 use axum::{
@@ -42,7 +45,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/profile_photo", get(get_profile_photo).put(set_profile_photo))
 
         .route("/api/chat/background", put(update_chat_background).get(get_chat_background))
-
+        .route("/api/chat/settings", put(change_chat_settings).get(fetch_chat_settings))
+       
         .route("/api/friends/friend_request", post(send_friend_request))
         .route("/api/friends/requests/answer", patch(answer_friend_request))
        
