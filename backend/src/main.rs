@@ -34,7 +34,7 @@ async fn main() {
             http_frontend_url,
             https_frontend_url,
         ])
-        .allow_methods([Method::GET, Method::POST, Method::OPTIONS, Method::DELETE])
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS, Method::DELETE, Method::PUT])
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
         .allow_credentials(true);
 

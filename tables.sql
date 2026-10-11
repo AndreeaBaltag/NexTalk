@@ -1,3 +1,20 @@
+drop table calendar;
+drop table chat;
+drop table event;
+drop table friend_request;
+drop table membership;
+drop table message;
+drop table notification;
+drop table poll;
+drop table poll_option;
+drop table poll_vote;
+drop table session;
+drop table user;
+drop table user_block;
+drop table user_settings;
+
+
+
 create table user  (user_id varchar(255) primary key,
 					username varchar(20) unique not null,
 					password varchar(512) not null,
@@ -5,13 +22,6 @@ create table user  (user_id varchar(255) primary key,
                     join_date timestamp default CURRENT_TIMESTAMP,
                     description varchar(50),
 					phone_number varchar(15),
-                    preferences json default ('{ "data-palette": 1, "defaultFont": "font1", "defaultPatternBackground": "bg1" }'),
-                    email_visibility enum('private', 'friends', 'public') default 'public',
-                    description_visibility enum('private', 'friends', 'public') default 'public',
-                    new_chat_availability ENUM('everyone', 'friends only') default 'everyone',
-                    notification_preferences json default ('{"muteAllMessages": false, "muteGroupMessages": false, "muteAllCalls": false, "muteGroupCalls": false}'),
-                    global_conversation_autodelete tinyint(1),
-                    global_conversation_autodelete_message varchar(512),
 					public_key text,
                     encrypted_private_key text);
 
@@ -119,15 +129,6 @@ create table event (event_id varchar(255) primary key,
                     
                     constraint chk_event_times check (ends_at > starts_at));
 			
-select * from user;
-
-delete from user;
-delete from session;
-
-describe user;
-describe session;
-
-select * from friend_request;
 
 create table friend_request (sender_id varchar(255),
 							receiver_id varchar(255),
@@ -141,13 +142,17 @@ create table friend_request (sender_id varchar(255),
 create table user_settings( user_id varchar(255),
 							theme_preferences json default ('{ "data-palette": 1, "defaultFont": "font1", "defaultPatternBackground": "bg1" }'),
 							notification_preferences json default ('{"muteAllMessages": false, "muteGroupMessages": false, "muteAllCalls": false, "muteGroupCalls": false}'),
-                            email_visibility enum ('public', 'friends', 'private'),
-							description_visibility enum ('public', 'friends', 'private'),
-							new_chat_availability enum ('everyone', 'friends'),
+                            email_visibility enum ('public', 'friends', 'private') default 'friends',
+							description_visibility enum ('public', 'friends', 'private') default 'public',
+							new_chat_availability enum ('everyone', 'friends') default 'everyone',
                             convo_delete_enabled bool default false,
                             convo_delete_message varchar(512),
                             
                             foreign key (user_id) references user (user_id) on delete cascade);
                             
+alter table user_settings
+modify column email_visibility enum ('public', 'friends', 'private') default 'friends',
+modify column description_visibility enum ('public', 'friends', 'private') default 'public',
+modify column new_chat_availability enum ('everyone', 'friends') default 'everyone';
+
                             
-describe user_settings;

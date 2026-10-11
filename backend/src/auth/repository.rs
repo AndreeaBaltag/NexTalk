@@ -4,20 +4,26 @@ pub async fn insert_user(pool: &MySqlPool, user_id:&str, password_hash:&str, use
 {
     let mut tx = pool.begin().await?;
 
-     sqlx::query!(
-            "INSERT INTO user (user_id, username, password, phone_number, email) VALUES (?, ?, ?, ?, ?)", 
-                user_id, username, password_hash, phone_number, email)
-            .execute(&mut *tx)
-            .await?;
+    sqlx::query!(
+        "INSERT INTO user (user_id, username, password, phone_number, email) VALUES (?, ?, ?, ?, ?)", 
+            user_id, username, password_hash, phone_number, email)
+        .execute(&mut *tx)
+        .await?;
 
-     sqlx::query!(
-                "INSERT INTO session (user_id, session_id) VALUES (?, ?)",
-                user_id,
-                session_id
-            )
-            .execute(&mut *tx)
-            .await?;
+    sqlx::query!(
+            "INSERT INTO session (user_id, session_id) VALUES (?, ?)",
+            user_id,
+            session_id
+        )
+        .execute(&mut *tx)
+        .await?;
 
+    sqlx::query!(
+            "INSERT INTO user_settings (user_id) VALUES (?)",
+            user_id)
+        .execute(&mut *tx)
+        .await?;
+    
     tx.commit().await?;
     Ok(())
 }

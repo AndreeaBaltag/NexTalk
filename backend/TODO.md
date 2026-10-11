@@ -2,3 +2,6 @@
  [ ] change the api calls in the frontend too
 
 
+ [ ] make chat change background colors;
+
+

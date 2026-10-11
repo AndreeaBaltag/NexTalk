@@ -67,9 +67,9 @@ pub async fn set_user_asset(pool: &MySqlPool, user_id: &str, asset: &str, column
 
 pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str], columns: &[&str]) -> Result<bool, sqlx::Error> {
 
-    let joined = columns.join(" = ?, ") + " = ?, ";
+    let joined = columns.join(" = ?, ") + " = ?";
 
-    let query_string = format!("UPDATE user_settings SET {}WHERE user_id = ?", joined);
+    let query_string = format!("UPDATE user_settings SET {} WHERE user_id = ?", joined);
     let mut query = sqlx::query(&query_string);
 
     for setting in settings {
