@@ -44,21 +44,32 @@ pub struct ChangeAssetRequest {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[serde(rename_all = "camelCase")]
 pub struct Theme {
+<<<<<<< HEAD
     pub data_palette: i8,
     pub default_font: String,
     pub default_pattern_background: String,
     pub custom_bg_enabled: bool,
     pub custom_palette_enabled: bool,
     pub custom_colors: Value,
+=======
+    pub data_palette: Option<i8>,
+    pub default_font: Option<String>,
+    pub default_pattern_background: Option<String>,
+    pub custom_bg_enabled: Option<bool>,
+    pub custom_palette_enabled: Option<bool>,
+    pub custom_colors: Option<Value>,
+>>>>>>> f572e245c4afda0019cf057a82d9716aa9bc65a1
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[serde(rename_all = "camelCase")]
 pub struct NotifSettings {
-    pub mute_all_messages: bool,
-    pub mute_group_messages: bool,
-    pub mute_all_calls: bool,
-    pub mute_group_calls: bool,
+    pub mute_all_messages: Option<bool>,
+    pub mute_group_messages: Option<bool>,
+    pub mute_all_calls: Option<bool>,
+    pub mute_group_calls: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]

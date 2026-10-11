@@ -70,7 +70,10 @@ pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str
     let joined = columns.join(" = ?, ") + " = ?";
 
     let query_string = format!("UPDATE user_settings SET {} WHERE user_id = ?", joined);
+<<<<<<< HEAD
     println!("Query string: {}", query_string);
+=======
+>>>>>>> f572e245c4afda0019cf057a82d9716aa9bc65a1
     let mut query = sqlx::query(&query_string);
 
     for setting in settings {
