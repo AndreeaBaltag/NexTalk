@@ -7,6 +7,7 @@ import Contacts from "../assets/icons/Friends.svg?react"
 import Moon from "../assets/icons/DarkTheme.svg?react"
 import Phone from "../assets/icons/Calls.svg?react"
 import Sun from "../assets/icons/LightTheme.svg?react"
+import User from "../assets/icons/User.svg?react"
 
 import "./Menu.css"
 
@@ -15,7 +16,9 @@ export default function Menu() {
 
     return (
         <div id="menu">
-            <NavLink to="/settings"><img src={userInfo.profile_photo}/></NavLink>
+            <NavLink to="/settings">
+                {userInfo.profile_photo ? <img src={userInfo.profile_photo} alt="Profile" /> : <User />}
+            </NavLink>
             
             <div id="menuCenter">
                 <NavLink to="/"><Chat /></NavLink>

@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { configDotenv } from 'dotenv'
 
 const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
@@ -28,62 +27,54 @@ export const customFetch = async (url, options = {}) => {
         }
 
         return response
-    } catch (error) {
-        console.error("Network error:", error)
-        throw error
-    }
+    } catch (error) {throw error}
 }
 
-const getLoggedUserData = async () => {
+const getLoggedPublicData = async () => {
     try {
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/get_user_context`, {
+        let response = await customFetch(`https://${KEY_PATH}:3000/api/user/profile`, {
             method: "GET",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include'
         }) 
         
-        if (!response.ok) {
-            console.error("Eroare de server:", response.status)
-            return null 
-        }
-        let generalData = await response.json(), profilePhotoUrl = ""
-        
-        try {
-            let imgResponse = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
-                method: "GET",
-                credentials: "include"
-            })
+        if (!response.ok) return null 
 
-            if (imgResponse.ok) {
-                const imageBlob = await imgResponse.blob()
-                profilePhotoUrl = URL.createObjectURL(imageBlob)
-            }
-        } catch (err) {
-            console.error("Eroare la preluarea pozei de profil:", err)
-        }
+        let generalData = await response.json()
 
-        if (generalData && typeof generalData === 'object' && !generalData.error) {
+        if (generalData && typeof generalData === 'object' && !generalData.error) 
             return {
                 username: generalData.username || "", 
                 phone_number: generalData.phone_number || "", 
-                description: generalData.description || "",
-                preferences: generalData.preferences || {},
-                notificationPreferences: generalData.notification_preferences || {},
-                global_conversation_autodelete: generalData.global_conversation_autodelete || false,
-                global_conversation_autodelete_message: generalData.global_conversation_autodelete_message || false,
-                new_chat_availability: generalData.new_chat_availability ?? true,
-                profile_photo: profilePhotoUrl
+                description: generalData.description || ""
             }
-        }      
+
         return null
-    } catch (error) {
-        console.error("Eroare la procesarea contextului de utilizator:", error)
-        return null
+    } catch (error) {console.error(error)}
+}
+
+const getProfilePhoto = async () => {
+    let profilePhotoUrl = ""
+        
+    try {
+        let imgResponse = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
+            method: "GET",
+            credentials: "include"
+        })
+
+        if (imgResponse.ok) {
+            const imageBlob = await imgResponse.blob()
+            profilePhotoUrl = URL.createObjectURL(imageBlob)
+
+            return profilePhotoUrl
+        }
+    } catch (err) {
+        console.error(err)
     }
 }
 
 const getPrivacySettings = async () => {
-    let response = await customFetch(`https://${KEY_PATH}:3000/api/user/get_privacy_settings`, {
+    let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
             method: "GET",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include'
@@ -94,6 +85,7 @@ const getPrivacySettings = async () => {
             return null 
         }
         let notificationData = await response.json()
+        console.log(notificationData)
 
         if (notificationData && typeof notificationData === "object") return {
             email_visibility: notificationData.email_visibility,
@@ -150,54 +142,48 @@ export function ThemeProvider({ children }) {
     })
 
     const [privacyPreferences, setPrivacyPreferences] = useState ({
-        name_visibility: "everyone", email_visibility: "everyone",
-        phone_visibility: "friends", active_visibility: "friends",
-        new_chat_availability: "friends"
+        name_visibility: "Public", email_visibility: "Friends",
+        phone_visibility: "Friends", active_visibility: "Friends",
+        new_chat_availability: "Friends", description_visibility: "Public"
     })
 
+    const [isLoadingUser, setIsLoadingUser] = useState(true)
+
     useEffect(() => {
-        if (isLogged == "true") {
+        if (isLogged === "true") {
             localStorage.setItem("isLogged", "true")
             
             const fetchUserData = async () => {
-                const userDataObj = await getLoggedUserData()
+                setIsLoadingUser(true)
+                const userDataObj = await getLoggedPublicData()
                 
                 if (userDataObj) {
                     setUserInfo({
                         username: userDataObj.username, 
                         phone_number: userDataObj.phone_number, 
                         description: userDataObj.description,
-                        notificationPreferences: userDataObj.notificationPreferences,
-                        global_conversation_autodelete: userDataObj.global_conversation_autodelete,
-                        global_conversation_autodelete_message: userDataObj.global_conversation_autodelete_message,
-                        profile_photo: userDataObj.profile_photo
+                        profile_photo: await getProfilePhoto()
                     })
 
                     const privacyObject = await getPrivacySettings()
 
-                    setPrivacyPreferences({
-                        new_chat_availability: userDataObj.new_chat_availability,
-                        email_visibility: privacyObject.email_visibility,
-                        description_visibility: privacyObject.description_visibility
-                    })
-                    setThemePreferences(userDataObj.preferences || {dataPalette: 1, defaultFont: "font1"})
-                } else {
-                    let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
-                        method: "DELETE",
-                        headers: { 'Content-Type': 'application/json' },
-                        credentials: 'include'
-                    })
-
-                    if (response.ok) {
-                        setIsLogged(false)
-                        localStorage.removeItem("isLogged")
-                        window.location.href = "/login"
+                    if (privacyObject) {
+                        setPrivacyPreferences({
+                            new_chat_availability: userDataObj.new_chat_availability,
+                            email_visibility: privacyObject.email_visibility,
+                            description_visibility: privacyObject.description_visibility
+                        })
                     }
+                    setThemePreferences(userDataObj.preferences || { dataPalette: 1, defaultFont: "font1" })
                 }
+                setIsLoadingUser(false)
             }
             
             fetchUserData()
-        } else localStorage.removeItem("isLogged")
+        } else {
+            localStorage.removeItem("isLogged")
+            setIsLoadingUser(false)
+        }
     }, [isLogged])
 
     return (

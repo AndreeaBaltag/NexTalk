@@ -40,7 +40,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/search", get(search_users))
 
         .route("/api/user/profile_photo", get(get_profile_photo).put(set_profile_photo))
-        
 
         .route("/api/chat/background", put(update_chat_background).get(get_chat_background))
 

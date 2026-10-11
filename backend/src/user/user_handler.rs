@@ -100,7 +100,7 @@ pub async fn change_user_settings(State(state): State<AppState>, jar: CookieJar,
     let key_refs: Vec<&str> = keys.iter().map(String::as_str).collect();
     let value_refs: Vec<&str> = values.iter().map(String::as_str).collect();
 
-    match set_user_settings(&state.pool, &user_id, &key_refs, &value_refs).await {
+    match set_user_settings(&state.pool, &user_id, &value_refs, &key_refs).await {
         Ok(true) => (jar, (StatusCode::OK, Json(ApiResponse::success("Settings updated successfully"))).into_response()),
         Ok(false) => (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("The settings values must be different"))).into_response()),
         Err(err) => {

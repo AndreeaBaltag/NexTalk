@@ -28,7 +28,7 @@ export default function Login() {
     const handleKeyDown = (e) => { if (e.key === "Enter") login() }
 
     const login = async () => {
-        const rawEmail = loginCredentials.email || "".trim().toLowerCase()
+        const rawEmail = (loginCredentials.email || "").trim().toLowerCase()
         const rawPassword = loginCredentials.password || "".trim()
 
         if (!rawEmail || !rawPassword) {
@@ -54,10 +54,11 @@ export default function Login() {
         let data = await response.json()
         setErrorMessage(data.message)
 
-        if (response.status === 200 || data.status === 200) {
+        if (response.status === 200 || data.status === "success") {
+            localStorage.setItem("isLogged", "true")
             setIsLogged("true")
             navigate("/")                
-        } 
+        }
     }
 
     return (

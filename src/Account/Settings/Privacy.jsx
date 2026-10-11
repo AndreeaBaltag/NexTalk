@@ -31,8 +31,8 @@ export default function Privacy() {
 
     const updateProfilePrivacy = async () => {
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_privacy_settings`, {
-                method: "POST",
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
+                method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({
@@ -72,9 +72,9 @@ export default function Privacy() {
                             onChange={handleChange}
                             style={selectStyle}
                         >
-                            <option value="public">Everyone</option>
-                            <option value="friends">Friends only</option>
-                            <option value="private">Private</option>
+                            <option value="Public">Public</option>
+                            <option value="Friends">Friends</option>
+                            <option value="Private">Private</option>
                         </select>
                     </div>
                 </div>
@@ -89,9 +89,9 @@ export default function Privacy() {
                             onChange={handleChange}
                             style={selectStyle}
                         >
-                            <option value="public">Everyone</option>
-                            <option value="friends">Friends only</option>
-                            <option value="private">Private</option>
+                            <option value="Public">Public</option>
+                            <option value="Friends">Friends</option>
+                            <option value="Private">Private</option>
                         </select>
                     </div>
                 </div>

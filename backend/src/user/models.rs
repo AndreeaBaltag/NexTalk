@@ -45,7 +45,7 @@ pub struct ChangeAssetRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 pub struct Theme {
-    pub data_palette: i16,
+    pub data_palette: i8,
     pub default_font: String,
     pub default_pattern_background: String,
     pub custom_bg_enabled: bool,

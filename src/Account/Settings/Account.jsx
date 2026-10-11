@@ -8,6 +8,8 @@ import Check from "../../assets/icons/Check.svg?react"
 import "../Account.css"
 
 export default function Account() {
+    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
     const navigate = useNavigate()
     const { setUserInfo, setIsLogged } = useTheme()
 
@@ -22,7 +24,7 @@ export default function Account() {
     const [deleteErrorMessage, setDeleteErrorMessage] = useState({ status: 0, message: "" })
 
     const handleChange = (e) => {
-        setProfileData({ ...profileData, [e.target.name]: e.target.value.trim() })
+        setProfileData({ ...profileData, [e.target.name]: e.target.value })
     }
 
     const handleKeyDown = (e) => { if (e.key === "Enter") handleChangePassword() }
@@ -33,19 +35,19 @@ export default function Account() {
             return
         }
 
-        if (profileData.new_password !== profileData.confirm_password) {
+        if (profileData.new_password != profileData.confirm_password) {
             setPasswordErrorMessage({ status: 400, message: "New passwords do not match" })
             return
         }
 
-        if (profileData.current_password === profileData.new_password) {
+        if (profileData.current_password == profileData.new_password) {
             setPasswordErrorMessage({ status: 400, message: "New password must be different from current password" })
             return
         }
 
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_password`, {
-                method: "POST",
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/password`, {
+                method: "PUT",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({
@@ -65,8 +67,10 @@ export default function Account() {
                     confirm_password: "" 
                 }))
                 setTimeout(() => { setPasswordErrorMessage({ status: 0, message: "" }) }, 4000)
-            } else 
+            } else {
+                console.warn("Eroare de la server:", data)
                 setPasswordErrorMessage({ status: response.status, message: data.message || "Failed to change password" })            
+            }
         } catch (err) {
             setPasswordErrorMessage({ status: 500, message: "Server connection error" })
         }

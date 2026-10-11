@@ -57,11 +57,11 @@ export default function Profile() {
             }
 
             try {
-                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_username`, {
-                    method: "POST",
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/username`, {
+                    method: "PUT",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ username: profileData.username })
+                    body: JSON.stringify({ new_asset: profileData.username })
                 })
 
                 let data = await response.json()
@@ -82,11 +82,11 @@ export default function Profile() {
 
         if (isDescriptionChanged) {
             try {
-                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_description`, {
-                    method: "POST",
+                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/description`, {
+                    method: "PUT",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ description: profileData.description.trim() })
+                    body: JSON.stringify({ new_asset: profileData.description.trim() })
                 })
 
                 let data = await response.json()
@@ -110,8 +110,8 @@ export default function Profile() {
         formData.append("photo", file)
 
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/update_profile_photo`, {
-                method: "POST",
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
+                method: "PUT",
                 credentials: "include",
                 body: formData
             })
