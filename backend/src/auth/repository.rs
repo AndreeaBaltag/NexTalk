@@ -19,12 +19,6 @@ pub async fn insert_user(pool: &MySqlPool, user_id:&str, password_hash:&str, use
         .await?;
 
     sqlx::query!(
-        "INSERT INTO user_settings (user_id) VALUES (?)",
-        user_id)
-    .execute(&mut *tx)
-    .await?;
-
-    sqlx::query!(
             "INSERT INTO user_settings (user_id) VALUES (?)",
             user_id)
         .execute(&mut *tx)
