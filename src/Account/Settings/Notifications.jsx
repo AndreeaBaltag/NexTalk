@@ -68,11 +68,13 @@ export default function NotificationSettings() {
 
     const updateProfileNotificationSettings = async () => {
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_notification_settings`, {
-                method: "POST",
+            const payload = {notification_preferences: notificationsData}
+
+            let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
+                method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify(notificationsData)
+                body: JSON.stringify(payload) 
             })
 
             let data = await response.json()

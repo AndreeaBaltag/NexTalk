@@ -471,6 +471,13 @@
     background: var(--c2);
 }
 
+.friendRequestDeleted {
+    padding-inline: var(--space-4);
+}
+.friendRequestDeleted h3 {
+    color: var(--green); font-weight: bold;
+}
+
 @media screen and (max-width: 500px) {
     #menu {
         position: fixed; bottom: 0; left: 0;

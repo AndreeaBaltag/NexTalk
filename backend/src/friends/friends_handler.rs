@@ -75,3 +75,29 @@ pub async fn answer_friend_request(State(state): State<AppState>,
         }
     }
 }
+
+pub async fn delete_friend_request(State(state): State<AppState>, 
+    jar: CookieJar, Json(payload): Json<FriendRequest>) -> (CookieJar, impl IntoResponse) {
+
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let receiver_id = match get_uid_by_username(&state.pool, &payload.username).await {
+        Ok(Some(uid)) => uid,
+        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error(format!("User: {} not found", payload.username)))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            return (jar, (status, body).into_response())
+        }        
+    };
+
+    match crate::friends::repository::delete_friend_request(&state.pool, &user_id,&receiver_id).await {
+        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Friend request deleted"))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}

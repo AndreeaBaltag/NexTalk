@@ -2,7 +2,7 @@ import { StrictMode, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 
-import { ThemeProvider, useTheme } from './Contexts.jsx'
+import { SettingsProvider, useTheme } from './Contexts.jsx'
 
 import Chat from "./Chat/Chat.jsx"
 
@@ -51,10 +51,10 @@ function AppContent() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-      <ThemeProvider>
+      <SettingsProvider>
           <BrowserRouter>
               <AppContent />
           </BrowserRouter>
-      </ThemeProvider>
+      </SettingsProvider>
   </StrictMode>,
 )

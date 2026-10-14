@@ -1,7 +1,4 @@
- [ ] write tests for each endpoint or at least the new ones that haven't been used
- [ ] change the api calls in the frontend too
-
-
- [ ] make chat change background colors;
-
+ [ ] update the code in account/settings/conversations to support conversation auto-delete settings + uploading custom background images
+ [ ] update the code for changing the notification sounds
+ [ ] test getting, accepting and declining friend requests
 

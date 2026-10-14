@@ -37,3 +37,14 @@ pub async fn modify_friend_request(pool: &MySqlPool, sender_id: &str, receiver_i
         .execute(pool).await?;
     Ok(())
 }
+
+pub async fn delete_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "DELETE FROM friend_request WHERE sender_id = ? AND receiver_id = ?",
+        sender_id, receiver_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}

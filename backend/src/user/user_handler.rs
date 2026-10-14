@@ -4,7 +4,7 @@ use std::future::Future;
 use axum::{Json, extract::{Path, State}, http::{StatusCode}, response::{ IntoResponse, Response }};
 use axum_extra::extract::cookie::{CookieJar};
 
-use crate::{state::{AppState}, user::{models::UserSettings, repository::set_user_settings}};
+use crate::{state::{AppState}, user::{models::UserSettings, models::Theme, repository::set_user_settings}};
 use crate::auth::models::ApiResponse;
 
 use crate::utilities::{
@@ -25,6 +25,28 @@ use crate::user::{
     }
 };
 
+
+pub async fn change_theme(
+    State(state): State<AppState>, 
+    jar: CookieJar, 
+    Json(payload): Json<Theme>
+) -> (CookieJar, impl IntoResponse) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let json_value = serde_json::to_string(&payload).unwrap_or_default();
+    
+    match set_user_settings(&state.pool, &user_id, &[&json_value], &["theme_preferences"]).await {
+        Ok(true) => (jar, (StatusCode::OK, Json(ApiResponse::success("Theme settings updated successfully"))).into_response()),
+        Ok(false) => (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Theme settings must be different"))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
 
 
 async fn fetch_data<T, F, Fut>(state: &AppState, jar: CookieJar, fetch: F) -> (CookieJar, Response) 

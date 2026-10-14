@@ -13,12 +13,12 @@ use crate::{
 
 pub async fn search_users(State(state): State<AppState>, Query(params): Query<SearchUsersRequest>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
 
-    let (_session_id, _user_id) = match authorize_user(&state, &jar) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
         Ok(ids) => ids,
         Err((status, body)) => return (jar, (status, body).into_response())
     };
 
-    let found_users= match search_users_by_name(&state.pool, &params.username).await {
+    let found_users = match search_users_by_name(&state.pool, &user_id, &params.username).await {
         Ok(users) if users.is_empty() => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error("Users not found"))).into_response()),
         Ok(users) =>  users,
         Err(err) => {
@@ -27,7 +27,6 @@ pub async fn search_users(State(state): State<AppState>, Query(params): Query<Se
         }
     };
 
-    
     const ALLOWED: [(&str, &str); 2] =[
         ("image/jpeg", "jpg"),
         ("image/png", "png")

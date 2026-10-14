@@ -75,22 +75,24 @@ const getProfilePhoto = async () => {
 
 const getPrivacySettings = async () => {
     let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
-            method: "GET",
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include'
-        }) 
-        
-        if (!response.ok) {
-            console.error("Eroare de server:", response.status)
-            return null 
-        }
-        let notificationData = await response.json()
-        console.log(notificationData)
+        method: "GET",
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+    }) 
+    
+    if (!response.ok) {
+        console.error("Eroare de server:", response.status)
+        return null 
+    }
+    let userData = await response.json()
 
-        if (notificationData && typeof notificationData === "object") return {
-            email_visibility: notificationData.email_visibility,
-            description_visibility: notificationData.description_visibility
-        }
+    if (userData && typeof userData === "object") return {
+        email_visibility: userData.email_visibility,
+        description_visibility: userData.description_visibility,
+        convo_delete_enabled: userData.convo_delete_enabled,
+        new_chat_availability: userData.new_chat_availability,
+        notification_preferences: userData.notification_preferences || {}
+    }
 }
 
 const getNotificationSounds = async () => {
@@ -101,7 +103,7 @@ const getNotificationSounds = async () => {
     }
 }
 
-export function ThemeProvider({ children }) {
+export function SettingsProvider({ children }) {
     const [theme, setTheme] = useState(() => {
         return localStorage.getItem("theme") || "light"
     })
@@ -126,9 +128,7 @@ export function ThemeProvider({ children }) {
         localStorage.setItem("theme", theme)
     }, [theme, themePreferences])
 
-    const toggleTheme = () => {
-        setTheme(theme === "light" ? "dark" : "light")
-    }
+    const toggleTheme = () => {setTheme(theme === "light" ? "dark" : "light")}
 
     const [isLogged, setIsLogged] = useState(() => {
         return localStorage.getItem("isLogged") || null
@@ -142,9 +142,19 @@ export function ThemeProvider({ children }) {
     })
 
     const [privacyPreferences, setPrivacyPreferences] = useState ({
-        name_visibility: "Public", email_visibility: "Friends",
-        phone_visibility: "Friends", active_visibility: "Friends",
-        new_chat_availability: "Friends", description_visibility: "Public"
+        name_visibility: "Public", 
+        email_visibility: "Friends",
+        phone_visibility: "Friends", 
+        active_visibility: "Friends",
+        new_chat_availability: "Friends", 
+        description_visibility: "Public",
+        convo_delete_enabled: false,
+        notification_preferences: {
+            muteAllMessages: false,
+            muteGroupMessages: false,
+            muteAllCalls: false,
+            muteGroupCalls: false
+        }
     })
 
     const [isLoadingUser, setIsLoadingUser] = useState(true)
@@ -169,11 +179,14 @@ export function ThemeProvider({ children }) {
 
                     if (privacyObject) {
                         setPrivacyPreferences({
-                            new_chat_availability: userDataObj.new_chat_availability,
+                            new_chat_availability: privacyObject.new_chat_availability ?? userDataObj.new_chat_availability,
                             email_visibility: privacyObject.email_visibility,
-                            description_visibility: privacyObject.description_visibility
+                            description_visibility: privacyObject.description_visibility,
+                            convo_delete_enabled: privacyObject.convo_delete_enabled,
+                            notification_preferences: privacyObject.notification_preferences
                         })
                     }
+
                     setThemePreferences(userDataObj.preferences || { dataPalette: 1, defaultFont: "font1" })
                 }
                 setIsLoadingUser(false)

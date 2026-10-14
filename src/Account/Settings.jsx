@@ -18,32 +18,41 @@ import Seen from "../assets/icons/Seen.svg?react"
 
 import "./Account.css"
 
+const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
+const logoutAPI = async () => {
+    const response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
+        method: "DELETE",
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+    })
+
+    const data = await response.json()
+    return { ok: response.ok || data.status === 200 }
+}
+
 export default function Settings() {
-    const KEY_PATH = import.meta.env.VITE_KEY_PATH
-    const { isLogged, setIsLogged } = useTheme() 
+    const { isLogged, setIsLogged, userInfo } = useTheme() 
+    const [openPage, setOpenPage] = useState("")
+
     const navigate = useNavigate()
 
     useEffect(() => {
         if (isLogged === false) navigate("/login")
-    }, [navigate])
-    
-    const { userInfo } = useTheme()
-    const [openPage, setOpenPage] = useState("")
+    }, [isLogged, navigate])
 
-    const logout = async () => {
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
-            method: "DELETE",
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-        })
-
-        let data = await response.json()
-        if (data.status === 200 || response.status === 200) {
-            setIsLogged(false)
-            localStorage.removeItem("isLogged")
-            navigate("/login")
+    const handleLogout = async () => {
+        try {
+            const { ok } = await logoutAPI()
+            if (ok) {
+                setIsLogged(false)
+                localStorage.removeItem("isLogged")
+                navigate("/login")
+            }
+        } catch (error) {
+            console.error("Logout failed", error)
         }
-}
+    }
 
     const renderSubPage = () => {
         switch(openPage) {
@@ -90,7 +99,7 @@ export default function Settings() {
                         <p className="lastMessage">Messages, Calls, Sounds</p>
                     </div>
 
-                    <div className="listItem" onClick={() => logout()}>
+                    <div className="listItem" onClick={handleLogout}>
                         <div className="activeUserCard">
                             <Logout style={{ marginTop: "3px"}} className="red"/>
                             <h2 className="red">Log out</h2>
@@ -105,12 +114,12 @@ export default function Settings() {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M15 18l-6-6 6-6"/>
                         </svg>
+
                         <span>Back</span>
                     </button>
                 )}
                 {renderSubPage()}
             </div>
-            
         </div>
     )
 }
