@@ -14,7 +14,7 @@ use crate::user::{
     contacts::{ search_users }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
-use crate::friends::friends_handler::{ send_friend_request, answer_friend_request, delete_friend_request };
+use crate::friends::friends_handler::{ send_friend_request, answer_friend_request, delete_friend_request, get_friend_requests };
 
 use axum::{
     Router,
@@ -44,6 +44,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/chat/background", put(update_chat_background).get(get_chat_background))
         .route("/api/user/change_theme", post(change_theme))    
         
+        .route("/api/friends/get_requests", get(get_friend_requests))
         .route("/api/friends/friend_request", delete(delete_friend_request).post(send_friend_request))
         .route("/api/friends/requests/answer", patch(answer_friend_request))
        

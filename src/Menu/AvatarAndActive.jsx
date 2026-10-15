@@ -20,11 +20,19 @@ const fetchSuggestions = async (username) => {
         credentials: 'include'
     })
 
-    if (!result.ok) {
-        console.error("Server error status:", result.status)
-        return []
-    }
+    if (!result.ok) return []
     return await result.json()
+}
+
+const fetchFriendRequests = async () => {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/get_requests`, {
+        method: "GET",
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+    })
+
+    const data = await result.json()
+    return data
 }
 
 const handleAddFriend = async (username) => {
@@ -42,8 +50,8 @@ const handleAddFriend = async (username) => {
 const answerFriendRequest = async (username, status) => {
     if (!username || !status) return false
 
-    const res = await customFetch(`https://${KEY_PATH}:3000/api/friends/answer_request`, {
-        method: "POST",
+    const res = await customFetch(`https://${KEY_PATH}:3000/api/friends/requests/answer`, {
+        method: "PATCH",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ username, status })
@@ -105,9 +113,7 @@ function SearchResultCard({ user, onRemoveFromList }) {
                 <div className="avatarWrapper">
                     {user.photo_base64 ? (
                         <img 
-                            src={
-                                user.photo_base64.startsWith("data:") ? user.photo_base64 : `data:image/png;base64,${user.photo_base64}`
-                            } 
+                            src={`data:image/png;base64,${user.photo_base64}`} 
                             alt={user.username} 
                         />
                     ) : (<User />)}
@@ -158,10 +164,19 @@ function FriendsModal() {
     const [debouncedSearch, setDebouncedSearch] = useState("")
 
     const [searchResults, setSearchResults] = useState([])
-    const [requests, setRequests] = useState([
-        { id: 1, username: "Alex_Dev" },
-        { id: 2, username: "Elena99" }
-    ])
+    const [requests, setRequests] = useState([])
+
+    useEffect(() => {
+        const getRequests = async () => {
+            try {
+                const data = await fetchFriendRequests()
+                setRequests(data)
+            } catch (error) {
+                console.error("Error fetching requests:", error)
+            }
+        }
+        getRequests()
+    }, [])
 
     useEffect(() => {
         const timer = setTimeout(() => {setDebouncedSearch(searchUsers)}, 400)
@@ -187,6 +202,14 @@ function FriendsModal() {
 
     const handleRemoveFromList = (username) => {
         setSearchResults(prev => prev.filter(user => user.username !== username))
+    }
+
+    const handleAnswerIncomingRequest = async (username, status) => {
+        const success = await answerFriendRequest(username, status)
+        
+        if (success) {
+            setRequests(prev => prev.filter(req => req.username !== username))
+        }
     }
 
     return (
@@ -220,14 +243,28 @@ function FriendsModal() {
                 ) : (
                     <div className="requestsList">
                         {requests.map((user) => (
-                            <div className="requestCard" key={user.id}>
+                            <div className="requestCard" key={user.id || user.username}>
                                 <div className="requestUserInfo">
-                                    <div className="avatarWrapper"><User /></div>
+                                    <div className="avatarWrapper">
+                                        {!user.photoBase64 ? 
+                                        (<User />) : (
+                                            <img 
+                                                src={user.photoBase64.startsWith("data:") ? user.photoBase64 : `data:image/png;base64,${user.photoBase64}`} 
+                                                alt="User avatar"
+                                            />
+                                        )}
+                                    </div>
                                     <span>{user.username}</span>
                                 </div>
+
                                 <div className="requestActions">
-                                    <button className="btnAccept">Accept</button>
-                                    <button className="btnReject">Reject</button>
+                                    <button className="btnAccept" onClick={() => handleAnswerIncomingRequest(user.username, "accepted")}>
+                                        Accept
+                                    </button>
+
+                                    <button className="btnReject" onClick={() => handleAnswerIncomingRequest(user.username, "rejected")}>
+                                        Reject
+                                    </button>
                                 </div>
                             </div>
                         ))}

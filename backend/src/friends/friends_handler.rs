@@ -1,18 +1,59 @@
-use axum::{Json, extract::State, http::{StatusCode}, response::IntoResponse};
-use axum_extra::extract::cookie::{CookieJar};
-
+use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
+use axum_extra::extract::cookie::CookieJar;
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 
 use crate::{friends::repository::modify_friend_request, state::AppState};
 use crate::auth::models::ApiResponse;
 use crate::friends::{
-    models::{FriendRequest, AnswerRequest},
-    repository::{ create_friend_request, friendship_exists, get_uid_by_username }
+    models::{FriendRequest, AnswerRequest, FriendRequestResponse},
+    repository::{ create_friend_request, get_friend_requests as fetch_requests, friendship_exists, get_uid_by_username }
 };
 use crate::utilities::{
     error_handling::handle_database_error,
-    session::authorize_user
+    session::authorize_user,
+    file_handling::get_file
 };
 
+
+pub async fn get_friend_requests(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let requests = match fetch_requests(&state.pool, &user_id).await {
+        Ok(req) => req,
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            return (jar, (status, body).into_response());
+        }
+    };
+
+    const ALLOWED: [(&str, &str); 2] = [
+        ("image/jpeg", "jpg"),
+        ("image/png", "png")
+    ];
+
+    let mut results = Vec::with_capacity(requests.len());
+
+    for req in requests {
+        let photo = match get_file(&req.sender_id, "FileSystem/profile_photos", &ALLOWED).await {
+            Ok((bytes, _)) => Some(BASE64_STANDARD.encode(bytes)),
+            Err(_) => None
+        };
+
+        results.push(FriendRequestResponse {
+            username: req.username,
+            photo_base64: photo,
+            status: req.status
+        });
+    }
+
+    (
+        jar, 
+        (StatusCode::OK, Json(results)).into_response()
+    )
+}
 
 pub async fn send_friend_request(State(state): State<AppState>, 
     jar: CookieJar, Json(payload): Json<FriendRequest>) -> (CookieJar, impl IntoResponse) {

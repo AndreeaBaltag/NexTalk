@@ -1,5 +1,5 @@
 use sqlx::{MySqlPool};
-use crate::friends::models::FriendRequestStatus;
+use crate::friends::models::{FriendRequestStatus, FriendRequestRow};
 
 pub async fn get_uid_by_username(pool: &MySqlPool, username: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
@@ -17,6 +17,23 @@ pub async fn friendship_exists(pool: &MySqlPool, user_a: &str, user_b: &str) -> 
     .await?;
 
     Ok(result > 0)
+}
+
+pub async fn get_friend_requests(pool: &MySqlPool, user_id: &str) -> Result<Vec<FriendRequestRow>, sqlx::Error> {
+    let requests = sqlx::query_as!(
+        FriendRequestRow,
+        r#"SELECT 
+            fr.sender_id, u.username as "username!", 
+            fr.status as "status?: FriendRequestStatus"
+           FROM friend_request fr
+           JOIN user u ON fr.sender_id = u.user_id
+           WHERE fr.receiver_id = ? AND fr.status = 'pending'"#,
+        user_id
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(requests)
 }
 
 pub async fn create_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<(), sqlx::Error> {
