@@ -44,17 +44,17 @@ export default function Login() {
 
         const payload = { email: rawEmail, password: rawPassword }
 
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify(payload)
         });
 
-        let data = await response.json()
+        let data = await result.json()
         setErrorMessage(data.message)
 
-        if (response.status === 200 || data.status === "success") {
+        if (result.status === 200 || data.status === "success") {
             localStorage.setItem("isLogged", "true")
             setIsLogged("true")
             navigate("/")                

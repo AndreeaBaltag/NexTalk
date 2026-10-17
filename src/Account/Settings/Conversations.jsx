@@ -15,27 +15,27 @@ import "../Account.css"
 const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
 const updateAutoDeleteAPI = async (payload) => {
-    const response = await customFetch(`https://${KEY_PATH}:3000/api/user/global_conversation_preferences`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/user/global_conversation_preferences`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload)
     })
 
-    const data = await response.json()
-    return { ok: response.ok || data.status === 200, data }
+    const data = await result.json()
+    return { ok: result.ok || data.status === 200, data }
 }
 
 const updateThemeAPI = async (updatedPreferences) => {
-    const response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_theme`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/user/change_theme`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(updatedPreferences) 
     })
 
-    const data = await response.json()
-    return { ok: response.ok || response.status === 200 || data.status === 200, data }
+    const data = await result.json()
+    return { ok: result.ok || result.status === 200 || data.status === 200, data }
 }
 
 const selectStyle = {

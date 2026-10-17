@@ -7,27 +7,27 @@ import "../Account.css"
 const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
 const changePasswordAPI = async (payload) => {
-    const response = await customFetch(`https://${KEY_PATH}:3000/api/user/password`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/user/password`, {
         method: "PUT",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload)
     })
 
-    const data = await response.json()
-    return { ok: response.ok, status: response.status, data }
+    const data = await result.json()
+    return { ok: result.ok, status: result.status, data }
 }
 
 const deleteAccountAPI = async (password) => {
-    const response = await customFetch(`https://${KEY_PATH}:3000/api/auth/delete_account`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/auth/delete_account`, {
         method: "DELETE",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ password })
     })
 
-    const data = await response.json()
-    return { ok: response.ok, status: response.status, data }
+    const data = await result.json()
+    return { ok: result.ok, status: result.status, data }
 }
 
 const logoutAPI = async () => {

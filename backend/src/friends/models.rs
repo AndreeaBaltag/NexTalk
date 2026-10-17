@@ -33,3 +33,15 @@ pub struct FriendRequestResponse {
     pub photo_base64: Option<String>, 
     pub status: Option<FriendRequestStatus>
 }
+
+pub struct FriendRow {
+    pub friend_id: String,
+    pub username: String
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FriendResponse {
+    pub username: String,
+    pub photo_base64: Option<String>
+}

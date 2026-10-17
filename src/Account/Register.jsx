@@ -46,17 +46,17 @@ export default function Register() {
 
         const { confirmPassword, ...payload } = registerCredentials
 
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/register`, {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/auth/register`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify(payload)
         })
 
-        let data = await response.json()
+        let data = await result.json()
         setErrorMessage(data.message)
 
-        if (response.status === 201 || data.status === 201) 
+        if (result.status === 201 || data.status === 201) 
             setTimeout(() => {navigate("/login")}, 2000)
     }
 

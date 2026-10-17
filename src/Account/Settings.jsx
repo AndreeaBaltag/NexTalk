@@ -21,14 +21,14 @@ import "./Account.css"
 const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
 const logoutAPI = async () => {
-    const response = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
         method: "DELETE",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
     })
 
-    const data = await response.json()
-    return { ok: response.ok || data.status === 200 }
+    const data = await result.json()
+    return { ok: result.ok || data.status === 200 }
 }
 
 export default function Settings() {

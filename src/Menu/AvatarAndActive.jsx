@@ -35,28 +35,39 @@ const fetchFriendRequests = async () => {
     return data
 }
 
+const fetchContacts = async ()=> {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/friends`, {
+        method: "GET",
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+    })
+
+    const data = await result.json()
+    return data
+}
+
 const handleAddFriend = async (username) => {
     if (!username) return false
 
-    const res = await customFetch(`https://${KEY_PATH}:3000/api/friends/friend_request`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/friend_request`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ username })
     })
-    return res.ok
+    return result.ok
 }
 
 const answerFriendRequest = async (username, status) => {
     if (!username || !status) return false
 
-    const res = await customFetch(`https://${KEY_PATH}:3000/api/friends/requests/answer`, {
+    const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/requests/answer`, {
         method: "PATCH",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ username, status })
     })
-    return res.ok
+    return result.ok
 }
 
 const deleteFriendRequest = async (username) => {
@@ -275,6 +286,33 @@ function FriendsModal() {
     )
 }
 
+function MenuActiveUsers() {
+    const [contacts, setContacts] = useState([])
+    useEffect(() => {
+        fetchContacts().then((data) => {setContacts(data)})
+    }, [])
+
+    return (
+        <div id="menuActiveUsers">
+            {contacts.map((contact, index) => (
+                <div key={index} className="activeUserCard">
+                    <div className="avatarWrapper">
+                        {contact.photoBase64 ? (
+                            <img src={`data:image/png;base64,${contact.photoBase64}`} alt="Profile" />
+                        ) : (
+                            <User />
+                        )}
+                        <div className="activeCircle"></div>
+                        {/*verific mai incolo daca e activ <div className="activeCircle"></div>*/}
+                    </div>
+                    
+                    <h4>{contact.username}</h4>
+                </div>
+            ))} 
+        </div>
+    )
+}
+
 export default function AvatarAndActive() {
     const [friendsOpen, setfriendsOpen] = useState(false)
     const { userInfo } = useTheme()
@@ -295,15 +333,7 @@ export default function AvatarAndActive() {
                 />
             </div>
 
-            <div id="menuActiveUsers">
-                <div className="activeUserCard">
-                    <div className="avatarWrapper">
-                        <User />
-                        <div className="activeCircle"></div>
-                    </div>
-                    <h4>Username</h4>
-                </div>
-            </div>
+            {<MenuActiveUsers />}
 
             {friendsOpen && <FriendsModal />}
         </div>

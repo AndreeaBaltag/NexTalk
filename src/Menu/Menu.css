@@ -50,7 +50,7 @@
 
 .conversationList:has(#avatarAndActive) {top: -100%;}
 .conversationList:has(#avatarAndActive) .menuList {
-    height: calc(100% - 215px);
+    height: calc(100% - 200px);
 }
 
 .conversationList h1, #savedMessages h1 {
@@ -58,7 +58,7 @@
 }
 
 #avatarAndActive {
-    width: 100%; height: 215px;
+    width: 100%; height: 200px;
     display: flex; flex-direction: column;
     border-bottom: 2px solid var(--border);
 }
@@ -168,17 +168,22 @@
 .listItem {
     position: relative;
     width: 100%; height: 60px;
-    border-radius: 16px;
+    border-radius: var(--space-4);
+    padding-inline: var(--space-4);
     cursor: pointer;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
 }
 
-.listItem:hover {background-color: var(--border);}
+.listItem:hover, .listItem.active {background-color: var(--border);}
+.listItem.active svg {
+    color: var(--c2); 
+    visibility: visible; opacity: var(--op-full);
+}
 
 .listItem:first-of-type {margin-top: 5px;}
 
 .listItem .activeUserCard {
-    position: absolute; left: 10px; top: 8px;
+    position: absolute; top: 8px;
     display: flex; flex-direction: row;
     align-items: flex-start;
 }
@@ -235,7 +240,7 @@
 }
 
 .contactOptionsBtn {
-    position: absolute; right: 15px; top: 18px;
+    position: absolute; top: 12px; right: var(--space-2);
     visibility: hidden;
     opacity: var(--op-part);
 }
@@ -478,6 +483,82 @@
     color: var(--green); font-weight: bold;
 }
 
+.contactActionMenu {
+    position: absolute;
+    right: 54px; top: 50%;
+    height: 100%;
+    width: calc(100% - 128px);
+    transform: translateY(-50%);
+    background: var(--background);
+    border-radius: 12px;
+    padding: var(--space-2); 
+    
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly; 
+    gap: var(--space-4);
+    
+    box-shadow: 0px 2px 7px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    
+    animation: slideFromRight 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+.contactActionMenu.closing {
+    animation: slideToRight 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+@keyframes slideFromRight {
+    from { opacity: 0; transform: translate(36px, -50%); }
+    to { opacity: 1; transform: translate(0, -50%); }
+}
+
+@keyframes slideToRight {
+    from { opacity: 1; transform: translate(0, -50%); }
+    to { opacity: .5; transform: translate(36px, -50%); visibility: hidden; }
+}
+
+@keyframes slideFromRight {
+    from { opacity: 0; transform: translate(36px, -50%); }
+    to { opacity: 1; transform: translate(0, -50%); }
+}
+
+.contactActionMenu button {
+    flex: 1; 
+    justify-content: center; 
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    padding: var(--space-2) var(--space-4);
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.contactActionMenu button:hover {
+    background-color: var(--border);
+}
+
+.contactActionMenu button svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text);
+    opacity: var(--op-part);
+}
+
+.contactActionMenu button:hover svg.red {
+    color: var(--red);
+    opacity: var(--op-full);
+}
+
 @media screen and (max-width: 500px) {
     #menu {
         position: fixed; bottom: 0; left: 0;
@@ -505,4 +586,10 @@
     .contactOptionsBtn {visibility: visible;}
 
     #savedMessages {top: 0;}
+
+    .contactActionMenu {
+        right: 54px;
+    }
+
+    .contactActionMenu button {padding: var(--space-1) var(--space-2);}
 }

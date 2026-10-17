@@ -31,7 +31,7 @@ export default function Privacy() {
 
     const updateProfilePrivacy = async () => {
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
                 method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -41,11 +41,11 @@ export default function Privacy() {
                 })
             })
 
-            let data = await response.json()
-            const isOk = response.status === 200 || data.status === 200
+            let data = await result.json()
+            const isOk = result.status === 200 || data.status === 200
 
             setResponseMessage({ 
-                status: isOk ? 200 : response.status, 
+                status: isOk ? 200 : result.status, 
                 message: data.message || (isOk ? "Privacy settings saved" : "Failed to save privacy settings") 
             })
 

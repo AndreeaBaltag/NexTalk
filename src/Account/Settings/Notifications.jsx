@@ -19,14 +19,14 @@ export default function NotificationSettings() {
         audioFormData.append("audio", file)
 
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_private_sound`, {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/user/change_private_sound`, {
                 method: "POST",
                 credentials: "include",
                 body: audioFormData
             })
 
-            let data = await response.json()
-            setResponseMessage({ status: response.status, message: data.message })
+            let data = await result.json()
+            setResponseMessage({ status: result.status, message: data.message })
             setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
         } catch (err) {
             setResponseMessage({ status: 500, message: "Server connection error" })
@@ -42,14 +42,14 @@ export default function NotificationSettings() {
         audioFormData.append("audio", file)
 
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/change_group_sound`, {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/user/change_group_sound`, {
                 method: "POST",
                 credentials: "include",
                 body: audioFormData
             })
 
-            let data = await response.json()
-            setResponseMessage({ status: response.status, message: data.message })
+            let data = await result.json()
+            setResponseMessage({ status: result.status, message: data.message })
             setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
         } catch (err) {
             setResponseMessage({ status: 500, message: "Server connection error" })
@@ -70,18 +70,18 @@ export default function NotificationSettings() {
         try {
             const payload = {notification_preferences: notificationsData}
 
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
                 method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify(payload) 
             })
 
-            let data = await response.json()
-            const isOk = response.status === 200 || data.status === 200
+            let data = await result.json()
+            const isOk = result.status === 200 || data.status === 200
 
             setResponseMessage({ 
-                status: isOk ? 200 : response.status, 
+                status: isOk ? 200 : result.status, 
                 message: data.message || (isOk ? "Notification settings updated" : "Failed to update settings") 
             })
 
