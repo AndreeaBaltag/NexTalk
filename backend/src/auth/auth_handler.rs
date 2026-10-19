@@ -1,3 +1,4 @@
+use argon2::password_hash::Error as HashError;
 use axum::{Json, extract::State, http::StatusCode};
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 
@@ -6,50 +7,62 @@ use uuid::Uuid;
 use crate::auth::models::{ApiResponse, LoginRequest, RegisterRequest, DeleteAccountRequest};
 use crate::auth::repository::{create_session, expire_session, get_user_by_email, insert_user, get_password, delete_acc};
 use crate::state::AppState;
-use crate::utilities::cookie_jar::{create_cookie, extract_cookie};
-use crate::utilities::crypto::{hash_password, verify_password};
-use crate::utilities::error_handling::{handle_database_error, handle_hash_error};
+use crate::utilities::{
+    cookie_jar::{create_cookie, extract_cookie},
+    crypto::{hash_password_async, verify_password, verify_password_async},
+    error_handling::{handle_database_error, handle_hash_error},
+    session::authorize_user
+};
 
-pub async fn handle_login(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<LoginRequest>) -> (StatusCode, CookieJar, Json<ApiResponse>) {
+pub async fn handle_login(State(state): State<AppState>,jar: CookieJar, Json(payload): Json<LoginRequest>,) 
+-> (StatusCode, CookieJar, Json<ApiResponse>) {
 
-    let result = get_user_by_email(&state.pool, &payload.email).await;
-
-    let row = match result {
-        Ok(Some(row)) => row,
-        Ok(None) => return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("user does not exist"))),
+    let row = match get_user_by_email(&state.pool, &payload.email).await {
+        Ok(row) => row,
         Err(err) => {
             let (status, body) = handle_database_error(&err);
             return (status, jar, body);
         }
     };
 
-    if verify_password(&row.password, &payload.password).is_err() {
-        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("incorrect password")));
+    let (stored_hash, user_id) = match row {
+        Some(r) => (r.password, Some(r.user_id)),
+        None => ((*state.dummy_hash).clone(), None),
+    };
+
+    match verify_password_async(&state.hash_permits, stored_hash, payload.password).await {
+        Ok(()) => {}
+        Err(HashError::Password) => {
+            return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("invalid credentials")));
+        }
+        Err(err) => {
+            let (status, body) = handle_hash_error(&err);
+            return (status, jar, body);
+        }
     }
+
+    let Some(user_id) = user_id else {
+        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("invalid credentials")));
+    };
 
     let session_id = Uuid::new_v4().to_string();
 
-    let result = create_session(&state.pool, &row.user_id, &session_id).await;
-
-    if let Err(err) = result {
+    if let Err(err) = create_session(&state.pool, &user_id, &session_id).await {
         let (status, body) = handle_database_error(&err);
         return (status, jar, body);
     }
 
-    let cookie = create_cookie(session_id.clone());
-    let jar = jar.add(cookie);
-
-    state.logged_users.lock().unwrap().insert(session_id.clone(), row.user_id.clone());
+    let jar = jar.add(create_cookie(session_id.clone()));
+    state.logged_users.lock().unwrap().insert(session_id, user_id);
 
     (StatusCode::OK, jar, Json(ApiResponse::success("login successful")))
 }
 
 pub async fn handle_register(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<RegisterRequest>) -> (StatusCode, CookieJar, Json<ApiResponse>) {
-    
     let user_id = Uuid::new_v4().to_string();
     let session_id = Uuid::new_v4().to_string();
 
-    let password_hash: String = match hash_password(&payload.password) {
+    let password_hash: String = match hash_password_async(&state.hash_permits, payload.password).await {
         Ok(hash) => hash,
         Err(err) => {
             let (status, body) = handle_hash_error(&err);
@@ -102,12 +115,9 @@ pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) -> (St
 pub async fn delete_account (State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,) 
 -> (StatusCode, CookieJar, Json<ApiResponse>) {
 
-    let Some(session_id) = extract_cookie(&jar) else {
-        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("Not logged in")));
-    };
-
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return (StatusCode::UNAUTHORIZED, jar, Json(ApiResponse::error("Session not found")));
+     let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (status, jar, body)
     };
 
     let stored_hash = match get_password(&state.pool, &user_id).await {

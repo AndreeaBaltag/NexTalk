@@ -136,7 +136,8 @@ create table friend_request (sender_id varchar(255),
                             primary key(sender_id, receiver_id),
 							sent_at timestamp default current_timestamp,
                             answered_at timestamp default current_timestamp,
-                            status enum('accpeted', 'pending', 'rejected'));
+                            status enum('accepted', 'pending', 'rejected'))
+                            consraint no_self_friend_request check (sender_id != receiver_id);
 
 
 create table user_settings( user_id varchar(255),
@@ -159,8 +160,16 @@ create table chat_settings (chat_id varchar(255),
                             custom_colors json default (json_array("#000000", "#333333", "#666666", "#999999", "#cccccc")),
                             
                             foreign key (chat_id) references chat(chat_id) on delete cascade);
-                            
-alter table user_settings
-modify column new_chat_availability enum ('public', 'friends') default 'public';
+						
 
+set global event_scheduler = on;
+
+show variables like 'session_scheduler';
+    
+create event expire_sessions
+on schedule every 1 day
+do 
+	update nextalk_db.session
+    set end_time = NOW()
+    where end_time is null and last_active < NOW() - interval 30 day;
 

@@ -1,5 +1,6 @@
 use axum::{extract::DefaultBodyLimit, http::{HeaderValue, Method, header}};
 use sqlx::MySqlPool;
+use tokio::sync::Semaphore;
 use tower_http::cors::CorsLayer;
 use axum_server::tls_rustls::RustlsConfig;
 use std::collections::HashMap;
@@ -11,6 +12,10 @@ use std::env;
 
 #[tokio::main]
 async fn main() {
+    rustls::crypto::ring::default_provider()
+        .install_default()
+        .expect("failed to install rustls crypto provider");
+    
     dotenvy::dotenv().ok();
     
     let database_url = env::var("DATABASE_URL")
@@ -38,10 +43,12 @@ async fn main() {
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
         .allow_credentials(true);
 
-    let state = AppState { 
-        pool, 
+    let state = AppState {
+        pool,
         logged_users: Arc::new(Mutex::new(HashMap::new())),
-        host_ip: host_ip.clone() 
+        host_ip: host_ip.clone(),
+        hash_permits: Arc::new(Semaphore::new(8)),
+        dummy_hash: Arc::new(backend::utilities::crypto::hash_password("dummy-password").unwrap()),
     };
 
     populate_logged_users_map(&state).await;

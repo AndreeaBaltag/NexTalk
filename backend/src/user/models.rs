@@ -16,7 +16,7 @@ pub struct UserProfile {
 pub struct User {
     pub user_id: String,
     pub username: String,
-    pub friend_request_status: FriendRequestStatus,
+    pub friend_request_status: Option<FriendRequestStatus>
 }
 
 #[derive(Deserialize)]
@@ -34,7 +34,7 @@ pub struct SearchUsersRequest {
 pub struct SearchUsersResponse {
     pub username: String,
     pub photo_base64: Option<String>,
-    pub friend_request_status: FriendRequestStatus,
+    pub friend_request_status: Option<FriendRequestStatus>
 }
 
 #[derive(Deserialize)]
@@ -46,12 +46,16 @@ pub struct ChangeAssetRequest {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Theme {
+    #[serde(alias = "data-palette")]
     pub data_palette: Option<i8>,
     pub default_font: Option<String>,
     pub default_pattern_background: Option<String>,
     pub custom_bg_enabled: Option<bool>,
     pub custom_palette_enabled: Option<bool>,
-    pub custom_colors: Option<Value>,
+    pub custom_colors: Option<Value>
+}
+pub struct ChangeThemeRequest {
+    pub theme_preferences: Theme,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]

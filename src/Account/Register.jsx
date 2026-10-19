@@ -46,17 +46,17 @@ export default function Register() {
 
         const { confirmPassword, ...payload } = registerCredentials
 
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/register`, {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/auth/register`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify(payload)
         })
 
-        let data = await response.json()
+        let data = await result.json()
         setErrorMessage(data.message)
 
-        if (response.status === 201 || data.status === 201) 
+        if (result.status === 201 || data.status === 201) 
             setTimeout(() => {navigate("/login")}, 2000)
     }
 
@@ -72,7 +72,7 @@ export default function Register() {
                             <input 
                                 type="text" placeholder="Username"
                                 name="username" value={registerCredentials.username || ""}
-                                pattern="[a-zA-Z0-9]+" maxLength="25" required
+                                pattern="[a-zA-Z0-9]{8,20}" maxLength="20" required
                                 title="Must contain letters and numbers"
                                 onBeforeInput={(e) => {
                                     if (!/[a-zA-Z0-9]/.test(e.data)) 
@@ -109,7 +109,7 @@ export default function Register() {
                         <div className="field">
                             <Password />
                             <input type="password" placeholder="Password"
-                                required maxLength="25"
+                                required minLength="8" maxLength="25"
                                 name="password" value={registerCredentials.password || ""}
                                 onChange={handleChange} 
                             />
@@ -118,7 +118,7 @@ export default function Register() {
                         <div className="field">
                             <Password />
                             <input type="password" placeholder="Confirm password"
-                                required maxLength="25"
+                                required minLength="8" maxLength="25"
                                 name="confirmPassword" value={registerCredentials.confirmPassword || ""}
                                 onChange={handleChange} 
                             />

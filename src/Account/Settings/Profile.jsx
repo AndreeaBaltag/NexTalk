@@ -57,16 +57,16 @@ export default function Profile() {
             }
 
             try {
-                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/username`, {
+                let result = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/username`, {
                     method: "PUT",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
                     body: JSON.stringify({ new_asset: profileData.username })
                 })
 
-                let data = await response.json()
+                let data = await result.json()
 
-                if (response.ok) {
+                if (result.ok) {
                     setUserInfo(prev => ({ ...prev, username: profileData.username }))
                     setUsernameSuccess(true)
                     setTimeout(() => { setUsernameSuccess(false) }, 4000)
@@ -82,16 +82,16 @@ export default function Profile() {
 
         if (isDescriptionChanged) {
             try {
-                let response = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/description`, {
+                let result = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/description`, {
                     method: "PUT",
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
                     body: JSON.stringify({ new_asset: profileData.description.trim() })
                 })
 
-                let data = await response.json()
+                let data = await result.json()
 
-                if (response.ok) {
+                if (result.ok) {
                     setUserInfo(prev => ({ ...prev, description: profileData.description.trim() }))
                     setDescriptionSuccess(true)
                     setTimeout(() => { setDescriptionSuccess(false) }, 4000)
@@ -110,13 +110,13 @@ export default function Profile() {
         formData.append("photo", file)
 
         try {
-            let response = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
                 method: "PUT",
                 credentials: "include",
                 body: formData
             })
 
-            if (response.ok) {
+            if (result.ok) {
                 const newPhotoUrl = URL.createObjectURL(file)
 
                 setUserInfo(prev => ({

@@ -4,7 +4,7 @@ use std::future::Future;
 use axum::{Json, extract::{Path, State}, http::{StatusCode}, response::{ IntoResponse, Response }};
 use axum_extra::extract::cookie::{CookieJar};
 
-use crate::{state::{AppState}, user::{models::UserSettings, repository::set_user_settings}};
+use crate::{state::AppState, user::{models::{Theme, UserSettings}, repository::set_user_settings}, utilities::crypto::{hash_password_async, verify_password_async}};
 use crate::auth::models::ApiResponse;
 
 use crate::utilities::{
@@ -25,6 +25,28 @@ use crate::user::{
     }
 };
 
+
+pub async fn change_theme(
+    State(state): State<AppState>, 
+    jar: CookieJar, 
+    Json(payload): Json<Theme>
+) -> (CookieJar, impl IntoResponse) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response())
+    };
+
+    let json_value = serde_json::to_string(&payload).unwrap_or_default();
+    
+    match set_user_settings(&state.pool, &user_id, &[&json_value], &["theme_preferences"]).await {
+        Ok(true) => (jar, (StatusCode::OK, Json(ApiResponse::success("Theme settings updated successfully"))).into_response()),
+        Ok(false) => (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Theme settings must be different"))).into_response()),
+        Err(err) => {
+            let (status, body) = handle_database_error(&err);
+            (jar, (status, body).into_response())
+        }
+    }
+}
 
 
 async fn fetch_data<T, F, Fut>(state: &AppState, jar: CookieJar, fetch: F) -> (CookieJar, Response) 
@@ -129,17 +151,17 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
         }
     };
 
-    if verify_password(&stored_hash, &payload.current_password).is_err() {
-        return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("Incorrect password"))).into_response());
-    }
+    verify_password_async(&state.hash_permits, stored_hash, payload.current_password.clone()).await;
 
-    if verify_password(&stored_hash, &payload.new_password).is_ok() {
+    if payload.new_password == payload.current_password {
         return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New password must be different"))).into_response());
     }
 
-    let new_hash = match hash_password(&payload.new_password) {
+    let new_hash = match hash_password_async(&state.hash_permits, payload.new_password).await {
         Ok(hash) => hash,
-        Err(_) => return (jar, (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to hash new password"))).into_response()),
+        Err(_) => {
+            return (jar, (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::error("Failed to hash password"))).into_response());
+        }
     };
 
     match set_new_password(&state.pool, &user_id, &new_hash).await {

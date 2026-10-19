@@ -22,14 +22,14 @@ export default function Login() {
     const { setIsLogged, themePreferences } = useTheme()
 
     const handleChange = (e) => {
-        setloginCredentials({ ...loginCredentials, [e.target.name]: e.target.value })
+        setloginCredentials({ ...loginCredentials, [e.target.name.trim()]: e.target.value.trim() })
     }
 
     const handleKeyDown = (e) => { if (e.key === "Enter") login() }
 
     const login = async () => {
         const rawEmail = (loginCredentials.email || "").trim().toLowerCase()
-        const rawPassword = loginCredentials.password || "".trim()
+        const rawPassword = (loginCredentials.password || "").trim()
 
         if (!rawEmail || !rawPassword) {
             setErrorMessage("Please fill out all the fields")
@@ -44,17 +44,17 @@ export default function Login() {
 
         const payload = { email: rawEmail, password: rawPassword }
 
-        let response = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify(payload)
         });
 
-        let data = await response.json()
+        let data = await result.json()
         setErrorMessage(data.message)
 
-        if (response.status === 200 || data.status === "success") {
+        if (result.status === 200 || data.status === "success") {
             localStorage.setItem("isLogged", "true")
             setIsLogged("true")
             navigate("/")                
@@ -83,7 +83,7 @@ export default function Login() {
                             <Password />
 
                             <input type="password" placeholder="Password"
-                                required maxLength="25"
+                                required minLength="8" maxLength="25"
                                 name="password" value={loginCredentials.password || ""}
                                 onChange={handleChange} 
                             />

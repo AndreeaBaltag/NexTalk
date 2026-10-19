@@ -50,8 +50,6 @@ pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &
 
 pub async fn get_file(file_name: &str, destination: &str, allowed_types: &[(&str, &str)])
 -> Result<(Vec<u8>, String), FetchFileError> {
-    println!("get_file: looking for file_name={:?}, destination={:?}", file_name, destination);
-
     for (content_type, extension) in allowed_types {
         let path = PathBuf::from(destination).join(format!("{}.{}", file_name, extension));
 
