@@ -34,7 +34,6 @@ const getLoggedPublicData = async () => {
     try {
         let response = await customFetch(`https://${KEY_PATH}:3000/api/user/profile`, {
             method: "GET",
-            headers: { 'Content-Type': 'application/json' },
             credentials: 'include'
         }) 
         
@@ -76,7 +75,6 @@ const getProfilePhoto = async () => {
 const getPrivacySettings = async () => {
     let response = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
         method: "GET",
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
     }) 
     
@@ -87,6 +85,7 @@ const getPrivacySettings = async () => {
     let userData = await response.json()
 
     if (userData && typeof userData === "object") return {
+        theme_preferences: userData.theme_preferences || {},
         email_visibility: userData.email_visibility,
         description_visibility: userData.description_visibility,
         convo_delete_enabled: userData.convo_delete_enabled,
@@ -185,13 +184,20 @@ export function SettingsProvider({ children }) {
                             convo_delete_enabled: privacyObject.convo_delete_enabled,
                             notification_preferences: privacyObject.notification_preferences
                         })
-                    }
+                        
+                        let themeData = privacyObject.theme_preferences
+                        if (typeof themeData === 'string') {
+                            try { themeData = JSON.parse(themeData) } 
+                            catch (e) { themeData = {} }
+                        }
 
-                    setThemePreferences(userDataObj.preferences || { dataPalette: 1, defaultFont: "font1" })
+                        if (themeData && Object.keys(themeData).length > 0) setThemePreferences(themeData)
+                        else setThemePreferences({ dataPalette: 1, defaultFont: "font1" })
+                        
+                    }
                 }
                 setIsLoadingUser(false)
             }
-            
             fetchUserData()
         } else {
             localStorage.removeItem("isLogged")

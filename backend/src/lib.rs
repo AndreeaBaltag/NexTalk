@@ -16,13 +16,18 @@ use crate::user::{
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
 use crate::friends::friends_handler::{ send_friend_request, answer_friend_request, delete_friend_request, get_friend_requests, get_friends };
 
+use axum::extract::DefaultBodyLimit;
 use axum::{
     Router,
     routing::{delete, get, post, patch, put},
 };
 
+const UPLOAD_LIMIT: usize = 50 * 1024 * 1024;
+
 pub fn build_router(state: AppState) -> Router {
     Router::new()
+        .layer(DefaultBodyLimit::max(64 * 1024))// 64KB limit for all requests by default
+
         .route("/api/auth/register", post(handle_register))
         .route("/api/auth/login", post(handle_login))
         .route("/api/auth/logout", delete(handle_logout))
@@ -40,8 +45,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/search", get(search_users))
 
         .route("/api/user/profile_photo", get(get_profile_photo).put(set_profile_photo))
+        .layer(DefaultBodyLimit::max(UPLOAD_LIMIT))
 
         .route("/api/chat/background", put(update_chat_background).get(get_chat_background))
+        .layer(DefaultBodyLimit::max(UPLOAD_LIMIT))
+
         .route("/api/user/change_theme", post(change_theme))    
         
         .route("/api/friends", get(get_friends))

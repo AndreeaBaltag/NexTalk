@@ -16,7 +16,6 @@ const KEY_PATH = import.meta.env.VITE_KEY_PATH
 const fetchSuggestions = async (username) => {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/user/search_users?username=${encodeURIComponent(username)}`, {
         method: "GET",
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
     })
 
@@ -27,23 +26,21 @@ const fetchSuggestions = async (username) => {
 const fetchFriendRequests = async () => {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/friends/get_requests`, {
         method: "GET",
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
     })
 
-    const data = await result.json()
-    return data
+    if (!result.ok) return []
+    return await result.json()
 }
 
 const fetchContacts = async ()=> {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/friends`, {
         method: "GET",
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
     })
 
-    const data = await result.json()
-    return data
+    if (!result.ok) return []
+    return await result.json()
 }
 
 const handleAddFriend = async (username) => {
@@ -181,7 +178,7 @@ function FriendsModal() {
         const getRequests = async () => {
             try {
                 const data = await fetchFriendRequests()
-                setRequests(data)
+                if (data.ok && Array.isArray(data)) setRequests(data)
             } catch (error) {
                 console.error("Error fetching requests:", error)
             }

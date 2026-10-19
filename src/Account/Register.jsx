@@ -72,7 +72,7 @@ export default function Register() {
                             <input 
                                 type="text" placeholder="Username"
                                 name="username" value={registerCredentials.username || ""}
-                                pattern="[a-zA-Z0-9]+" maxLength="25" required
+                                pattern="[a-zA-Z0-9]{8,20}" maxLength="20" required
                                 title="Must contain letters and numbers"
                                 onBeforeInput={(e) => {
                                     if (!/[a-zA-Z0-9]/.test(e.data)) 
@@ -109,7 +109,7 @@ export default function Register() {
                         <div className="field">
                             <Password />
                             <input type="password" placeholder="Password"
-                                required maxLength="25"
+                                required minLength="8" maxLength="25"
                                 name="password" value={registerCredentials.password || ""}
                                 onChange={handleChange} 
                             />
@@ -118,7 +118,7 @@ export default function Register() {
                         <div className="field">
                             <Password />
                             <input type="password" placeholder="Confirm password"
-                                required maxLength="25"
+                                required minLength="8" maxLength="25"
                                 name="confirmPassword" value={registerCredentials.confirmPassword || ""}
                                 onChange={handleChange} 
                             />

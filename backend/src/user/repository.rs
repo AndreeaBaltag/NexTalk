@@ -4,6 +4,16 @@ use crate::user::models::{UserProfile, UserSettings, ChatAvailability, Theme, No
 use crate::friends::models::FriendRequestStatus;
 
 
+fn escape_like(input: &str) -> String {
+    let mut out = String::with_capacity(input.len() + 4);
+    for c in input.chars() {
+        if matches!(c, '|' | '%' | '_') { out.push('|'); }
+        out.push(c);
+    }
+    out
+}
+
+
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
         UserProfile,
@@ -17,7 +27,6 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
     .fetch_optional(pool)
     .await
 }
-
 
 
 pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
@@ -54,7 +63,7 @@ pub async fn search_users_by_name(pool: &MySqlPool, current_user_id: &str, usern
         ORDER BY u.username ASC"#,
         current_user_id,
         current_user_id,
-        format!("%{}%", username),
+        format!("%{}%", escape_like(username)),
         current_user_id
     )
     .fetch_all(pool)

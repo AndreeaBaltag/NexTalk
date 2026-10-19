@@ -316,7 +316,7 @@
 }
 
 #profileStatistics {
-    position: relative; left: 40px; top: -35px;
+    position: relative; left: 40px; top: -8px;
     width: calc(100% - 37px);
     display: grid;
     grid-template-columns: max-content max-content max-content max-content;
@@ -465,6 +465,8 @@
     border: none;
     border-radius: 50%;
 }
+
+#deleteAccount {margin-top: 12px;}
 
 @media screen and (min-width: 501px) and (max-width: 1440px) {
     .container-style:has(.formContainer) {margin-top: -62.5%;}

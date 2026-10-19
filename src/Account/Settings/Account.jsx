@@ -128,7 +128,7 @@ function DeleteAccountSection({ onSuccessfulDelete }) {
                 </div>
             </div>
 
-            <button className="saveProfileBtn" onClick={handleDeleteAccount} style={{marginTop: "-8px"}} title="Delete account">
+            <button className="saveProfileBtn" onClick={handleDeleteAccount} title="Delete account">
                 Delete Account
             </button>
 

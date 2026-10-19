@@ -14,7 +14,6 @@ const KEY_PATH = import.meta.env.VITE_KEY_PATH
 const fetchContacts = async () => {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/friends`, {
         method: "GET",
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
     })
 
