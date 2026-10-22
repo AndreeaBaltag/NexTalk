@@ -32,7 +32,7 @@ const deleteAccountAPI = async (password) => {
 
 const logoutAPI = async () => {
     return await customFetch(`https://${KEY_PATH}:3000/api/auth/logout`, {
-        method: "POST",
+        method: "DELETE",
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
     }).catch(() => {})

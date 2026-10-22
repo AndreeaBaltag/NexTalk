@@ -122,6 +122,7 @@ export default function Profile() {
                 setUserInfo(prev => ({
                     ...prev, profile_photo: newPhotoUrl
                 }))
+                URL.revokeObjectURL(newPhotoUrl)
             } else setErrorMessage("Failed to upload profile photo")
         } catch (err) {
             setErrorMessage("Server connection error")

@@ -8,22 +8,22 @@ pub fn handle_database_error(err: &sqlx::Error) -> (StatusCode, Json<ApiResponse
     eprintln!("Database error : {}", err);
 
     if let sqlx::Error::Database(db_err) = &err
-         && let Some("23000") = db_err.code().as_deref() {
-                  let msg = db_err.message();
-           let field = if msg.contains("username") {
-                 "username"
-             } else if msg.contains("email") {
-                 "email"
-             } else {
-                "field"
-            };
+        && let Some("23000") = db_err.code().as_deref()
+    {
+        let msg = db_err.message();
+        let field = if msg.contains("username") {
+            "username"
+        } else if msg.contains("email") {
+            "email"
+        } else {
+            "field"
+        };
 
-            return (
-                StatusCode::CONFLICT,
-                 Json(ApiResponse::error(format!("{} already taken", field))),
-             );
-        }
-    
+        return (
+            StatusCode::CONFLICT,
+            Json(ApiResponse::error(format!("{} already taken", field))),
+        );
+    }
 
     (
         StatusCode::INTERNAL_SERVER_ERROR,

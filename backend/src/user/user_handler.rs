@@ -9,7 +9,6 @@ use crate::auth::models::ApiResponse;
 
 use crate::utilities::{
     session::authorize_user,
-    crypto::{hash_password, verify_password},
     error_handling::handle_database_error
 };
 
@@ -151,9 +150,13 @@ pub async fn change_password(State(state): State<AppState>, jar: CookieJar, Json
         }
     };
 
-    verify_password_async(&state.hash_permits, stored_hash, payload.current_password.clone()).await;
+    let password_unchanged = payload.new_password == payload.current_password;
 
-    if payload.new_password == payload.current_password {
+    if let Err(_err) = verify_password_async(&state.hash_permits, stored_hash, payload.current_password).await {
+        return (jar, (StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Incorrect current password"))).into_response());
+    }
+
+    if password_unchanged {
         return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error("New password must be different"))).into_response());
     }
 

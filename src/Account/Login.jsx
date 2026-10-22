@@ -51,13 +51,15 @@ export default function Login() {
             body: JSON.stringify(payload)
         });
 
-        let data = await result.json()
-        setErrorMessage(data.message)
-
-        if (result.status === 200 || data.status === "success") {
-            localStorage.setItem("isLogged", "true")
-            setIsLogged("true")
-            navigate("/")                
+        if (result.ok) {
+            let data = await result.json()
+            setErrorMessage(data.message)
+    
+            if (result.status === 200 || data.status === "success") {
+                localStorage.setItem("isLogged", "true")
+                setIsLogged("true")
+                navigate("/")                
+            }
         }
     }
 

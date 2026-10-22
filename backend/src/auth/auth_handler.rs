@@ -8,7 +8,7 @@ use crate::auth::models::{ApiResponse, LoginRequest, RegisterRequest, DeleteAcco
 use crate::auth::repository::{create_session, expire_session, get_user_by_email, insert_user, get_password, delete_acc};
 use crate::state::AppState;
 use crate::utilities::cookie_jar::{create_cookie, extract_cookie};
-use crate::utilities::crypto::{hash_password, hash_password_async, verify_password, verify_password_async};
+use crate::utilities::crypto::{hash_password_async, verify_password, verify_password_async};
 use crate::utilities::error_handling::{handle_database_error, handle_hash_error};
 
 pub async fn handle_login(State(state): State<AppState>,jar: CookieJar, Json(payload): Json<LoginRequest>,) 
