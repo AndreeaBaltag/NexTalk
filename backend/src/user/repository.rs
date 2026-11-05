@@ -28,6 +28,14 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
     .await
 }
 
+pub async fn get_username_by_id(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT username FROM user WHERE user_id = ?"#, user_id
+    )
+    .fetch_optional(pool)
+    .await
+}
+
 
 pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
@@ -59,11 +67,19 @@ pub async fn search_users_by_name(pool: &MySqlPool, current_user_id: &str, usern
         LEFT JOIN friend_request fr 
             ON (fr.sender_id = ? AND fr.receiver_id = u.user_id)
             OR (fr.sender_id = u.user_id AND fr.receiver_id = ?)
-        WHERE u.username LIKE ? AND u.user_id != ?
+        WHERE u.username LIKE ? 
+          AND u.user_id != ?
+          AND NOT EXISTS (
+              SELECT 1 FROM user_block ub 
+              WHERE (ub.blocker_id = ? AND ub.blocked_id = u.user_id)
+                 OR (ub.blocker_id = u.user_id AND ub.blocked_id = ?)
+          )
         ORDER BY u.username ASC LIMIT 15"#,
         current_user_id,
         current_user_id,
         format!("%{}%", escape_like(username)),
+        current_user_id,
+        current_user_id,
         current_user_id
     )
     .fetch_all(pool)

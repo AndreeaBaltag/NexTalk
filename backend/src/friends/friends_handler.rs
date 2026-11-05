@@ -7,7 +7,7 @@ use axum::{
 use axum_extra::extract::cookie::CookieJar;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 
-use crate::auth::models::ApiResponse;
+use crate::{auth::models::ApiResponse, user::repository::get_username_by_id};
 use crate::friends::{
     models::{
         AnswerRequest, FriendRequest, FriendRequestResponse, FriendRequestStatus, FriendResponse,
@@ -15,6 +15,7 @@ use crate::friends::{
     repository::{
         create_friend_request, get_friend_requests as fetch_requests, get_relation,
         get_uid_by_username, modify_friend_request, reopen_rejected_request,
+        block
     },
 };
 use crate::state::AppState;
@@ -114,8 +115,8 @@ pub async fn get_friend_requests(State(state): State<AppState>, jar: CookieJar) 
 }
 
 pub async fn send_friend_request(
-    State(state): State<AppState>, jar: CookieJar, Json(payload): Json<FriendRequest>) 
-    -> (CookieJar, Response) {
+State(state): State<AppState>, jar: CookieJar, Json(payload): Json<FriendRequest>) 
+-> (CookieJar, Response) {
     let (_session_id, user_id) = match authorize_user(&state, &jar) {
         Ok(ids) => ids,
         Err((status, body)) => return (jar, (status, body).into_response()),
@@ -126,7 +127,7 @@ pub async fn send_friend_request(
         return error_reply(jar, StatusCode::BAD_REQUEST, "Username is required");
     }
 
-    let receiver_id = match get_uid_by_username(&state.pool, username).await {
+    let receiver_id = match get_uid_by_username(&state.pool, username, &user_id).await {
         Ok(Some(uid)) => uid,
         Ok(None) => return error_reply(jar, StatusCode::NOT_FOUND, "User not found"),
         Err(err) => return db_error_reply(jar, &err),
@@ -223,7 +224,7 @@ pub async fn answer_friend_request(
         return error_reply(jar, StatusCode::BAD_REQUEST, "Username is required");
     }
 
-    let sender_id = match get_uid_by_username(&state.pool, username).await {
+    let sender_id = match get_uid_by_username(&state.pool, username, &user_id).await {
         Ok(Some(uid)) => uid,
         Ok(None) => return error_reply(jar, StatusCode::NOT_FOUND, "User not found"),
         Err(err) => return db_error_reply(jar, &err),
@@ -260,15 +261,14 @@ pub async fn delete_friend_request(State(state): State<AppState>, jar: CookieJar
         return error_reply(jar, StatusCode::BAD_REQUEST, "Username is required");
     }
 
-    let receiver_id = match get_uid_by_username(&state.pool, username).await {
+    let receiver_id = match get_uid_by_username(&state.pool, username, &user_id).await {
         Ok(Some(uid)) => uid,
         Ok(None) => return error_reply(jar, StatusCode::NOT_FOUND, "User not found"),
         Err(err) => return db_error_reply(jar, &err),
     };
 
     match crate::friends::repository::delete_friend_request(&state.pool, &user_id, &receiver_id)
-        .await
-    {
+    .await{
         Ok(_) => ok_reply(jar, "Friend request cancelled"),
         Err(err) => db_error_reply(jar, &err),
     }
@@ -284,8 +284,7 @@ pub async fn delete_friend(
         Err((status, body)) => return (jar, (status, body).into_response()),
     };
 
-    let target_id = match get_uid_by_username(&state.pool, &username).await {
-        // Folosim variabila username
+    let target_id = match get_uid_by_username(&state.pool, &username, &user_id).await {
         Ok(Some(uid)) => uid,
         Ok(None) => {
             return (
@@ -343,4 +342,120 @@ pub async fn delete_friend(
             (jar, (status, body).into_response())
         }
     }
+}
+
+pub async fn block_user(
+    State(state): State<AppState>, 
+    jar: CookieJar, 
+    Json(payload): Json<FriendRequest>
+) -> (CookieJar, Response) {
+    
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response()),
+    };
+
+    let username = payload.username.trim();
+    if username.is_empty() {
+        return error_reply(jar, StatusCode::BAD_REQUEST, "Username is required");
+    }
+
+    let target_id = match get_uid_by_username(&state.pool, username, &user_id).await {
+        Ok(Some(uid)) => uid,
+        Ok(None) => return error_reply(jar, StatusCode::NOT_FOUND, "User not found"),
+        Err(err) => return db_error_reply(jar, &err),
+    };
+
+    if user_id == target_id {
+        return error_reply(jar, StatusCode::BAD_REQUEST, "Cannot block onself");
+    }
+
+    if let Err(err) = crate::friends::repository::delete_friend_repo(&state.pool, &user_id, &target_id).await {
+        return db_error_reply(jar, &err);
+    }
+    
+    if let Err(err) = crate::friends::repository::delete_friend_request(&state.pool, &user_id, &target_id).await {
+        return db_error_reply(jar, &err);
+    }
+    if let Err(err) = crate::friends::repository::delete_friend_request(&state.pool, &target_id, &user_id).await {
+        return db_error_reply(jar, &err);
+    }
+
+    match block(&state.pool, &user_id, &target_id).await {
+        Ok(_) => ok_reply(jar, format!("{} blocked", username)),
+        Err(err) if is_unique_violation(&err) => {
+            error_reply(jar, StatusCode::CONFLICT, "Already blocked")
+        }
+        Err(err) => db_error_reply(jar, &err),
+    }
+}
+
+pub async fn unblock_user(
+    State(state): State<AppState>, 
+    jar: CookieJar, 
+    Json(payload): Json<FriendRequest>
+) -> (CookieJar, Response) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response()),
+    };
+
+    let username = payload.username.trim();
+    if username.is_empty() {
+        return error_reply(jar, StatusCode::BAD_REQUEST, "Username is required");
+    }
+
+    let target_id = match get_uid_by_username(&state.pool, username, &user_id).await {
+        Ok(Some(uid)) => uid,
+        Ok(None) => return error_reply(jar, StatusCode::NOT_FOUND, "User not found"),
+        Err(err) => return db_error_reply(jar, &err),
+    };
+
+    match crate::friends::repository::unblock(&state.pool, &user_id, &target_id).await {
+        Ok(0) => error_reply(jar, StatusCode::NOT_FOUND, "User is not blocked"),
+        Ok(_) => ok_reply(jar, format!("{} unblocked", username)),
+        Err(err) => db_error_reply(jar, &err),
+    }
+}
+
+pub async fn blocked_users(
+    State(state): State<AppState>, 
+    jar: CookieJar
+) -> (CookieJar, Response) {
+    let (_session_id, user_id) = match authorize_user(&state, &jar) {
+        Ok(ids) => ids,
+        Err((status, body)) => return (jar, (status, body).into_response()),
+    };
+
+    let blocked = match crate::friends::repository::get_blocked_users(&state.pool, &user_id).await {
+        Ok(users) => users,
+        Err(err) => return db_error_reply(jar, &err),
+    };
+
+    const ALLOWED: [(&str, &str); 2] = [
+        ("image/jpeg", "jpg"),
+        ("image/png", "png")
+    ];
+
+    let mut results = Vec::with_capacity(blocked.len());
+
+    for user in blocked {
+        let photo = match get_file(&user, "FileSystem/profile_photos", &ALLOWED).await {
+            Ok((bytes, _)) => Some(BASE64_STANDARD.encode(bytes)),
+            Err(_) => None, 
+        };
+
+        let username = match get_username_by_id(&state.pool, &user).await {
+            Ok(Some(username)) => username,
+            Ok(None) => continue,
+            Err(err) => return db_error_reply(jar, &err),
+        };
+
+        results.push(FriendResponse {
+            username,
+            photo_base64: photo,
+        });
+    }
+
+    (jar, (StatusCode::OK, Json(results)).into_response())
 }

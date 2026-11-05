@@ -1,13 +1,50 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 import { customFetch, useTheme } from "../../Contexts.jsx"
 
 import User from "../../assets/icons/User.svg?react"
-import Delete from "../../assets/icons/Delete.svg?react"
+import BlockUser from "../../assets/icons/BlockUser.svg?react"
 import "../Account.css"
 
+const KEY_PATH = import.meta.env.VITE_KEY_PATH
+
+const getBlockedUsers = async () => {
+    try {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/user/block`, {
+            method: "GET",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+        })
+
+        let data = await result.json()
+        const isOk = result.status === 200 || data.status === 200
+        
+        return isOk ? data : []
+    } catch (err) {
+        console.error(err)
+        return []
+    }
+}
+
+const unblockUser = async (username) => {
+    try {
+        let result = await customFetch(`https://${KEY_PATH}:3000/api/user/block`, {
+            method: "DELETE",
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ username })
+        })
+
+        let data = await result.json()
+        return data.status === "success" || result.status === 200
+    } catch (err) {
+        console.error(err)
+        return false
+    }
+}
+
 export default function Privacy() {
-    const KEY_PATH = import.meta.env.VITE_KEY_PATH
+    const [blockedUsers, setBlockedUsers] = useState([])
 
     const { privacyPreferences, setPrivacyPreferences } = useTheme()
     const [privacyData, setPrivacyData] = useState(privacyPreferences || {})
@@ -56,6 +93,12 @@ export default function Privacy() {
             setTimeout(() => { setResponseMessage({ status: 0, message: "" }) }, 4000)
         }
     }
+
+    useEffect(() => {
+        getBlockedUsers().then(users => {
+            if (Array.isArray(users)) setBlockedUsers(users)
+        })
+    }, [])
 
     return (
         <div className="settingsContent profileContainer">
@@ -111,25 +154,31 @@ export default function Privacy() {
                 <h2 style={{ marginTop: "20px", marginBottom: "-10px" }}>Blocked Accounts</h2>
                 
                 <div className="menuList" id="overflow" style={{ paddingInline: "0" }}>
-                    <div className="listItem">
-                        <div className="activeUserCard">
-                            <div className="avatarWrapper">
-                                <User />
+                    {blockedUsers.map((user, index) => (
+                        <div className="listItem" key={index}>
+                            <div className="activeUserCard">
+                                <div className="avatarWrapper">
+                                    {!user.photoBase64 ? 
+                                        (<User />) : (
+                                            <img 
+                                                src={user.photoBase64.startsWith("data:") ? user.photoBase64 : `data:image/png;base64,${user.photoBase64}`} 
+                                                alt="User avatar"
+                                            />
+                                        )}
+                                </div>
+                                <h2>{user.username}</h2>
                             </div>
-                            <h2>Gigel Supăratu</h2>
+                            
+                            <button title={`Unblock ${user.username}`} onClick={() => {
+                                unblockUser(user.username).then((result) => {
+                                    if (result === true) 
+                                        setBlockedUsers(blockedUsers.filter(u => u.username !== user.username)) 
+                                })
+                            }}>
+                                <BlockUser className="contactOptionsBtn"/>
+                            </button>
                         </div>
-                        <Delete className="contactOptionsBtn"/>
-                    </div>
-
-                    <div className="listItem">
-                        <div className="activeUserCard">
-                            <div className="avatarWrapper">
-                                <User />
-                            </div>
-                            <h2>Ion Anonimu'</h2>
-                        </div>
-                        <Delete className="contactOptionsBtn"/>
-                    </div>
+                    ))}
                 </div>
             </div>
         </div>

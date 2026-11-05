@@ -47,6 +47,9 @@ const cancelFriendRequest = (username) => sendRequest("DELETE", "/friends/friend
 const answerFriendRequest = (username, status) => sendRequest("PATCH", "/friends/requests/answer", { username, status })
 const removeFriend = (username) => sendRequest("DELETE", `/friends/user/${encodeURIComponent(username)}`)
 
+const blockUserRequest = (username) => sendRequest("POST", "/user/block", { username })
+const unblockUserRequest = (username) => sendRequest("DELETE", "/user/block", { username })
+
 function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged }) {
     const [relation, setRelation] = useState(user.relation ?? null)
     const [isDeleted, setIsDeleted] = useState(false)
@@ -143,7 +146,9 @@ function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged
                             <AddFriendRequest />
                         </button>
 
-                        <button className="iconActionBtn blockBtn" title="Blocking is not available yet">
+                        <button className="iconActionBtn blockBtn" title={`Block ${user.username}`}
+                            onClick ={() => blockUserRequest(user.username)}
+                        >
                             <BlockUser className="red" />
                         </button>
                     </>
@@ -321,6 +326,7 @@ function MenuActiveUsers({ refreshKey }) {
 
     return (
         <div id="menuActiveUsers">
+            {/* websocket cu conexiunea + schimbat contacts in ce returneaza socketul */}
             {contacts.map((contact) => (
                 <div key={contact.username} className="activeUserCard">
                     <div className="avatarWrapper">

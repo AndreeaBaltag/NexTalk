@@ -1,9 +1,15 @@
 use sqlx::{MySqlPool};
 use crate::friends::models::{FriendRequestStatus, FriendRequestRow, FriendRow, RelationRow};
 
-pub async fn get_uid_by_username(pool: &MySqlPool, username: &str) -> Result<Option<String>, sqlx::Error> {
+pub async fn get_uid_by_username(pool: &MySqlPool, username: &str, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(
-        "SELECT user_id FROM user WHERE username = ?", username)
+        "SELECT user_id FROM user WHERE username = ? AND user_id != ?", username, user_id)
+        .fetch_optional(pool).await
+}
+
+pub async fn get_uid_by_part_username(pool: &MySqlPool, username: &str, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT user_id FROM user WHERE username LIKE ? AND user_id != ?", format!("%{}%", username), user_id)
         .fetch_optional(pool).await
 }
 
@@ -116,4 +122,37 @@ pub async fn delete_friend_repo(pool: &MySqlPool, user_id: &str, target_id: &str
     .await?;
 
     Ok(result.rows_affected())
+}
+
+pub async fn block(pool: &MySqlPool, blocker_id: &str, blocked_id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "INSERT INTO user_block (blocker_id, blocked_id) VALUES (?, ?)",
+        blocker_id, blocked_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
+pub async fn unblock(pool: &MySqlPool, blocker_id: &str, blocked_id: &str) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        "DELETE FROM user_block WHERE blocker_id = ? AND blocked_id = ?",
+        blocker_id, blocked_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
+pub async fn get_blocked_users(pool: &MySqlPool, user_id: &str) -> Result<Vec<String>, sqlx::Error> {
+    let blocked_users = sqlx::query!(
+        "SELECT blocked_id FROM user_block WHERE blocker_id = ?",
+        user_id
+    )
+    .fetch_all(pool)
+    .await?;
+
+    Ok(blocked_users.into_iter().map(|row| row.blocked_id).collect())
 }

@@ -63,5 +63,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/friends/requests/answer", patch(answer_friend_request))
        
         .route("/api/user/search_users", get(search_users))
+
+        .route("/api/user/block", post(crate::friends::friends_handler::block_user))
+        .route("/api/user/block", delete(crate::friends::friends_handler::unblock_user))
+        .route("/api/user/block", get(crate::friends::friends_handler::blocked_users))
         .with_state(state)
 }
