@@ -100,7 +100,7 @@
     font-size: var(--fs-base);
     background: none; border: none; outline: none;
     color: var(--text);
-    width: 70%;
+    width: calc(100% - 32px);
 }
 
 .avatarWrapper {
@@ -557,6 +557,14 @@
 .contactActionMenu button:hover svg.red {
     color: var(--red);
     opacity: var(--op-full);
+}
+
+#searchContexts #notifications {
+    width: 24px; height: 24px;
+    text-align: center; 
+    display: flex; align-items: center; justify-content: center;
+    background-color: var(--red);
+    padding: var(--space-1); border-radius: 50%;
 }
 
 @media screen and (max-width: 500px) {

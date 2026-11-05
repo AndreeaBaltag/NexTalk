@@ -14,7 +14,11 @@ use crate::user::{
     contacts::{ search_users }
 };
 use crate::chat::{ chat_backgrounds::{ update_chat_background, get_chat_background } };
-use crate::friends::friends_handler::{ send_friend_request, answer_friend_request, delete_friend_request, get_friend_requests, get_friends };
+use crate::friends::friends_handler::{ 
+    send_friend_request, answer_friend_request, 
+    delete_friend_request, get_friend_requests, 
+    get_friends, delete_friend 
+};
 
 use axum::extract::DefaultBodyLimit;
 use axum::{
@@ -53,6 +57,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/user/change_theme", post(change_theme))    
         
         .route("/api/friends", get(get_friends))
+        .route("/api/friends/{username}", delete(delete_friend))
         .route("/api/friends/get_requests", get(get_friend_requests))
         .route("/api/friends/friend_request", delete(delete_friend_request).post(send_friend_request))
         .route("/api/friends/requests/answer", patch(answer_friend_request))
