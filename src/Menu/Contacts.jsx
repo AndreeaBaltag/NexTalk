@@ -97,7 +97,7 @@ function ContactListItem({ contact, isActive, onToggleActive, onRemove, handleBl
                         <span>Remove friend</span>
                     </button>
 
-                    <button onClick={() => { onToggleActive(); handleBlockUser(contact.username); }}>
+                    <button onClick={() => { onToggleActive(); handleBlockUser(contact.username) }}>
                         <BlockUser className="red" />
                         <span>Block</span>
                     </button>
@@ -143,7 +143,27 @@ export default function Contacts() {
     }
 
     const handleBlockUser = async (username) => {
-        // API pentru block
+        try {
+            let result = await customFetch(`https://${KEY_PATH}:3000/api/user/block`, {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ username })
+            })
+    
+            let data = await result.json()
+            const isSuccess = data.status === "success" || result.status === 200
+            
+            if (isSuccess) {
+                setContacts(prev => prev.filter(contact => contact.username !== username))
+                setListVersion(v => v + 1) 
+            }
+
+            return isSuccess
+        } catch (err) {
+            console.error(err)
+            return false
+        }
     }
 
     return (

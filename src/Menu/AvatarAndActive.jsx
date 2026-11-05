@@ -53,6 +53,7 @@ const unblockUserRequest = (username) => sendRequest("DELETE", "/user/block", { 
 function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged }) {
     const [relation, setRelation] = useState(user.relation ?? null)
     const [isDeleted, setIsDeleted] = useState(false)
+    const [isBlocked, setIsBlocked] = useState(false) 
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
 
@@ -111,6 +112,15 @@ function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged
         }
     )
 
+    const onBlockUser = () => run(
+        () => blockUserRequest(user.username),
+        () => {
+            setIsBlocked(true)
+            if (relation === "friends") onFriendsChanged()
+            setTimeout(() => onRemoveFromList(user.username), 3000)
+        }
+    )
+
     if (isDeleted) {
         return (
             <div className="searchResultCard friendRequestDeleted">
@@ -120,7 +130,7 @@ function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged
     }
 
     return (
-        <div className="searchResultCard">
+        <div className="searchResultCard" style={{ position: 'relative' }}>
             <div className="requestUserInfo">
                 <div className="avatarWrapper">
                     {user.photo_base64 ? (
@@ -140,27 +150,25 @@ function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged
             </div>
             
             <div className="searchResultActions">
-                {relation === null && (
+                {relation === null && !isBlocked && (
                     <>
                         <button className="iconActionBtn addBtn" title="Add friend" disabled={busy} onClick={onAddFriend}>
                             <AddFriendRequest />
                         </button>
 
-                        <button className="iconActionBtn blockBtn" title={`Block ${user.username}`}
-                            onClick ={() => blockUserRequest(user.username)}
-                        >
+                        <button className="iconActionBtn blockBtn" title={`Block ${user.username}`} disabled={busy} onClick={onBlockUser}>
                             <BlockUser className="red" />
                         </button>
                     </>
                 )}
 
-                {relation === "outgoing" && (
+                {relation === "outgoing" && !isBlocked && (
                     <button className="iconActionBtn blockBtn" title="Cancel friend request" disabled={busy} onClick={onCancelRequest}>
                         <CancelFriendRequest className="red" />
                     </button>
                 )}
 
-                {relation === "incoming" && (
+                {relation === "incoming" && !isBlocked && (
                     <>
                         <button className="iconActionBtn addBtn" title="Accept friend request" disabled={busy} onClick={onAccept}>
                             <AddFriendRequest />
@@ -172,18 +180,27 @@ function SearchResultCard({ user, onRemoveFromList, onAnswered, onFriendsChanged
                     </>
                 )}
 
-                {relation === "friends" && (
+                {relation === "friends" && !isBlocked && (
                     <>
                         <button className="iconActionBtn blockBtn" title="Remove friend" disabled={busy} onClick={onRemoveFriend}>
                             <RemoveFriend className="red" />
                         </button>
 
-                        <button className="iconActionBtn blockBtn" title="Blocking is not available yet" disabled>
+                        <button className="iconActionBtn blockBtn" title={`Block ${user.username}`} disabled={busy} onClick={onBlockUser}>
                             <BlockUser className="red" />
                         </button>
                     </>
                 )}
             </div>
+
+            {isBlocked && (
+                <div className="contactActionMenu" style={{ right: '0', width: 'auto' }}>
+                    <button style={{ pointerEvents: 'none' }}>
+                        <BlockUser className="red" />
+                        <span>{`${user.username} blocked`}</span>
+                    </button>
+                </div>
+            )}
         </div>
     )
 }
