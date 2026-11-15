@@ -45,6 +45,7 @@ function ChangePasswordSection() {
     const handleChange = (e) => setProfileData({ ...profileData, [e.target.name]: e.target.value })
 
     const handleChangePassword = async () => {
+        if (!profileData.new_password.length < 8) setPasswordErrorMessage({ status: 400, message: "New password must have at least 8 characters" })
         if (!profileData.current_password || !profileData.new_password || !profileData.confirm_password) 
             return setPasswordErrorMessage({ status: 400, message: "Please fill out all the fields" })
         

@@ -2,6 +2,7 @@
 *.pem
 certs/
 target/
+
 /backend/target/
 /backend/FileSystem
 
@@ -29,3 +30,5 @@ dist-ssr
 *.sw?
 *.config.js
 *.gitignore
+desktopApp/
+desktopApp/CMakeLists.txt

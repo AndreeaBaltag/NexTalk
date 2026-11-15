@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom"
 
 import { customFetch, useTheme } from "../Contexts.jsx"
 
+import { PATTERNS, LIMITS, FILTERS, validateLogin, readJson } from "./FormUtils.js"
+
 import Email from "../assets/icons/Email.svg?react"
 import Password from "../assets/icons/Password.svg?react"
 
@@ -11,8 +13,9 @@ import "./Account.css"
 export default function Login() {    
     const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
-    const [loginCredentials, setloginCredentials] = useState({})
+    const [loginCredentials, setLoginCredentials] = useState({ email: "", password: "" })
     const [errorMessage, setErrorMessage] = useState("")
+    const [busy, setBusy] = useState(false)
     
     const navigate = useNavigate()
     useEffect(() => {
@@ -22,51 +25,52 @@ export default function Login() {
     const { setIsLogged, themePreferences } = useTheme()
 
     const handleChange = (e) => {
-        setloginCredentials({ ...loginCredentials, [e.target.name.trim()]: e.target.value.trim() })
+        const { name, value } = e.target
+        setLoginCredentials(prev => ({ ...prev, [name]: FILTERS[name] ? FILTERS[name](value) : value }))
     }
 
-    const handleKeyDown = (e) => { if (e.key === "Enter") login() }
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        if (busy) return
 
-    const login = async () => {
-        const rawEmail = (loginCredentials.email || "").trim().toLowerCase()
-        const rawPassword = (loginCredentials.password || "").trim()
+        const email = loginCredentials.email.trim().toLowerCase()
+        const password = loginCredentials.password 
 
-        if (!rawEmail || !rawPassword) {
-            setErrorMessage("Please fill out all the fields")
+        const validationError = validateLogin({ email, password })
+        if (validationError) {
+            setErrorMessage(validationError)
             return
         }
 
-        const emailRegex = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/
-        if (!emailRegex.test(rawEmail)) {
-            setErrorMessage("Please enter a valid email format")
-            return
-        }
+        setBusy(true)
+        setErrorMessage("")
 
-        const payload = { email: rawEmail, password: rawPassword }
+        try {
+            const result = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ email, password })
+            })
 
-        let result = await customFetch(`https://${KEY_PATH}:3000/api/auth/login`, {
-            method: "POST",
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(payload)
-        });
+            const data = await readJson(result)
 
-        if (result.ok) {
-            let data = await result.json()
-            setErrorMessage(data.message)
-    
-            if (result.status === 200 || data.status === "success") {
+            if (result.ok) {
                 localStorage.setItem("isLogged", "true")
                 setIsLogged("true")
-                navigate("/")                
-            }
+                navigate("/")
+            } else setErrorMessage(data.message || "Login failed")
+        } catch {
+            setErrorMessage("Server connection error")
+        } finally {
+            setBusy(false)
         }
     }
 
     return (
         <div className={`container-style ${themePreferences.defaultPatternBackground || "bg1"}`}>
             <div className="chat-content">
-                <div className="formContainer" onKeyDown={handleKeyDown}>
+                <form className="formContainer" onSubmit={handleSubmit}>
                     <h1 className="cursive">Welcome back!</h1>
 
                     <div className="fields">
@@ -74,9 +78,10 @@ export default function Login() {
                             <Email />
                             
                             <input type="email" placeholder="Email" 
-                                name="email" value={loginCredentials.email || ""}
-                                maxLength="50" required
-                                pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
+                                name="email" value={loginCredentials.email}
+                                maxLength={LIMITS.emailMax} required
+                                pattern={PATTERNS.email} title="Enter your email address"
+                                autoComplete="email" autoCapitalize="none" spellCheck="false"
                                 onChange={handleChange} 
                             />
                         </div>
@@ -85,24 +90,24 @@ export default function Login() {
                             <Password />
 
                             <input type="password" placeholder="Password"
-                                required minLength="8" maxLength="25"
-                                name="password" value={loginCredentials.password || ""}
+                                required maxLength={LIMITS.passwordMax}
+                                name="password" value={loginCredentials.password}
+                                autoComplete="current-password"
                                 onChange={handleChange} 
                             />
                         </div>
                     
-                        <button type="button" onClick={() => login()} title="Login">
-                            Login
+                        <button type="submit" disabled={busy} title="Login">
+                            {busy ? "Logging in..." : "Login"}
                         </button>
                     </div>
 
-
-                    {errorMessage && <h2 className={errorMessage === "login successful" ? "green" : "red"}>
+                    {errorMessage && <h2 className="red">
                         {errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1)}
                     </h2>}
 
                     <Link to="/register">Create account</Link>
-                </div>
+                </form>
             </div>
         </div>
     )

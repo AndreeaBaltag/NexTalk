@@ -344,6 +344,8 @@ function MenuActiveUsers({ refreshKey }) {
     return (
         <div id="menuActiveUsers">
             {/* websocket cu conexiunea + schimbat contacts in ce returneaza socketul */}
+            {/*h2-ul e dacă lista/starea e goală*/}
+            <h2>No active friends at the moment</h2>
             {contacts.map((contact) => (
                 <div key={contact.username} className="activeUserCard">
                     <div className="avatarWrapper">

@@ -115,9 +115,9 @@ export default function Privacy() {
                             onChange={handleChange}
                             style={selectStyle}
                         >
-                            <option value="public">Public</option>
-                            <option value="friends">Friends</option>
-                            <option value="private">Private</option>
+                            <option value="Public">Public</option>
+                            <option value="Friends">Friends</option>
+                            <option value="Private">Private</option>
                         </select>
                     </div>
                 </div>
@@ -132,9 +132,9 @@ export default function Privacy() {
                             onChange={handleChange}
                             style={selectStyle}
                         >
-                            <option value="public">Public</option>
-                            <option value="friends">Friends</option>
-                            <option value="private">Private</option>
+                            <option value="Private">Private</option>
+                            <option value="Friends">Friends</option>
+                            <option value="Public">Public</option>
                         </select>
                     </div>
                 </div>

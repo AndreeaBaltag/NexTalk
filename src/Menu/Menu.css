@@ -127,13 +127,16 @@
 
 #menuActiveUsers {
     width: 100%;
-    display: flex; flex-direction: row; align-items: center;
+    display: flex; flex-direction: row; 
+    align-items: center; justify-content: center;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-4);
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--c2) transparent;
 }
+
+#menuActiveUsers h2 {opacity: var(--op-trans);}
 
 #menuActiveUsers::-webkit-scrollbar {height: 4px;}
 #menuActiveUsers::-webkit-scrollbar-track {

@@ -32,7 +32,7 @@ const logoutAPI = async () => {
 }
 
 export default function Settings() {
-    const { isLogged, setIsLogged, userInfo } = useTheme() 
+    const { isLogged, setIsLogged, userInfo, setUserInfo, setPrivacyPreferences } = useTheme() 
     const [openPage, setOpenPage] = useState("")
 
     const navigate = useNavigate()
@@ -46,6 +46,7 @@ export default function Settings() {
             const { ok } = await logoutAPI()
             if (ok) {
                 setIsLogged(false)
+                setUserInfo({}); setPrivacyPreferences({})
                 localStorage.removeItem("isLogged")
                 navigate("/login")
             }

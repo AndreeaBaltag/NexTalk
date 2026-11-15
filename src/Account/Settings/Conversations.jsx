@@ -108,7 +108,9 @@ function AutoDeleteSettings({ userInfo, setUserInfo }) {
                 <p className="fieldInfo">Enabling this will automatically delete the entire conversation for all participants when a specific trigger message is sent.</p>
                 
                 <div className="inputWrapper">
-                    <input type="text" name="autoDeleteMessage" value={autoDelete.autoDeleteMessage || ""} disabled={!autoDelete.autoDeleteOnMessage} onChange={handleChange} placeholder="Trigger message" required />
+                    <input type="text" name="autoDeleteMessage" value={autoDelete.autoDeleteMessage || ""} 
+                    disabled={!autoDelete.autoDeleteOnMessage} onChange={handleChange} 
+                    placeholder="Trigger message" required maxLength="255" />
                 </div>
             </div>
 
