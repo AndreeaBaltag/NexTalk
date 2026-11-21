@@ -1,45 +1,31 @@
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
-use axum_extra::extract::cookie::CookieJar;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 
-use crate::{friends::repository::modify_friend_request, state::AppState};
 use crate::auth::models::ApiResponse;
 use crate::friends::{
-    models::{FriendRequest, AnswerRequest, FriendRequestResponse, FriendResponse},
-    repository::{ create_friend_request, get_friend_requests as fetch_requests, friendship_exists, get_uid_by_username }
+    models::{AnswerRequest, FriendRequest, FriendRequestResponse, FriendResponse},
+    repository::{create_friend_request, friendship_exists, get_friend_requests as fetch_requests, get_uid_by_username},
 };
-use crate::utilities::{
-    error_handling::handle_database_error,
-    session::authorize_user,
-    file_handling::get_file
-};
+use crate::utilities::{error_handling::ApiError, file_handling::get_file, session::AuthUser};
+use crate::{friends::repository::modify_friend_request, state::AppState};
 
+const ALLOWED: [(&str, &str); 2] = [("image/jpeg", "jpg"), ("image/png", "png")];
+const PHOTO_DIR: &str = "FileSystem/profile_photos";
 
-pub async fn get_friends(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
+async fn require_user_id(state: &AppState, username: &str) -> Result<String, ApiError> {
+    get_uid_by_username(&state.pool, username)
+        .await?
+        .ok_or_else(|| ApiError::not_found(format!("User: {username} not found")))
+}
 
-    let friends_data = match crate::friends::repository::get_friends(&state.pool, &user_id).await {
-        Ok(friends) => friends,
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response());
-        }
-    };
-
-    const ALLOWED: [(&str, &str); 2] = [
-        ("image/jpeg", "jpg"),
-        ("image/png", "png")
-    ];
-
+pub async fn get_friends(State(state): State<AppState>, user: AuthUser) -> Result<impl IntoResponse, ApiError> {
+    let friends_data = crate::friends::repository::get_friends(&state.pool, &user.user_id).await?;
     let mut results = Vec::with_capacity(friends_data.len());
 
     for friend in friends_data {
-        let photo = match get_file(&friend.friend_id, "FileSystem/profile_photos", &ALLOWED).await {
+        let photo = match get_file(&friend.friend_id, PHOTO_DIR, &ALLOWED).await {
             Ok((bytes, _)) => Some(BASE64_STANDARD.encode(bytes)),
-            Err(_) => Some("".to_string()) 
+            Err(_) => Some("".to_string()),
         };
 
         results.push(FriendResponse {
@@ -48,137 +34,65 @@ pub async fn get_friends(State(state): State<AppState>, jar: CookieJar) -> (Cook
         });
     }
 
-    (
-        jar,
-        (StatusCode::OK, Json(results)).into_response()
-    )
+    Ok((StatusCode::OK, Json(results)))
 }
 
-
-pub async fn get_friend_requests(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
-
-    let requests = match fetch_requests(&state.pool, &user_id).await {
-        Ok(req) => req,
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response());
-        }
-    };
-
-    const ALLOWED: [(&str, &str); 2] = [
-        ("image/jpeg", "jpg"),
-        ("image/png", "png")
-    ];
-
+pub async fn get_friend_requests(State(state): State<AppState>, user: AuthUser) -> Result<impl IntoResponse, ApiError> {
+    let requests = fetch_requests(&state.pool, &user.user_id).await?;
     let mut results = Vec::with_capacity(requests.len());
 
     for req in requests {
-        let photo = match get_file(&req.sender_id, "FileSystem/profile_photos", &ALLOWED).await {
+        let photo = match get_file(&req.sender_id, PHOTO_DIR, &ALLOWED).await {
             Ok((bytes, _)) => Some(BASE64_STANDARD.encode(bytes)),
-            Err(_) => None
+            Err(_) => None,
         };
 
         results.push(FriendRequestResponse {
             username: req.username,
             photo_base64: photo,
-            status: req.status
+            status: req.status,
         });
     }
 
-    (
-        jar, 
-        (StatusCode::OK, Json(results)).into_response()
-    )
+    Ok((StatusCode::OK, Json(results)))
 }
 
-pub async fn send_friend_request(State(state): State<AppState>, 
-    jar: CookieJar, Json(payload): Json<FriendRequest>) -> (CookieJar, impl IntoResponse) {
+pub async fn send_friend_request(
+    State(state): State<AppState>, user: AuthUser, Json(payload): Json<FriendRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let receiver_id = require_user_id(&state, &payload.username).await?;
 
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
-
-    let receiver_id = match get_uid_by_username(&state.pool, &payload.username).await {
-        Ok(Some(uid)) => uid,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error(format!("User: {} not found", payload.username)))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
-        }        
-    };
-
-    let _exists = match friendship_exists(&state.pool, &receiver_id, &user_id).await {
-        Ok(false) => false,
-        Ok(true) => return (jar, (StatusCode::BAD_REQUEST, Json(ApiResponse::error(format!("{} had already sent you a friend request", payload.username)))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
-        }
-    };
-
-    match create_friend_request(&state.pool, &user_id, &receiver_id).await {
-        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success(format!("Friend request sent to {}", payload.username)))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
+    if friendship_exists(&state.pool, &receiver_id, &user.user_id).await? {
+        return Err(ApiError::bad_request(format!(
+            "{} had already sent you a friend request",
+            payload.username
+        )));
     }
 
+    create_friend_request(&state.pool, &user.user_id, &receiver_id).await?;
+
+    Ok((
+        StatusCode::OK,
+        Json(ApiResponse::success(format!("Friend request sent to {}", payload.username))),
+    ))
 }
 
-pub async fn answer_friend_request(State(state): State<AppState>, 
-    jar: CookieJar, Json(payload): Json<AnswerRequest>) -> (CookieJar, impl IntoResponse) {
+pub async fn answer_friend_request(
+    State(state): State<AppState>, user: AuthUser, Json(payload): Json<AnswerRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let sender_id = require_user_id(&state, &payload.username).await?;
 
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
+    modify_friend_request(&state.pool, &sender_id, &user.user_id, &payload.status).await?;
 
-    let sender_id = match get_uid_by_username(&state.pool, &payload.username).await {
-        Ok(Some(uid)) => uid,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error(format!("User: {} not found", payload.username)))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
-        }        
-    };
-
-    match modify_friend_request(&state.pool, &sender_id,&user_id, &payload.status).await {
-        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Friend request answered"))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
-    }
+    Ok((StatusCode::OK, Json(ApiResponse::success("Friend request answered"))))
 }
 
-pub async fn delete_friend_request(State(state): State<AppState>, 
-    jar: CookieJar, Json(payload): Json<FriendRequest>) -> (CookieJar, impl IntoResponse) {
+pub async fn delete_friend_request(
+    State(state): State<AppState>, user: AuthUser, Json(payload): Json<FriendRequest>,
+) -> Result<impl IntoResponse, ApiError> {
+    let receiver_id = require_user_id(&state, &payload.username).await?;
 
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
+    crate::friends::repository::delete_friend_request(&state.pool, &user.user_id, &receiver_id).await?;
 
-    let receiver_id = match get_uid_by_username(&state.pool, &payload.username).await {
-        Ok(Some(uid)) => uid,
-        Ok(None) => return (jar, (StatusCode::NOT_FOUND, Json(ApiResponse::error(format!("User: {} not found", payload.username)))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            return (jar, (status, body).into_response())
-        }        
-    };
-
-    match crate::friends::repository::delete_friend_request(&state.pool, &user_id,&receiver_id).await {
-        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Friend request deleted"))).into_response()),
-        Err(err) => {
-            let (status, body) = handle_database_error(&err);
-            (jar, (status, body).into_response())
-        }
-    }
+    Ok((StatusCode::OK, Json(ApiResponse::success("Friend request deleted"))))
 }

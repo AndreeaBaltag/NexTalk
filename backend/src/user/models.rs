@@ -3,7 +3,6 @@ use serde_json::Value;
 use serde_with::skip_serializing_none;
 use sqlx::types::Json as SqlxJson;
 
-
 use crate::friends::models::FriendRequestStatus;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
@@ -16,7 +15,7 @@ pub struct UserProfile {
 pub struct User {
     pub user_id: String,
     pub username: String,
-    pub friend_request_status: Option<FriendRequestStatus>
+    pub friend_request_status: Option<FriendRequestStatus>,
 }
 
 #[derive(Deserialize)]
@@ -34,7 +33,7 @@ pub struct SearchUsersRequest {
 pub struct SearchUsersResponse {
     pub username: String,
     pub photo_base64: Option<String>,
-    pub friend_request_status: Option<FriendRequestStatus>
+    pub friend_request_status: Option<FriendRequestStatus>,
 }
 
 #[derive(Deserialize)]
@@ -52,7 +51,7 @@ pub struct Theme {
     pub default_pattern_background: Option<String>,
     pub custom_bg_enabled: Option<bool>,
     pub custom_palette_enabled: Option<bool>,
-    pub custom_colors: Option<Value>
+    pub custom_colors: Option<Value>,
 }
 pub struct ChangeThemeRequest {
     pub theme_preferences: Theme,
@@ -77,12 +76,14 @@ pub enum Visibility {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[sqlx(type_name = "VARCHAR", rename_all = "lowercase")]
-pub enum ChatAvailability { Public, Friends }
+pub enum ChatAvailability {
+    Public,
+    Friends,
+}
 
-
-#[skip_serializing_none]         
+#[skip_serializing_none]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
-#[serde(deny_unknown_fields)] 
+#[serde(deny_unknown_fields)]
 pub struct UserSettings {
     pub theme_preferences: Option<SqlxJson<Theme>>,
     pub notification_preferences: Option<SqlxJson<NotifSettings>>,
@@ -90,9 +91,8 @@ pub struct UserSettings {
     pub description_visibility: Option<Visibility>,
     pub convo_delete_enabled: Option<bool>,
     pub convo_delete_message: Option<String>,
-    pub new_chat_availability: Option<ChatAvailability>
+    pub new_chat_availability: Option<ChatAvailability>,
 }
-
 
 impl UserSettings {
     pub fn to_columns(&self) -> (Vec<String>, Vec<String>) {

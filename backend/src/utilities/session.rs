@@ -1,24 +1,39 @@
-use axum::{Json, http::StatusCode};
-use axum_extra::extract::cookie::CookieJar;
-use crate::utilities::{
-    cookie_jar::extract_cookie,
-    common_queries::get_sessions
-};
-use crate::auth::models::ApiResponse;
 use crate::state::AppState;
+use crate::utilities::{common_queries::get_sessions, cookie_jar::extract_cookie, error_handling::ApiError};
+use axum::{
+    extract::FromRequestParts,
+    http::{StatusCode, request::Parts},
+};
+use axum_extra::extract::cookie::CookieJar;
 
-pub fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, String), (StatusCode, Json<ApiResponse>)> {
-    let Some(session_id) = extract_cookie(jar) else {
-         return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Not logged in"))));
-    };
+pub struct AuthUser {
+    pub session_id: String,
+    pub user_id: String,
+}
 
-    let Some(user_id) = state.logged_users.lock().unwrap().get(&session_id).cloned() else {
-        return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::error("Session not found"))));
-    };
+impl FromRequestParts<AppState> for AuthUser {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+        let jar = CookieJar::from_headers(&parts.headers);
+        let (session_id, user_id) = authorize_user(state, &jar)?;
+        Ok(AuthUser { session_id, user_id })
+    }
+}
+
+pub fn authorize_user(state: &AppState, jar: &CookieJar) -> Result<(String, String), ApiError> {
+    let session_id = extract_cookie(jar).ok_or_else(|| ApiError::new(StatusCode::UNAUTHORIZED, "Not logged in"))?;
+
+    let user_id = state
+        .logged_users
+        .lock()
+        .unwrap()
+        .get(&session_id)
+        .cloned()
+        .ok_or_else(|| ApiError::new(StatusCode::UNAUTHORIZED, "Session not found"))?;
 
     Ok((session_id, user_id))
 }
-
 
 pub async fn populate_logged_users_map(state: &AppState) {
     let sessions = match get_sessions(&state.pool).await {

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 pub struct FriendRequest {
-    pub username: String
+    pub username: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
@@ -11,37 +11,37 @@ pub struct FriendRequest {
 pub enum FriendRequestStatus {
     Pending,
     Rejected,
-    Accepted
+    Accepted,
 }
 
 #[derive(Deserialize)]
 pub struct AnswerRequest {
     pub username: String,
-    pub status: FriendRequestStatus
+    pub status: FriendRequestStatus,
 }
 
 pub struct FriendRequestRow {
     pub sender_id: String,
     pub username: String,
-    pub status: Option<FriendRequestStatus>
+    pub status: Option<FriendRequestStatus>,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FriendRequestResponse {
     pub username: String,
-    pub photo_base64: Option<String>, 
-    pub status: Option<FriendRequestStatus>
+    pub photo_base64: Option<String>,
+    pub status: Option<FriendRequestStatus>,
 }
 
 pub struct FriendRow {
     pub friend_id: String,
-    pub username: String
+    pub username: String,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FriendResponse {
     pub username: String,
-    pub photo_base64: Option<String>
+    pub photo_base64: Option<String>,
 }

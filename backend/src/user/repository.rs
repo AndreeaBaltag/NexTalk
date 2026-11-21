@@ -1,18 +1,18 @@
-use sqlx::{types::Json as SqlxJson, MySqlPool};
+use sqlx::{MySqlPool, types::Json as SqlxJson};
 
-use crate::user::models::{UserProfile, UserSettings, ChatAvailability, Theme, NotifSettings, User, Visibility};
 use crate::friends::models::FriendRequestStatus;
-
+use crate::user::models::{ChatAvailability, NotifSettings, Theme, User, UserProfile, UserSettings, Visibility};
 
 fn escape_like(input: &str) -> String {
     let mut out = String::with_capacity(input.len() + 4);
     for c in input.chars() {
-        if matches!(c, '|' | '%' | '_') { out.push('|'); }
+        if matches!(c, '|' | '%' | '_') {
+            out.push('|');
+        }
         out.push(c);
     }
     out
 }
-
 
 pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<UserProfile>, sqlx::Error> {
     sqlx::query_as!(
@@ -28,29 +28,23 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
     .await
 }
 
-
 pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar!(
-        r#"SELECT password FROM user WHERE user_id = ?"#, user_id
-    )
-    .fetch_optional(pool)
-    .await
+    sqlx::query_scalar!(r#"SELECT password FROM user WHERE user_id = ?"#, user_id)
+        .fetch_optional(pool)
+        .await
 }
 
 pub async fn set_new_password(pool: &MySqlPool, user_id: &str, password: &str) -> Result<u64, sqlx::Error> {
-    let result = sqlx::query!(
-        r#"UPDATE user SET password = ? WHERE user_id = ?"#, password, user_id
-    )
-    .execute(pool)
-    .await?;
+    let result = sqlx::query!(r#"UPDATE user SET password = ? WHERE user_id = ?"#, password, user_id)
+        .execute(pool)
+        .await?;
 
     Ok(result.rows_affected())
 }
 
-
 pub async fn search_users_by_name(pool: &MySqlPool, current_user_id: &str, username: &str) -> Result<Vec<User>, sqlx::Error> {
     let users = sqlx::query_as!(
-        User, 
+        User,
         r#"SELECT 
             u.user_id, 
             u.username, 
@@ -72,21 +66,14 @@ pub async fn search_users_by_name(pool: &MySqlPool, current_user_id: &str, usern
     Ok(users)
 }
 
-
 pub async fn set_user_asset(pool: &MySqlPool, user_id: &str, asset: &str, column: &str) -> Result<bool, sqlx::Error> {
-
     let query_string = format!("UPDATE user SET {} = ? WHERE user_id = ?", column);
-    let result = sqlx::query(&query_string)
-        .bind(asset)
-        .bind(user_id)
-        .execute(pool)
-        .await?;
+    let result = sqlx::query(&query_string).bind(asset).bind(user_id).execute(pool).await?;
 
     Ok(result.rows_affected() > 0)
 }
 
 pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str], columns: &[&str]) -> Result<bool, sqlx::Error> {
-
     let joined = columns.join(" = ?, ") + " = ?";
 
     let query_string = format!("UPDATE user_settings SET {} WHERE user_id = ?", joined);
@@ -95,15 +82,13 @@ pub async fn set_user_settings(pool: &MySqlPool, user_id: &str, settings: &[&str
     for setting in settings {
         query = query.bind(setting);
     }
-    
+
     let result = query.bind(user_id).execute(pool).await?;
 
-    
     Ok(result.rows_affected() > 0)
 }
 
 pub async fn get_user_settings(pool: &MySqlPool, user_id: &str) -> Result<Option<UserSettings>, sqlx::Error> {
-  
     sqlx::query_as!(
         UserSettings,
         r#"SELECT

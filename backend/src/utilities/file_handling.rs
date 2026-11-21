@@ -4,10 +4,10 @@ use tokio::fs;
 
 pub enum UploadError {
     TooLarge,
-    WriteFailed, 
+    WriteFailed,
     ReadFailed,
     MissingField,
-    UnsupportedType
+    UnsupportedType,
 }
 
 pub enum FetchFileError {
@@ -15,17 +15,24 @@ pub enum FetchFileError {
     ReadFailed,
 }
 
-pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &str, destination: &str, max_size: usize, allowed_types: &[(&str, &str)]) 
--> Result<PathBuf, UploadError> {
+pub const ALLOWED_IMAGE_TYPES: [(&str, &str); 2] = [("image/jpeg", "jpg"), ("image/png", "png")];
+pub const PHOTO_DIR: &str = "FileSystem/profile_photos";
 
+
+pub async fn store_file(
+    mut multipart: Multipart, field_name: &str, file_name: &str, destination: &str, max_size: usize, allowed_types: &[(&str, &str)],
+) -> Result<PathBuf, UploadError> {
     while let Some(field) = multipart.next_field().await.map_err(|_| UploadError::ReadFailed)? {
         if field.name() != Some(field_name) {
             continue;
         }
 
         let content_type = field.content_type().unwrap_or("").to_string();
-        let extention = allowed_types.iter().find(|(ct, _)| *ct == content_type)
-                                            .map(|(_, ext)| *ext).ok_or(UploadError::UnsupportedType)?;
+        let extention = allowed_types
+            .iter()
+            .find(|(ct, _)| *ct == content_type)
+            .map(|(_, ext)| *ext)
+            .ok_or(UploadError::UnsupportedType)?;
 
         let data = field.bytes().await.map_err(|_| UploadError::ReadFailed)?;
 
@@ -38,18 +45,13 @@ pub async fn store_file(mut multipart: Multipart, field_name :&str, file_name: &
         let path = PathBuf::from(destination).join(format!("{}.{}", file_name, extention));
         fs::write(&path, &data).await.map_err(|_| UploadError::WriteFailed)?;
 
-        
         return Ok(path);
     }
 
     Err(UploadError::MissingField)
-
-
 }
 
-
-pub async fn get_file(file_name: &str, destination: &str, allowed_types: &[(&str, &str)])
--> Result<(Vec<u8>, String), FetchFileError> {
+pub async fn get_file(file_name: &str, destination: &str, allowed_types: &[(&str, &str)]) -> Result<(Vec<u8>, String), FetchFileError> {
     for (content_type, extension) in allowed_types {
         let path = PathBuf::from(destination).join(format!("{}.{}", file_name, extension));
 

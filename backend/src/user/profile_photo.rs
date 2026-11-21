@@ -1,64 +1,24 @@
-use axum::{Json, extract::State, http::{StatusCode, header}, response::IntoResponse, body::Body};
-use axum_extra::extract::cookie::CookieJar;
-use axum::extract::Multipart;
-
-use crate::state::AppState;
+use crate::auth::models::ApiResponse;
 use crate::utilities::{
-    session::authorize_user, 
-    file_handling::{ store_file, get_file },
-    error_handling::{ map_fetch_error, map_upload_error }
+    error_handling::ApiError,
+    file_handling::{get_file, store_file, PHOTO_DIR, ALLOWED_IMAGE_TYPES},
+    session::AuthUser,
+};
+use axum::extract::Multipart;
+use axum::{
+    Json,
+    http::{StatusCode, header},
+    response::IntoResponse,
 };
 
-use crate::auth::models::ApiResponse;
+pub async fn set_profile_photo(user: AuthUser, multipart: Multipart) -> Result<impl IntoResponse, ApiError> {
+    store_file(multipart, "photo", &user.user_id, PHOTO_DIR, 5 * 1024 * 1024, &ALLOWED_IMAGE_TYPES).await?;
 
-
-pub async fn set_profile_photo(State(state): State<AppState>, jar: CookieJar, multipart: Multipart) -> (CookieJar, impl IntoResponse) {
-
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
-
-
-    const ALLOWED: [(&str, &str); 2] =[
-        ("image/jpeg", "jpg"),
-        ("image/png", "png")
-    ];
-
-    match store_file(multipart,"photo", &user_id, "FileSystem/profile_photos", 50*1024*1024, &ALLOWED).await {
-        Ok(_) => (jar, (StatusCode::OK, Json(ApiResponse::success("Profile photo updated"))).into_response()),
-        Err(err) => {
-            let (status, body) = map_upload_error(err);
-            (jar, (status, body).into_response())
-        } 
-    }
-
+    Ok((StatusCode::OK, Json(ApiResponse::success("Profile photo updated"))))
 }
 
+pub async fn get_profile_photo(user: AuthUser) -> Result<impl IntoResponse, ApiError> {
+    let (bytes, content_type) = get_file(&user.user_id, PHOTO_DIR, &ALLOWED_IMAGE_TYPES).await?;
 
-pub async fn get_profile_photo(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, impl IntoResponse) {
-
-    let (_session_id, user_id) = match authorize_user(&state, &jar) {
-        Ok(ids) => ids,
-        Err((status, body)) => return (jar, (status, body).into_response())
-    };
-   
-    const ALLOWED: [(&str, &str); 2] =[
-        ("image/jpeg", "jpg"),
-        ("image/png", "png")
-    ];
-
-    match get_file(&user_id, "FileSystem/profile_photos", &ALLOWED).await {
-        Ok((bytes, content_type)) => {
-            let response = axum::http::Response::builder()
-                .header(header::CONTENT_TYPE, content_type)
-                .body(Body::from(bytes))
-                .unwrap();
-            (jar, response.into_response())
-        }
-        Err(err) => {
-            let (status, body) = map_fetch_error(err);
-            (jar, (status, body).into_response())
-        }
-    }
+    Ok(([(header::CONTENT_TYPE, content_type)], bytes))
 }
