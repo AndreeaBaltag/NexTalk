@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useId } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 import { customFetch, useTheme } from "../Contexts.jsx"
@@ -13,7 +13,12 @@ import "./Account.css"
 export default function Login() {    
     const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
+    const emailId = useId()
+    const emailHintId = useId()
+    const passwordId = useId()
+
     const [loginCredentials, setLoginCredentials] = useState({ email: "", password: "" })
+    const [showPassword, setShowPassword] = useState(false)
     const [errorMessage, setErrorMessage] = useState("")
     const [busy, setBusy] = useState(false)
     
@@ -37,11 +42,8 @@ export default function Login() {
         const password = loginCredentials.password 
 
         const validationError = validateLogin({ email, password })
-        if (validationError) {
-            setErrorMessage(validationError)
-            return
-        }
-
+        if (validationError) return setErrorMessage(validationError) 
+        
         setBusy(true)
         setErrorMessage("")
 
@@ -62,38 +64,45 @@ export default function Login() {
             } else setErrorMessage(data.message || "Login failed")
         } catch {
             setErrorMessage("Server connection error")
-        } finally {
-            setBusy(false)
-        }
+        } finally {setBusy(false)}
     }
 
     return (
         <div className={`container-style ${themePreferences.defaultPatternBackground || "bg1"}`}>
             <div className="chat-content">
-                <form className="formContainer" onSubmit={handleSubmit}>
-                    <h1 className="cursive">Welcome back!</h1>
+                <form className="formContainer" onSubmit={handleSubmit} aria-labelledby="login-heading">
+                    <h1 id="login-heading" className="cursive">Welcome back!</h1>
 
                     <div className="fields">
                         <div className="field">
+                            <label htmlFor={emailId} hidden>Email</label>
                             <Email />
                             
-                            <input type="email" placeholder="Email" 
-                                name="email" value={loginCredentials.email}
-                                maxLength={LIMITS.emailMax} required
-                                pattern={PATTERNS.email} title="Enter your email address"
-                                autoComplete="email" autoCapitalize="none" spellCheck="false"
-                                onChange={handleChange} 
-                            />
+                            <input
+                                    id={emailId} type="email" name="email"
+                                    placeholder="Email"
+                                    value={loginCredentials.email}
+                                    maxLength={LIMITS.emailMax} required
+                                    pattern={PATTERNS.email}
+                                    inputMode="email" enterKeyHint="next"
+                                    autoComplete="email" autoCapitalize="none" spellCheck="false"
+                                    aria-describedby={emailHintId}
+                                    aria-invalid={Boolean(errorMessage)}
+                                    onChange={handleChange}
+                                />
                         </div>
 
                         <div className="field">
-                            <Password />
+                            <Password aria-hidden="true"/>
+                            <label htmlFor={passwordId} hidden>Password</label>
 
-                            <input type="password" placeholder="Password"
-                                required maxLength={LIMITS.passwordMax}
-                                name="password" value={loginCredentials.password}
-                                autoComplete="current-password"
-                                onChange={handleChange} 
+                            <input
+                                id={passwordId} type={showPassword ? "text" : "password"} name="password"
+                                placeholder="Password"
+                                value={loginCredentials.password} required maxLength={LIMITS.passwordMax}
+                                enterKeyHint="done" autoComplete="current-password"
+                                aria-invalid={Boolean(errorMessage)}
+                                onChange={handleChange}
                             />
                         </div>
                     
@@ -102,9 +111,9 @@ export default function Login() {
                         </button>
                     </div>
 
-                    {errorMessage && <h2 className="red">
-                        {errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1)}
-                    </h2>}
+                    {<p role="alert" aria-live="assertive" className="red">
+                        {errorMessage ? errorMessage.charAt(0).toLocaleUpperCase() + errorMessage.slice(1) : ""}
+                    </p>}
 
                     <Link to="/register">Create account</Link>
                 </form>

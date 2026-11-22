@@ -1,9 +1,12 @@
+:root {color-scheme: light dark;}
+
 .container-style {
     position: relative;
-    width: 100%;
-    height: 100vh;
+    inline-size: 100%;min-block-size: 100dvh;
+    display: grid; place-items: center;
+    padding-inline: var(--space-4);
     background: transparent;
-    overflow: hidden;
+    overflow: clip;
 }
 .container-style:has(.formContainer) {
     display: flex; flex-direction: row;
@@ -23,6 +26,34 @@
     pointer-events: none;
 }
 
+.formContainer .togglePasswordBtn {
+    position: absolute;
+    inset-block: 0; inset-inline-end: 0;
+    margin-block: auto;
+    inline-size: 44px; block-size: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+    border: none; border-radius: 50%;
+    background: transparent; color: var(--text);
+    cursor: pointer;
+    z-index: 1;
+}
+.formContainer .togglePasswordBtn svg {
+    inline-size: var(--space-5, 20px);
+    block-size: var(--space-5, 20px);
+    opacity: 0.6; margin-top: var(--space-2);
+    transition: opacity 0.15s ease;
+}
+.formContainer .togglePasswordBtn:hover svg,
+.formContainer .togglePasswordBtn[aria-pressed="true"] svg {
+    opacity: 1;
+}
+
+.formContainer .togglePasswordBtn:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+}
+
 .bg1::before { -webkit-mask-image: url('../assets/bgModels/bg1.png'); mask-image: url('../assets/bgModels/bg1.png'); }
 .bg2::before { -webkit-mask-image: url('../assets/bgModels/bg2.png'); mask-image: url('../assets/bgModels/bg2.png'); }
 .bg3::before { -webkit-mask-image: url('../assets/bgModels/bg3.png'); mask-image: url('../assets/bgModels/bg3.png'); }
@@ -38,32 +69,29 @@
 }
 
 .formContainer {
-    width: 100%; height: 100%;
-}
-.formContainer {
+    inline-size: min(100%, 32rem);
     background-color: var(--background2);
-    display: flex; flex-direction: column;
-    align-items: center;
+    display: flex; flex-direction: column; align-items: center;
     backdrop-filter: blur(1px);
-    border-radius: 24px;
-    padding-inline: 24px;
+    border-radius: var(--space-6);
+    padding-inline: var(--space-6); padding-block: var(--space-2);
 }
 .formContainer h1 {
     text-align: center;
     margin-top: 47px;
 }
 
-.settingsContent h1 {
+.settingsContent h1,
+.settingsContent .sectionHeading {
     font-size: var(--fs-3xl);
     font-weight: 700;
-    margin: var(--space-4) 0 var(--space-6) -8px;
+    margin: var(--space-4) 0 var(--space-6);
     padding: var(--space-2) var(--space-2) 0 var(--space-2);
 }
 
 .formContainer .fields {
     display: flex; flex-direction: column; align-items: center;
     gap: var(--space-4);
-    margin-bottom: var(--spce-8);
 }
 
 .formContainer .field {
@@ -72,22 +100,27 @@
 }
 
 .formContainer .field input {
-    position: absolute; left: 0; top: 0;
+    position: absolute;
+    inset: 0;
     color: var(--text); background: var(--background2);
-    width: 100%; height: 100%;
+    inline-size: 100%; block-size: 100%;
     border-radius: var(--space-4);
-    text-indent: 36px;
+    padding-inline: 36px 44px;
     outline: none;
     border: 2px solid var(--border);
     font-size: var(--fs-lg);
 }
-.formContainer .field input:focus {border: 2px solid var(--c2);}
-.formContainer .field svg {
-    width: 24px; height: 24px;
-    margin-top: 8px; margin-left: 6px;
+
+.formContainer .field input:focus {border-color: var(--c2);}
+.formContainer .field > svg {
+    position: relative; z-index: 1;
+    width: var(--space-6); height: var(--space-6);
+    margin-block-start: 6px; margin-inline-start: 6px;
+    pointer-events: none;
+    opacity: var(--op-trans);
 }
 
-.formContainer button {
+.formContainer button[type="submit"] {
     width: 150px; height: 36px;
     margin-bottom: 14px;
     border-radius: 999px; border: none;
@@ -95,6 +128,15 @@
     color: var(--text); background-color: var(--green);
     cursor: pointer;
     transition: .2s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+.formContainer:has(.red) button[type="submit"] {
+    margin-bottom: 0;
+}
+
+.formContainer button[type="submit"]:hover {
+    scale: 1.1;
+    color: var(--background);
 }
 
 .formContainer:has(.red) button {margin-bottom: 0;}
@@ -123,7 +165,41 @@
     flex-direction: column;
 }
 
+.listItem {background: none; border: none;}
 .listItem.active svg {color: var(--c2);}
+
+.settingsUsername {
+    margin-inline-start: 65px;
+    margin-block-start: 24px;
+    font-size: var(--fs-2xl, 1.5rem);
+    font-weight: 700;
+}
+
+.settingsList {
+    list-style: none;
+    margin: 0; padding: 0;
+}
+
+.conversationList .listItem {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.settingsItemTitle {
+    font-size: var(--fs-lg, 1.125rem);
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.logoutIcon {
+    margin-block-start: 3px;
+}
 
 .settingsWrapper {
     position: relative; top: -100%;
@@ -157,6 +233,9 @@
     position: relative;
     width: 150px;
     height: 150px;
+    padding: 0;
+    border: none;
+    background: transparent;
     border-radius: 50%;
     overflow: hidden;
     cursor: pointer;
@@ -205,8 +284,20 @@
 }
 
 .profileField {
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
+    border: none;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
 }
 
 .profileField label {
@@ -222,6 +313,38 @@
     color: var(--text);
     font-size: var(--fs-md);
     padding: var(--space-2) 0;
+}
+
+.settingsSelect {
+    inline-size: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: var(--fs-md);
+    padding-block: var(--space-2);
+    cursor: pointer;
+}
+
+.settingsFileInput {
+    font-size: 14px;
+    padding-block: var(--space-1);
+}
+
+.profileReadonlyList {
+    margin: 0;
+}
+
+.profileReadonlyList dt {
+    font-size: var(--fs-base);
+    font-weight: 500;
+    color: var(--c2);
+}
+
+.profileReadonlyList dd {
+    margin: var(--space-1) 0 0 0;
+    font-size: var(--fs-md);
+    font-weight: 700;
 }
 
 .profileField .inputWrapper {
@@ -244,7 +367,7 @@
     width: 20px; height: 20px;
 }
 
-.settingsContent .profileField .inputWrapper {margin-top: 4px;}
+.settingsContent .profileField .inputWrapper {margin-top: var(--space-1);}
 
 .profileField .fieldInfo {
     margin: var(--space-1) 0 0 0;
@@ -307,6 +430,9 @@
 #overflow {
     max-height: 368px;
     overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--c2) transparent;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -315,9 +441,20 @@
     flex-shrink: 0;
 }
 
+.unblockBtn {
+    background: transparent;
+    border: none;
+    padding: var(--space-1);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 #profileStatistics {
-    position: relative; left: 40px; top: -8px;
+    position: relative; left: 40px; top: -var(--space-2);
     width: calc(100% - 37px);
+    margin: 0;
     display: grid;
     grid-template-columns: max-content max-content max-content max-content;
     column-gap: 6px;
@@ -325,27 +462,30 @@
     align-items: baseline;
 }
 
-#profileStatistics h3 {
+#profileStatistics dt,
+#profileStatistics dd {
     margin: 0;
     font-size: var(--fs-md);
+}
+
+#profileStatistics dt {
     font-weight: 600;
+    white-space: nowrap;
+}
+
+#profileStatistics dd {
+    font-weight: 300;
+    margin-right: 40px;
 }
 
 #profileStatistics .statPair {
     display: contents;
 }
 
-#profileStatistics .statLabel {
-    white-space: nowrap;
-}
-
 #profileStatistics .statFull {
     grid-column: 1 / -1;
-}
-
-#profileStatistics .statValue {
-    font-weight: 300;
-    margin-right: 40px;
+    display: flex;
+    gap: 6px;
 }
 
 #visualSettings {
@@ -376,6 +516,7 @@
 .bg-preview {
     width: 100%;
     aspect-ratio: 1;
+    padding: 0;
     border-radius: var(--space-2);
     background: linear-gradient(135deg, var(--c1) 10%, var(--c2) 25%, var(--c3) 50%, var(--c4) 75%, var(--c5) 100%);
     -webkit-mask-size: cover; mask-size: cover;
@@ -405,7 +546,8 @@
 
 .palette-preview {
     display: flex;
-    height: 32px;
+    height: var(--space-8);
+    padding: 0;
     border-radius: var(--space-2);
     overflow: hidden;
     cursor: pointer;
@@ -453,8 +595,8 @@
     border-bottom: none !important;
 }
 .colorInputsWrapper input[type="color"] {
-    width: 32px;
-    height: 32px;
+    width: var(--space-8);
+    height: var(--space-8);
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -468,8 +610,53 @@
 
 #deleteAccount {margin-top: 12px;}
 
-@media screen and (min-width: 501px) and (max-width: 1440px) {
-    .container-style:has(.formContainer) {margin-top: -62.5%;}
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
+
+.formContainer .field input:is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--red, #d93025);
+}
+
+.formContainer .field input:user-valid {
+    border-color: var(--green, #188038);
+}
+
+.formContainer .field input:is(:autofill, :-webkit-autofill) {
+    box-shadow:
+        inset 0 0 0 2px var(--c2),
+        inset 0 0 0 100vmax var(--background2);
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+}
+
+.profileContainer .avatarWrapper:is(:hover, :focus-within) .photoOverlay {
+    opacity: var(--op-full);
+}
+
+@media (hover: none) {
+    .profileContainer .photoOverlay {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .bg-preview.active,
+    .palette-preview.active {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
+    .colorInputsWrapper input[type="color"] {
+        forced-color-adjust: none;
+    }
 }
 
 @media screen and (max-width: 500px) {
@@ -521,7 +708,7 @@
         display: flex;
         align-items: center;
         margin-left: -16px;
-        gap: 4px;
+        gap: var(--space-1);
         padding: var(--space-1) var(--space-4);
         font-size: var(--fs-lg);
         font-weight: 500;
@@ -533,7 +720,7 @@
         background-color: var(--background);
     }
     .mobileBackBtn svg {
-        width: 24px; height: 24px;
+        width: var(--space-6); height: var(--space-6);
         stroke-width: 2; opacity: var(--op-part);
     }
     .mobileBackBtn:active { opacity: var(--op-part); }

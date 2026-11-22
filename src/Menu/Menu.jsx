@@ -13,25 +13,44 @@ import "./Menu.css"
 
 export default function Menu() {
     const { theme, toggleTheme, userInfo } = useTheme()
+    const isDark = theme === "dark"
 
     return (
-        <div id="menu">
-            <NavLink to="/settings">
-                {userInfo.profile_photo ? <img src={userInfo.profile_photo} alt="Profile" /> : <User />}
+        <nav id="menu" aria-label="Main">
+            <NavLink to="/settings" aria-label="Settings">
+                {userInfo.profile_photo ? (
+                    <img src={userInfo.profile_photo} alt="" />
+                ) : (
+                    <User aria-hidden="true" />
+                )}
             </NavLink>
-            
+
             <div id="menuCenter">
-                <NavLink to="/"><Chat /></NavLink>
-                <NavLink to="/saved"><Bookmark /></NavLink>
-                <NavLink to="/calls"><Phone /></NavLink>
-                <NavLink to="/contacts"><Contacts /></NavLink>
+                <NavLink to="/" aria-label="Chats">
+                    <Chat aria-hidden="true" />
+                </NavLink>
+
+                <NavLink to="/saved" aria-label="Saved messages">
+                    <Bookmark aria-hidden="true" />
+                </NavLink>
+
+                <NavLink to="/calls" aria-label="Calls">
+                    <Phone aria-hidden="true" />
+                </NavLink>
+
+                <NavLink to="/contacts" aria-label="Contacts">
+                    <Contacts aria-hidden="true" />
+                </NavLink>
             </div>
 
-            {theme === "dark" ? (
-                <Sun id="theme-toggle" type="sun" onClick={() => toggleTheme()} />
-            ) : (
-                <Moon id="theme-toggle" type="moon" onClick={() => toggleTheme()} />
-            )}
-        </div>
+            <button
+                type="button" id="theme-toggle"
+                data-theme={isDark ? "sun" : "moon"}
+                aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+                aria-pressed={isDark} onClick={toggleTheme}
+            >
+                {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            </button>
+        </nav>
     )
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useId } from "react"
 import { useTheme, customFetch } from "../../Contexts.jsx"
 
 import bg1 from "../../assets/bgModels/bg1.png"
@@ -17,8 +17,8 @@ const KEY_PATH = import.meta.env.VITE_KEY_PATH
 const updateAutoDeleteAPI = async (payload) => {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/user/global_conversation_preferences`, {
         method: "POST",
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(payload)
     })
 
@@ -29,99 +29,137 @@ const updateAutoDeleteAPI = async (payload) => {
 const updateThemeAPI = async (updatedPreferences) => {
     const result = await customFetch(`https://${KEY_PATH}:3000/api/user/change_theme`, {
         method: "POST",
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(updatedPreferences) 
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(updatedPreferences)
     })
 
     const data = await result.json()
     return { ok: result.ok || result.status === 200 || data.status === 200, data }
 }
 
-const selectStyle = {
-    width: "100%", background: "transparent", border: "none", 
-    outline: "none", color: "var(--text)", fontSize: "16px", 
-    padding: "8px 0", cursor: "pointer"
-}
-
 function AutoDeleteSettings({ userInfo, setUserInfo }) {
-    const [autoDelete, setAutoDelete] = useState({
-        newConvRequests: "everyone",
-        autoDeleteOnMessage: false,
-        autoDeleteMessage: ""
-    })
+    const availabilityId = useId()
+    const availabilityInfoId = useId()
+    const triggerMsgId = useId()
+    const autoDeleteInfoId = useId()
 
-    useEffect(() => {
-        if (userInfo) setAutoDelete({
-            newConvRequests: userInfo.new_chat_availability || "everyone",
-            autoDeleteOnMessage: Boolean(userInfo.global_conversation_autodelete),
-            autoDeleteMessage: userInfo.global_conversation_autodelete_message || ""
-        })
-    }, [userInfo])
+    const [autoDelete, setAutoDelete] = useState(() => ({
+        newConvRequests: userInfo?.new_chat_availability || "everyone",
+        autoDeleteOnMessage: Boolean(userInfo?.global_conversation_autodelete),
+        autoDeleteMessage: userInfo?.global_conversation_autodelete_message || ""
+    }))
+    const [busy, setBusy] = useState(false)
+    const [status, setStatus] = useState({ ok: false, text: "" })
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
-        setAutoDelete({ ...autoDelete, [name]: type === "checkbox" ? checked : value })
+        setAutoDelete(prev => ({ ...prev, [name]: type === "checkbox" ? checked : value }))
     }
 
-    const handleSave = async () => {
-        try {
-            const { ok } = await updateAutoDeleteAPI(autoDelete)
+    const handleSave = async (e) => {
+        e.preventDefault()
+        if (busy) return
 
-            if (ok) 
+        setBusy(true)
+        setStatus({ ok: false, text: "" })
+
+        try {
+            const { ok, data } = await updateAutoDeleteAPI(autoDelete)
+
+            if (ok) {
                 setUserInfo(prev => ({
                     ...prev,
                     new_chat_availability: autoDelete.newConvRequests,
                     global_conversation_autodelete: autoDelete.autoDeleteOnMessage,
                     global_conversation_autodelete_message: autoDelete.autoDeleteMessage
                 }))
-        } catch (error) {
-            console.error("Failed to update auto-delete settings:", error)
+                setStatus({ ok: true, text: "Conversation settings saved" })
+            } else {
+                setStatus({ ok: false, text: data.message || "Failed to save settings" })
+            }
+        } catch {
+            setStatus({ ok: false, text: "Server connection error" })
+        } finally {
+            setBusy(false)
         }
     }
 
     return (
-        <div className="profileFields">
+        <form className="profileFields" onSubmit={handleSave}>
             <div className="profileField">
-                <label>Who can start new conversations with you</label>
+                <label htmlFor={availabilityId}>Who can start new conversations with you</label>
 
                 <div className="inputWrapper">
-                    <select name="newConvRequests" value={autoDelete.newConvRequests} onChange={handleChange} style={selectStyle}>
+                    <select
+                        id={availabilityId}
+                        name="newConvRequests"
+                        value={autoDelete.newConvRequests}
+                        onChange={handleChange}
+                        aria-describedby={availabilityInfoId}
+                        className="settingsSelect"
+                    >
                         <option value="everyone">Everyone</option>
                         <option value="friends only">Friends only</option>
                     </select>
                 </div>
 
-                <p className="fieldInfo">
-                    {autoDelete.newConvRequests === "everyone" 
-                        ? "Any user can start chats with you." 
+                <p id={availabilityInfoId} className="fieldInfo">
+                    {autoDelete.newConvRequests === "everyone"
+                        ? "Any user can start chats with you."
                         : "Only your friends will be able to start chats with you."}
                 </p>
             </div>
 
             <div className="profileField">
                 <label className="checkboxLabel">
-                    <input type="checkbox" name="autoDeleteOnMessage" checked={autoDelete.autoDeleteOnMessage} onChange={handleChange} className="customCheckbox" id="autoDeleteCheckbox" />
+                    <input
+                        type="checkbox"
+                        name="autoDeleteOnMessage"
+                        checked={autoDelete.autoDeleteOnMessage}
+                        onChange={handleChange}
+                        className="customCheckbox"
+                        id="autoDeleteCheckbox"
+                    />
                     <span>Conversation auto-delete</span>
                 </label>
 
-                <p className="fieldInfo">Enabling this will automatically delete the entire conversation for all participants when a specific trigger message is sent.</p>
-                
+                <p id={autoDeleteInfoId} className="fieldInfo">
+                    Enabling this will automatically delete the entire conversation for all participants when a specific trigger message is sent.
+                </p>
+
+                <label htmlFor={triggerMsgId} className="visually-hidden">Trigger message</label>
                 <div className="inputWrapper">
-                    <input type="text" name="autoDeleteMessage" value={autoDelete.autoDeleteMessage || ""} 
-                    disabled={!autoDelete.autoDeleteOnMessage} onChange={handleChange} 
-                    placeholder="Trigger message" required maxLength="255" />
+                    <input
+                        id={triggerMsgId}
+                        type="text"
+                        name="autoDeleteMessage"
+                        value={autoDelete.autoDeleteMessage || ""}
+                        disabled={!autoDelete.autoDeleteOnMessage}
+                        onChange={handleChange}
+                        aria-describedby={autoDeleteInfoId}
+                        placeholder="Trigger message"
+                        required
+                        maxLength={255}
+                    />
                 </div>
             </div>
 
-            <button className="saveProfileBtn" onClick={handleSave} style={{marginTop: "-8px"}} title="Save Auto-delete settings">
-                Save Auto-delete Settings
+            <button type="submit" className="saveProfileBtn" disabled={busy} style={{ marginTop: "-8px" }}>
+                {busy ? "Saving..." : "Save Auto-delete Settings"}
             </button>
-        </div>
+
+            <p role="status" aria-live="polite" className={status.ok ? "green" : "red"}>
+                {status.text}
+            </p>
+        </form>
     )
 }
 
 function ThemeSettings({ themePreferences, setThemePreferences }) {
+    const customBgId = useId()
+    const chatFontId = useId()
+
     const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8]
     const palettes = [1, 2, 3, 4, 5, 6, 7, 8]
 
@@ -131,68 +169,95 @@ function ThemeSettings({ themePreferences, setThemePreferences }) {
         return isNaN(num) ? 0 : Math.max(0, num - 1)
     }
 
-    const getFontValue = (fontStr) => fontStr ? fontStr.replace("font", "") : "1"
+    const getFontValue = (fontStr) => (fontStr ? fontStr.replace("font", "") : "1")
 
-    const [themeData, setThemeData] = useState({
-        bg: 0, palette: 1, font: "1", customBgEnabled: false,
-        customPaletteEnabled: false, customColors: ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
-    })
+    const [themeData, setThemeData] = useState(() => ({
+        bg: getBgIndex(themePreferences?.defaultPatternBackground),
+        palette: themePreferences?.dataPalette || themePreferences?.["data-palette"] || 1,
+        font: getFontValue(themePreferences?.defaultFont),
+        customBgEnabled: themePreferences?.customBgEnabled || false,
+        customPaletteEnabled: themePreferences?.customPaletteEnabled || false,
+        customColors: themePreferences?.customColors || ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
+    }))
+    const [busy, setBusy] = useState(false)
+    const [status, setStatus] = useState({ ok: false, text: "" })
 
-    useEffect(() => {
-        if (themePreferences) setThemeData({
-            bg: getBgIndex(themePreferences.defaultPatternBackground),
-            palette: themePreferences.dataPalette || themePreferences["data-palette"] || 1,
-            font: getFontValue(themePreferences.defaultFont),
-            customBgEnabled: themePreferences.customBgEnabled || false,
-            customPaletteEnabled: themePreferences.customPaletteEnabled || false,
-            customColors: themePreferences.customColors || ["#000000", "#333333", "#666666", "#999999", "#cccccc"]
-        })
-    }, [themePreferences])
+    const handleSave = async (e) => {
+        e.preventDefault()
+        if (busy) return
 
-    const handleSave = async () => {
         const updatedPreferences = {
             dataPalette: themeData.palette,
             defaultFont: `font${themeData.font}`,
             defaultPatternBackground: `bg${themeData.bg + 1}`,
-            customBgEnabled: themeData.customBgEnabled, 
+            customBgEnabled: themeData.customBgEnabled,
             customPaletteEnabled: themeData.customPaletteEnabled,
             customColors: themeData.customColors
         }
-        
+
+        setBusy(true)
+        setStatus({ ok: false, text: "" })
+
         try {
-            const { ok } = await updateThemeAPI(updatedPreferences)
-            if (ok) setThemePreferences(updatedPreferences)
-        } catch (error) {
-            console.error("Failed to update theme settings:", error)
+            const { ok, data } = await updateThemeAPI(updatedPreferences)
+            if (ok) {
+                setThemePreferences(updatedPreferences)
+                setStatus({ ok: true, text: "Theme settings saved" })
+            } else {
+                setStatus({ ok: false, text: data.message || "Failed to save theme settings" })
+            }
+        } catch {
+            setStatus({ ok: false, text: "Server connection error" })
+        } finally {
+            setBusy(false)
         }
     }
 
     return (
-        <>
+        <form onSubmit={handleSave}>
             <div id="visualSettings">
-                <div id="imageOptions" className={!themeData.customPaletteEnabled ? `palette-${themeData.palette}` : ''}
+                <div
+                    id="imageOptions"
+                    className={!themeData.customPaletteEnabled ? `palette-${themeData.palette}` : ""}
                     style={themeData.customPaletteEnabled ? {
-                        '--c1': themeData.customColors[0], '--c2': themeData.customColors[1],
-                        '--c3': themeData.customColors[2], '--c4': themeData.customColors[3], '--c5': themeData.customColors[4]
+                        "--c1": themeData.customColors[0], "--c2": themeData.customColors[1],
+                        "--c3": themeData.customColors[2], "--c4": themeData.customColors[3], "--c5": themeData.customColors[4]
                     } : {}}
                 >
                     <div className="bgGrid">
                         {backgrounds.map((bg, index) => (
-                            <div key={index} className={`bg-preview ${themeData.bg === index ? 'active' : ''}`}
+                            <button
+                                type="button"
+                                key={index}
+                                className={`bg-preview ${themeData.bg === index ? "active" : ""}`}
                                 style={{ WebkitMaskImage: `url(${bg})`, maskImage: `url(${bg})` }}
-                                onClick={() => setThemeData({...themeData, bg: index})}
+                                aria-pressed={themeData.bg === index}
+                                aria-label={`Background pattern ${index + 1}`}
+                                onClick={() => setThemeData(prev => ({ ...prev, bg: index }))}
                             />
                         ))}
                     </div>
 
                     <div className="profileField customThemeField" style={{ marginTop: "15px" }}>
                         <label className="checkboxLabel">
-                            <input type="checkbox" checked={themeData.customBgEnabled} onChange={(e) => setThemeData({...themeData, customBgEnabled: e.target.checked})} className="customCheckbox themeToggleCb" />
+                            <input
+                                type="checkbox"
+                                checked={themeData.customBgEnabled}
+                                onChange={(e) => setThemeData(prev => ({ ...prev, customBgEnabled: e.target.checked }))}
+                                className="customCheckbox themeToggleCb"
+                            />
                             <span>Custom Background</span>
                         </label>
 
+                        <label htmlFor={customBgId} className="visually-hidden">Custom background image</label>
                         <div className="inputWrapper">
-                            <input type="file" accept="image/*" style={{ fontSize: "14px", padding: "4px 0" }}/>
+                            <input
+                                id={customBgId}
+                                type="file"
+                                accept="image/*"
+                                disabled={!themeData.customBgEnabled}
+                                className="settingsFileInput"
+                            />
                         </div>
                     </div>
                 </div>
@@ -200,35 +265,60 @@ function ThemeSettings({ themePreferences, setThemePreferences }) {
                 <div id="colorsAndFonts">
                     <div className="paletteGrid">
                         {palettes.map((p) => (
-                            <div key={p} className={`palette-preview palette-${p} ${themeData.palette === p ? 'active' : ''}`} onClick={() => setThemeData({...themeData, palette: p})}>
-                                <div style={{background: 'var(--c1)'}}></div><div style={{background: 'var(--c2)'}}></div>
-                                <div style={{background: 'var(--c3)'}}></div><div style={{background: 'var(--c4)'}}></div>
-                                <div style={{background: 'var(--c5)'}}></div>
-                            </div>
+                            <button
+                                type="button"
+                                key={p}
+                                className={`palette-preview palette-${p} ${themeData.palette === p ? "active" : ""}`}
+                                aria-pressed={themeData.palette === p}
+                                aria-label={`Color palette ${p}`}
+                                onClick={() => setThemeData(prev => ({ ...prev, palette: p }))}
+                            >
+                                <div style={{ background: "var(--c1)" }} />
+                                <div style={{ background: "var(--c2)" }} />
+                                <div style={{ background: "var(--c3)" }} />
+                                <div style={{ background: "var(--c4)" }} />
+                                <div style={{ background: "var(--c5)" }} />
+                            </button>
                         ))}
                     </div>
 
                     <div className="profileField customThemeField" style={{ marginTop: "15px" }}>
                         <label className="checkboxLabel">
-                            <input type="checkbox" checked={themeData.customPaletteEnabled} onChange={(e) => setThemeData({...themeData, customPaletteEnabled: e.target.checked})} className="customCheckbox themeToggleCb" />
+                            <input
+                                type="checkbox"
+                                checked={themeData.customPaletteEnabled}
+                                onChange={(e) => setThemeData(prev => ({ ...prev, customPaletteEnabled: e.target.checked }))}
+                                className="customCheckbox themeToggleCb"
+                            />
                             <span>Custom Palette</span>
                         </label>
 
                         <div className="inputWrapper colorInputsWrapper" style={{ marginLeft: "37px", width: "calc(100% - 37px)" }}>
                             {themeData.customColors.map((color, i) => (
-                                <input key={i} type="color" value={color} onChange={(e) => {
-                                    const newColors = [...themeData.customColors];
-                                    newColors[i] = e.target.value;
-                                    setThemeData({...themeData, customColors: newColors});
-                                }} />
+                                <input
+                                    key={i}
+                                    type="color"
+                                    value={color}
+                                    disabled={!themeData.customPaletteEnabled}
+                                    aria-label={`Custom palette color ${i + 1}`}
+                                    onChange={(e) => setThemeData(prev => ({
+                                        ...prev,
+                                        customColors: prev.customColors.with(i, e.target.value)
+                                    }))}
+                                />
                             ))}
                         </div>
                     </div>
 
                     <div className="profileField" style={{ marginTop: "10px" }}>
-                        <label>Chat Font</label>
+                        <label htmlFor={chatFontId}>Chat Font</label>
                         <div className="inputWrapper">
-                            <select value={themeData.font} onChange={(e) => setThemeData({...themeData, font: e.target.value})} style={selectStyle}>
+                            <select
+                                id={chatFontId}
+                                value={themeData.font}
+                                onChange={(e) => setThemeData(prev => ({ ...prev, font: e.target.value }))}
+                                className="settingsSelect"
+                            >
                                 <option value="1">Font 1 (System Default)</option>
                                 <option value="2">Font 2 (Cabinet Grotesk)</option>
                                 <option value="3">Font 3 (Chillax)</option>
@@ -238,24 +328,31 @@ function ThemeSettings({ themePreferences, setThemePreferences }) {
                     </div>
                 </div>
             </div>
-            
-            <button className="saveProfileBtn" onClick={handleSave} title="Save theme settings">
-                Save Theme Settings
+
+            <button type="submit" className="saveProfileBtn" disabled={busy}>
+                {busy ? "Saving..." : "Save Theme Settings"}
             </button>
-        </>
+
+            <p role="status" aria-live="polite" className={status.ok ? "green" : "red"}>
+                {status.text}
+            </p>
+        </form>
     )
 }
 
 export default function ConversationSettings() {
     const { themePreferences, setThemePreferences, userInfo, setUserInfo } = useTheme()
 
+    const userKey = `${userInfo?.new_chat_availability ?? ""}-${userInfo?.global_conversation_autodelete ?? ""}-${userInfo?.global_conversation_autodelete_message ?? ""}`
+    const themeKey = `${themePreferences?.defaultPatternBackground ?? ""}-${themePreferences?.dataPalette ?? ""}-${themePreferences?.defaultFont ?? ""}`
+
     return (
         <div className="settingsContent profileContainer">
             <h1>Chats</h1>
-            <AutoDeleteSettings userInfo={userInfo} setUserInfo={setUserInfo} />
-            
-            <h1 style={{marginTop: "var(--space-8)"}}>Default chat theme</h1>
-            <ThemeSettings themePreferences={themePreferences} setThemePreferences={setThemePreferences} />
+            <AutoDeleteSettings key={userKey} userInfo={userInfo} setUserInfo={setUserInfo} />
+
+            <h2 className="sectionHeading" style={{ marginTop: "var(--space-8)" }}>Default chat theme</h2>
+            <ThemeSettings key={themeKey} themePreferences={themePreferences} setThemePreferences={setThemePreferences} />
         </div>
     )
-}
+} 
