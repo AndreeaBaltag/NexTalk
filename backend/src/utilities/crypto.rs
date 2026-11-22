@@ -1,9 +1,8 @@
-use std::sync::Arc;
-use tokio::sync::Semaphore;
-
 use argon2::password_hash::Error as HashError;
 use argon2::password_hash::{SaltString, rand_core::OsRng};
 use argon2::{Algorithm, Argon2, Params, PasswordHash, PasswordHasher, PasswordVerifier, Version};
+use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 fn build_argon2() -> Argon2<'static> {
     let params = Params::new(64 * 1024, 3, 1, None).expect("valid argon2 params");

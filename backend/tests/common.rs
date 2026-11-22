@@ -6,9 +6,17 @@ use sqlx::MySqlPool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tower::ServiceExt;
+use argon2::{Argon2, PasswordHasher, password_hash::{SaltString, rand_core::OsRng}};
+use tokio::sync::Semaphore;
+use http_body_util::BodyExt;
+
+pub async fn body_json(response: Response) -> serde_json::Value {
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    serde_json::from_slice(&bytes).unwrap()
+}
 
 async fn clean_test_users(pool: &MySqlPool) {
-    let _ = sqlx::query!("DELETE FROM user WHERE email like '%test%'").execute(pool).await;
+    let _ = sqlx::query("DELETE FROM user WHERE email like '%test%'").execute(pool).await;
 }
 
 pub async fn set_up_backend() -> axum::Router {
@@ -21,12 +29,21 @@ pub async fn set_up_backend() -> axum::Router {
 
     clean_test_users(&pool).await;
 
+    let dummy_hash = Argon2::default()
+    .hash_password(b"dummy-password", &SaltString::generate(&mut OsRng))
+    .unwrap()
+    .to_string();
+
     let state = AppState {
         pool,
         logged_users: Arc::new(Mutex::new(HashMap::new())),
         host_ip: host_ip.clone(),
+        hash_permits: Arc::new(Semaphore::new(4)),
+        dummy_hash: Arc::new(dummy_hash),
+        last_write: Arc::new(Mutex::new(HashMap::new())),
     };
-    return build_router(state);
+    
+    build_router(state)
 }
 
 pub async fn register_user(app: axum::Router) -> String {

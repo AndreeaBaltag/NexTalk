@@ -66,6 +66,20 @@ impl RowsExt for u64 {
     }
 }
 
+pub trait BoolExt {
+    fn or_bad_request(self, msg: impl Into<String>) -> Result<(), ApiError>;
+    fn or_not_found(self, msg: impl Into<String>) -> Result<(), ApiError>;
+}
+
+impl BoolExt for bool {
+    fn or_bad_request(self, msg: impl Into<String>) -> Result<(), ApiError> {
+        if self { Ok(()) } else { Err(ApiError::bad_request(msg)) }
+    }
+    fn or_not_found(self, msg: impl Into<String>) -> Result<(), ApiError> {
+        if self { Ok(()) } else { Err(ApiError::not_found(msg)) }
+    }
+}
+
 fn conflict_field(message: &str) -> &'static str {
     if message.contains("username") {
         "Username"

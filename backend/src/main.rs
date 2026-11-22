@@ -55,6 +55,7 @@ async fn main() {
         host_ip: host_ip.clone(),
         hash_permits: Arc::new(Semaphore::new(8)),
         dummy_hash: Arc::new(backend::utilities::crypto::hash_password("dummy-password").unwrap()),
+        last_write: Arc::new(Mutex::new(HashMap::new())),
     };
 
     populate_logged_users_map(&state).await;

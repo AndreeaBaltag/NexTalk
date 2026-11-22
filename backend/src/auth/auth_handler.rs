@@ -25,9 +25,7 @@ fn removal_cookie() -> Cookie<'static> {
         .build()
 }
 
-pub async fn handle_login(
-    State(state): State<AppState>, jar: CookieJar, Json(payload): Json<LoginRequest>,
-) -> Result<(StatusCode, CookieJar, Json<ApiResponse>), ApiError> {
+pub async fn handle_login(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<LoginRequest>) -> Result<(StatusCode, CookieJar, Json<ApiResponse>), ApiError> {
     let row = get_user_by_email(&state.pool, &payload.email).await?;
 
     let (stored_hash, user_id) = match row {
@@ -58,16 +56,7 @@ pub async fn handle_register(
 
     let password_hash: String = hash_password_async(&state.hash_permits, payload.password).await?;
 
-    insert_user(
-        &state.pool,
-        &user_id,
-        &password_hash,
-        &payload.username,
-        &payload.phone_number,
-        &payload.email,
-        &session_id,
-    )
-    .await?;
+    insert_user(&state.pool, &user_id, &password_hash, &payload.username, &payload.phone_number, &payload.email, &session_id).await?;
 
     state.logged_users.lock().unwrap().insert(session_id.clone(), user_id);
 
@@ -81,25 +70,23 @@ pub async fn handle_logout(State(state): State<AppState>, jar: CookieJar) -> Res
 
     expire_session(&state.pool, &session_id).await?;
     state.logged_users.lock().unwrap().remove(&session_id);
+    state.last_write.lock().unwrap().remove(&session_id);
     let jar = jar.remove(removal_cookie());
 
     Ok((StatusCode::OK, jar, Json(ApiResponse::success("Logged out successfully"))))
 }
 
-pub async fn delete_account(
-    State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>,
-) -> Result<(CookieJar, Json<ApiResponse>), ApiError> {
+pub async fn delete_account(State(state): State<AppState>, jar: CookieJar, Json(payload): Json<DeleteAccountRequest>) -> Result<(CookieJar, Json<ApiResponse>), ApiError> {
     let (session_id, user_id) = authorize_user(&state, &jar)?;
 
-    let stored_hash = get_password(&state.pool, &user_id)
-        .await?
-        .ok_or_else(|| ApiError::not_found("User not found"))?;
+    let stored_hash = get_password(&state.pool, &user_id).await?.ok_or_else(|| ApiError::not_found("User not found"))?;
 
     verify_password(&stored_hash, &payload.password).map_err(|_| ApiError::new(StatusCode::FORBIDDEN, "Incorrect password"))?;
 
     delete_acc(&state.pool, &user_id).await?.or_not_found("User not found")?;
 
     state.logged_users.lock().unwrap().remove(&session_id);
+    state.last_write.lock().unwrap().remove(&session_id);
     let jar = jar.remove(removal_cookie());
 
     Ok((jar, Json(ApiResponse::success("Account deleted successfully"))))

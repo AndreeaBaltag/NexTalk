@@ -18,7 +18,7 @@ use crate::{
     utilities::crypto::{hash_password_async, verify_password_async},
 };
 
-use crate::utilities::{error_handling::ApiError, session::AuthUser};
+use crate::utilities::{error_handling::{ApiError, BoolExt}, session::AuthUser};
 
 use crate::user::{
     models::{ChangeAssetRequest, ChangePasswordRequest},
@@ -30,9 +30,9 @@ pub async fn change_theme(
 ) -> Result<impl IntoResponse, ApiError> {
     let json_value = serde_json::to_string(&payload).map_err(|_| ApiError::internal())?;
 
-    if !set_user_settings(&state.pool, &user.user_id, &[&json_value], &["theme_preferences"]).await? {
-        return Err(ApiError::bad_request("Theme settings must be different"));
-    }
+    set_user_settings(&state.pool, &user.user_id, &[&json_value], &["theme_preferences"])
+    .await?
+    .or_bad_request("Theme settings must be different")?;
 
     Ok((StatusCode::OK, Json(ApiResponse::success("Theme settings updated successfully"))))
 }
@@ -67,9 +67,9 @@ pub async fn change_user_asset(
         return Err(ApiError::bad_request("Asset name not supported"));
     }
 
-    if !set_user_asset(&state.pool, &user.user_id, &payload.new_asset, &asset_name).await? {
-        return Err(ApiError::bad_request(format!("New {asset_name} must be different")));
-    }
+    set_user_asset(&state.pool, &user.user_id, &payload.new_asset, &asset_name)
+        .await?
+        .or_bad_request(format!("New {asset_name} must be different"))?;
 
     Ok((
         StatusCode::OK,
@@ -89,9 +89,9 @@ pub async fn change_user_settings(
     let key_refs: Vec<&str> = keys.iter().map(String::as_str).collect();
     let value_refs: Vec<&str> = values.iter().map(String::as_str).collect();
 
-    if !set_user_settings(&state.pool, &user.user_id, &value_refs, &key_refs).await? {
-        return Err(ApiError::bad_request("The settings values must be different"));
-    }
+    set_user_settings(&state.pool, &user.user_id, &value_refs, &key_refs)
+        .await?
+        .or_bad_request("The settings values must be different")?;
 
     Ok((StatusCode::OK, Json(ApiResponse::success("Settings updated successfully"))))
 }
