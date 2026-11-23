@@ -136,8 +136,8 @@ create table friend_request (sender_id varchar(255),
                             primary key(sender_id, receiver_id),
 							sent_at timestamp default current_timestamp,
                             answered_at timestamp default current_timestamp,
-                            status enum('accepted', 'pending', 'rejected'))
-                            consraint no_self_friend_request check (sender_id != receiver_id);
+                            status enum('accepted', 'pending', 'rejected')
+                            constraint no_self_friend_request check (sender_id != receiver_id));
 
 
 create table user_settings( user_id varchar(255),
@@ -172,4 +172,4 @@ do
 	update nextalk_db.session
     set end_time = NOW()
     where end_time is null and last_active < NOW() - interval 30 day;
-
+    

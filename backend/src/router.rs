@@ -7,7 +7,7 @@ use axum::{
 use crate::auth::auth_handler::{delete_account, handle_login, handle_logout, handle_register};
 use crate::chat::chat_backgrounds::{get_chat_background, update_chat_background};
 use crate::friends::friends_handler::{
-    answer_friend_request, delete_friend_request, get_friend_requests, get_friends, send_friend_request,
+    answer_friend_request, block_user, blocked_users, delete_friend, delete_friend_request, get_friend_requests, get_friends, send_friend_request, unblock_user,
 };
 use crate::state::AppState;
 use crate::user::{
@@ -27,24 +27,26 @@ pub fn build_router(state: AppState) -> Router {
         .layer(DefaultBodyLimit::max(UPLOAD_LIMIT));
 
     let api_routes = Router::new()
-        .route("/api/auth/register", post(handle_register)) // tested
-        .route("/api/auth/login", post(handle_login)) // tested
-        .route("/api/auth/logout", delete(handle_logout)) // tested
-        .route("/api/auth", delete(delete_account)) // tested
+        .route("/api/auth/register", post(handle_register))
+        .route("/api/auth/login", post(handle_login))
+        .route("/api/auth/logout", delete(handle_logout))
+        .route("/api/auth", delete(delete_account))
+
         .route("/api/user/profile", get(get_user_context))
         .route("/api/user/password", put(change_password))
         .route("/api/user/assets/{asset_name}", put(change_user_asset))
-        .route("/api/user/search", get(search_users))
         .route("/api/user/theme", post(change_theme))
+        .route("/api/user/block", post(block_user).get(blocked_users).delete(unblock_user))
+        .route("/api/user/search", get(search_users))
+
         .route("/api/settings", get(fetch_user_settings).patch(change_user_settings))
         .route("/api/settings/group_sound", post(update_group_notification_sound))
         .route("/api/settings/private_sound", post(update_conversation_notification_sound))
-        .route("/api/friends", get(get_friends)) // tested
-        .route(
-            "/api/friends/requests",
-            get(get_friend_requests).delete(delete_friend_request).post(send_friend_request),
-        ) // tested only POST
-        .route("/api/friends/requests/answer", patch(answer_friend_request)) // tested
+        
+        .route("/api/friends", get(get_friends))
+        .route("/api/friends/{username}", delete(delete_friend))
+        .route("/api/friends/requests", get(get_friend_requests).delete(delete_friend_request).post(send_friend_request))
+        .route("/api/friends/requests/answer", patch(answer_friend_request))
         .layer(DefaultBodyLimit::max(DEFAULT_LIMIT));
 
     Router::new().merge(api_routes).merge(upload_routes).with_state(state)

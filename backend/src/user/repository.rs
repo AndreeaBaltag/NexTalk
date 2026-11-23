@@ -28,6 +28,15 @@ pub async fn get_user_data(pool: &MySqlPool, user_id: &str) -> Result<Option<Use
     .await
 }
 
+pub async fn get_username_by_id(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT username FROM user WHERE user_id = ?"#, user_id
+    )
+    .fetch_optional(pool)
+    .await
+}
+
+
 pub async fn get_password(pool: &MySqlPool, user_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar!(r#"SELECT password FROM user WHERE user_id = ?"#, user_id)
         .fetch_optional(pool)

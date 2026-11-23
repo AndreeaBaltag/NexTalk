@@ -26,6 +26,11 @@ pub struct FriendRequestRow {
     pub status: Option<FriendRequestStatus>,
 }
 
+pub struct RelationRow {
+    pub sender_id: String,
+    pub status: Option<FriendRequestStatus>
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FriendRequestResponse {
@@ -41,7 +46,14 @@ pub struct FriendRow {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct BlockUser {
+    pub blocked_id: String,
+    pub username: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FriendResponse {
     pub username: String,
-    pub photo_base64: Option<String>,
+    pub photo_base64: Option<String>
 }
