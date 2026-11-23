@@ -1,6 +1,4 @@
-use axum::body::Body;
-use axum::http::Request;
-use axum::response::Response;
+use axum::{body::Body, http::Request, response::Response};
 use backend::{build_router, state::AppState};
 use sqlx::MySqlPool;
 use std::collections::HashMap;
@@ -9,6 +7,8 @@ use tower::ServiceExt;
 use argon2::{Argon2, PasswordHasher, password_hash::{SaltString, rand_core::OsRng}};
 use tokio::sync::Semaphore;
 use http_body_util::BodyExt;
+use uuid::Uuid;
+
 
 pub async fn body_json(response: Response) -> serde_json::Value {
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -46,8 +46,12 @@ pub async fn set_up_backend() -> axum::Router {
     build_router(state)
 }
 
-pub async fn register_user(app: axum::Router) -> String {
-    return register_user_(app, "test@example.com", "testuser").await;
+pub async fn register_user(app: axum::Router) -> (String, String, String) {
+    let uid =  Uuid::new_v4().to_string();
+    let uid = &uid[0..4];
+    let email = format!("test{}@example.com", uid);
+    let username = format!("testuser{}", uid);
+    (email.clone(), username.clone(), register_user_(app, &email, &username).await)
 }
 
 pub async fn register_user_(app: axum::Router, email: &str, username: &str) -> String {

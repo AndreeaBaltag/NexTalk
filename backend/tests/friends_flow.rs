@@ -38,7 +38,7 @@ async fn handles_friend_requests() {
 #[tokio::test]
 async fn friend_request_to_unknown_user_is_not_found() {
     let app = set_up_backend().await;
-    let cookie = register_user_(app.clone(), "test1@gmail.com", "testuser1").await;
+    let cookie = register_user_(app.clone(), "test3@gmail.com", "testuser3").await;
 
     let response = send_request(
         app, "POST", "/api/friends/requests",
