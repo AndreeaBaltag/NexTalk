@@ -13,10 +13,7 @@ pub fn create_cookie(session_id: String) -> Cookie<'static> {
 }
 
 pub fn extract_cookie(jar: &CookieJar) -> Option<String> {
-    let session_cookie_count = jar
-        .iter()
-        .filter(|cookie| cookie.name() == "session_id")
-        .count();
+    let session_cookie_count = jar.iter().filter(|cookie| cookie.name() == "session_id").count();
 
     if session_cookie_count > 1 {
         eprintln!(

@@ -1,10 +1,10 @@
-use sqlx::{MySqlPool};
-use crate::friends::models::{FriendRequestStatus, FriendRequestRow, FriendRow, RelationRow};
+use crate::friends::models::{FriendRequestRow, FriendRequestStatus, FriendRow, RelationRow, BlockUser};
+use sqlx::MySqlPool;
 
-pub async fn get_uid_by_username(pool: &MySqlPool, username: &str, user_id: &str) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar!(
-        "SELECT user_id FROM user WHERE username = ? AND user_id != ?", username, user_id)
-        .fetch_optional(pool).await
+pub async fn get_uid_by_username(pool: &MySqlPool, username: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!("SELECT user_id FROM user WHERE username = ?", username)
+        .fetch_optional(pool)
+        .await
 }
 
 pub async fn get_uid_by_part_username(pool: &MySqlPool, username: &str, user_id: &str) -> Result<Option<String>, sqlx::Error> {
@@ -12,6 +12,32 @@ pub async fn get_uid_by_part_username(pool: &MySqlPool, username: &str, user_id:
         "SELECT user_id FROM user WHERE username LIKE ? AND user_id != ?", format!("%{}%", username), user_id)
         .fetch_optional(pool).await
 }
+
+pub async fn get_relation(pool: &MySqlPool, me: &str, other: &str) -> Result<Option<RelationRow>, sqlx::Error> {
+    sqlx::query_as!(
+        RelationRow,
+        r#"SELECT sender_id, status AS "status?: FriendRequestStatus"
+           FROM friend_request
+           WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
+           ORDER BY FIELD(status, 'rejected', 'pending', 'accepted') DESC
+           LIMIT 1"#,
+        me, other, other, me
+    )
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn friendship_exists(pool: &MySqlPool, user_a: &str, user_b: &str) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query_scalar!(
+        r#"SELECT COUNT(*) as "count!: i64" FROM friend_request 
+           WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)"#,
+        user_a,
+        user_b,
+        user_b,
+        user_a
+    )
+    .fetch_one(pool)
+    .await?;
 
 pub async fn get_relation(pool: &MySqlPool, me: &str, other: &str) -> Result<Option<RelationRow>, sqlx::Error> {
     sqlx::query_as!(
@@ -39,14 +65,15 @@ pub async fn get_friends(pool: &MySqlPool, user_id: &str) -> Result<Vec<FriendRo
             ELSE fr.sender_id 
         END
         WHERE (fr.sender_id = ? OR fr.receiver_id = ?) AND fr.status = 'accepted'"#,
-        user_id, user_id, user_id
+        user_id,
+        user_id,
+        user_id
     )
     .fetch_all(pool)
     .await?;
 
     Ok(friends)
 }
-
 
 pub async fn get_friend_requests(pool: &MySqlPool, user_id: &str) -> Result<Vec<FriendRequestRow>, sqlx::Error> {
     let requests = sqlx::query_as!(
@@ -68,7 +95,8 @@ pub async fn get_friend_requests(pool: &MySqlPool, user_id: &str) -> Result<Vec<
 pub async fn create_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "INSERT INTO friend_request (sender_id, receiver_id) VALUES (?, ?)",
-        sender_id, receiver_id
+        sender_id,
+        receiver_id
     )
     .execute(pool)
     .await?;
@@ -76,13 +104,30 @@ pub async fn create_friend_request(pool: &MySqlPool, sender_id: &str, receiver_i
     Ok(())
 }
 
-pub async fn modify_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str, status: &FriendRequestStatus) -> Result<u64, sqlx::Error> {
-    let result = sqlx::query!(
-        "UPDATE friend_request SET status = ?, answered_at = CURRENT_TIMESTAMP() 
-         WHERE sender_id = ? AND receiver_id = ? AND (status = 'pending' OR status IS NULL)", 
-        status, sender_id, receiver_id)
-        .execute(pool).await?;
-    Ok(result.rows_affected())
+pub async fn modify_friend_request(
+    pool: &MySqlPool, sender_id: &str, receiver_id: &str, status: &FriendRequestStatus,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE friend_request SET status = ?, answered_at = CURRENT_TIMESTAMP() WHERE sender_id = ? and receiver_id = ?",
+        status,
+        sender_id,
+        receiver_id
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn delete_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "DELETE FROM friend_request WHERE sender_id = ? AND receiver_id = ?",
+        sender_id,
+        receiver_id
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
 }
 
 pub async fn reopen_rejected_request(pool: &MySqlPool, new_sender: &str, new_receiver: &str) -> Result<u64, sqlx::Error> {
@@ -99,19 +144,8 @@ pub async fn reopen_rejected_request(pool: &MySqlPool, new_sender: &str, new_rec
     Ok(result.rows_affected())
 }
 
-pub async fn delete_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<u64, sqlx::Error> {
-    let result = sqlx::query!(
-        "DELETE FROM friend_request 
-         WHERE sender_id = ? AND receiver_id = ? AND (status = 'pending' OR status IS NULL)",
-        sender_id, receiver_id
-    )
-    .execute(pool)
-    .await?;
 
-    Ok(result.rows_affected())
-}
-
-pub async fn delete_friend_repo(pool: &MySqlPool, user_id: &str, target_id: &str) -> Result<u64, sqlx::Error> {
+pub async fn delete_friend(pool: &MySqlPool, user_id: &str, target_id: &str) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(
         r#"DELETE FROM friend_request 
            WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)) 
@@ -125,13 +159,25 @@ pub async fn delete_friend_repo(pool: &MySqlPool, user_id: &str, target_id: &str
 }
 
 pub async fn block(pool: &MySqlPool, blocker_id: &str, blocked_id: &str) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+
     sqlx::query!(
-        "INSERT INTO user_block (blocker_id, blocked_id) VALUES (?, ?)",
-        blocker_id, blocked_id
+        "DELETE FROM friend_request
+         WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)",
+        blocker_id, blocked_id, blocked_id, blocker_id
     )
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
 
+    sqlx::query!(
+        "INSERT INTO user_block (blocker_id, blocked_id) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE blocker_id = blocker_id",
+        blocker_id, blocked_id
+    )
+    .execute(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
     Ok(())
 }
 
@@ -146,13 +192,16 @@ pub async fn unblock(pool: &MySqlPool, blocker_id: &str, blocked_id: &str) -> Re
     Ok(result.rows_affected())
 }
 
-pub async fn get_blocked_users(pool: &MySqlPool, user_id: &str) -> Result<Vec<String>, sqlx::Error> {
-    let blocked_users = sqlx::query!(
-        "SELECT blocked_id FROM user_block WHERE blocker_id = ?",
+pub async fn get_blocked_users(pool: &MySqlPool, user_id: &str) -> Result<Vec<BlockUser>, sqlx::Error> {
+    let blocked_users = sqlx::query_as!(
+        BlockUser,
+        "SELECT blocked_id, username FROM user_block 
+        JOIN user ON user.user_id = user_block.blocked_id
+        WHERE blocker_id = ?",
         user_id
     )
     .fetch_all(pool)
     .await?;
 
-    Ok(blocked_users.into_iter().map(|row| row.blocked_id).collect())
+    Ok(blocked_users)
 }

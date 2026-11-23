@@ -136,8 +136,8 @@ create table friend_request (sender_id varchar(255),
                             primary key(sender_id, receiver_id),
 							sent_at timestamp default current_timestamp,
                             answered_at timestamp default current_timestamp,
-                            status enum('accepted', 'pending', 'rejected'))
-                            consraint no_self_friend_request check (sender_id != receiver_id);
+                            status enum('accepted', 'pending', 'rejected')
+                            constraint no_self_friend_request check (sender_id != receiver_id));
 
 
 create table user_settings( user_id varchar(255),
@@ -145,15 +145,31 @@ create table user_settings( user_id varchar(255),
 							notification_preferences json default ('{"muteAllMessages": false, "muteGroupMessages": false, "muteAllCalls": false, "muteGroupCalls": false}'),
                             email_visibility enum ('public', 'friends', 'private') default 'friends',
 							description_visibility enum ('public', 'friends', 'private') default 'public',
-							new_chat_availability enum ('everyone', 'friends') default 'everyone',
+							new_chat_availability enum ('public', 'friends') default 'public',
                             convo_delete_enabled bool default false,
                             convo_delete_message varchar(512),
                             
                             foreign key (user_id) references user (user_id) on delete cascade);
                             
-alter table user_settings
-modify column email_visibility enum ('public', 'friends', 'private') default 'friends',
-modify column description_visibility enum ('public', 'friends', 'private') default 'public',
-modify column new_chat_availability enum ('everyone', 'friends') default 'everyone';
-
+create table chat_settings (chat_id varchar(255),
+							chat_theme json default ('{ "data_palette": 1,
+														"default_font": "font1", 
+														"default_pattern_background": "bg1",
+														"custom_bg_enabled": "0",
+														"custom_pallete_enabled": "0"}'),
+                            custom_colors json default (json_array("#000000", "#333333", "#666666", "#999999", "#cccccc")),
                             
+                            foreign key (chat_id) references chat(chat_id) on delete cascade);
+						
+
+set global event_scheduler = on;
+
+show variables like 'session_scheduler';
+    
+create event expire_sessions
+on schedule every 1 day
+do 
+	update nextalk_db.session
+    set end_time = NOW()
+    where end_time is null and last_active < NOW() - interval 30 day;
+    
