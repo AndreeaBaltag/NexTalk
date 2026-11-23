@@ -19,11 +19,8 @@ export const customFetch = async (url, options = {}) => {
             await new Promise(resolve => setTimeout(resolve, 1000))
             response = await doFetch()
 
-            if (response.status === 401) {
-                localStorage.removeItem("isLogged")
-                window.location.href = "/login" 
-                return Promise.reject("Unauthorized - Session expired")
-            }
+            if (response.status === 401) return Promise.reject("Unauthorized - Session expired")
+            
         }
 
         return response

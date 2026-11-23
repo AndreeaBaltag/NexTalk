@@ -14,6 +14,7 @@ use crate::friends::{
         unblock,
     },
 };
+use crate::state::AppState;
 use crate::utilities::{
     error_handling::{ApiError, RowsExt},
     file_handling::get_file,
@@ -79,6 +80,7 @@ pub async fn send_friend_request(State(state): State<AppState>, user: AuthUser, 
     if friendship_exists(&state.pool, &receiver_id, &user.user_id).await? {
         return Err(ApiError::bad_request(format!("{} had already sent you a friend request", payload.username)));
     }
+}
 
     create_friend_request(&state.pool, &user.user_id, &receiver_id).await?;
 

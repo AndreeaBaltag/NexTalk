@@ -5,7 +5,10 @@
         <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0" />
 
         <link rel="stylesheet" href="/index.css" />
-        <script src="/src/ColorScheme.js"></script>
+        
+        <script>
+            document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "light")
+        </script>
       
         <title>nexTalk</title>
     </head>

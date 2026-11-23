@@ -12,7 +12,9 @@ export default function Conversations() {
             <h1>Conversations</h1>
 
             <div className="menuList">
-                <div className="listItem" onClick={() => setChatOpen(true)}>
+                <button className="listItem" aria-label="Open chat"
+                    onClick={() => setChatOpen(true)}
+                >
                     <div className="activeUserCard">
                         <div className="avatarWrapper">
                             <User />
@@ -27,7 +29,7 @@ export default function Conversations() {
                     <div className="lastMessage">
                         <p>Last message</p>
                     </div>
-                </div>
+                </button>
 
                 <div className="listItem">
                     <div className="activeUserCard">

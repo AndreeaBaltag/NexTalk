@@ -31,6 +31,11 @@ pub struct RelationRow {
     pub status: Option<FriendRequestStatus>
 }
 
+pub struct RelationRow {
+    pub sender_id: String,
+    pub status: Option<FriendRequestStatus>
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FriendRequestResponse {

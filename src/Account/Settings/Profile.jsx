@@ -1,198 +1,190 @@
-import { useState, useEffect } from "react"
-
-import { customFetch, useTheme } from "../../Contexts"
-
-import Check from "../../assets/icons/Check.svg?react"
-import ChangePhoto from "../../assets/icons/ChangePhoto.svg?react"
-
+import { useState, useEffect, useRef, useId } from "react"
+import { customFetch, useTheme } from "../../Contexts.jsx"
+import User from "../../assets/icons/User.svg?react"
+import BlockUser from "../../assets/icons/BlockUser.svg?react"
 import "../Account.css"
 
-export default function Profile() {
-    const KEY_PATH = import.meta.env.VITE_KEY_PATH
-    const { userInfo, setUserInfo } = useTheme()
-    
-    const [profileData, setProfileData] = useState({
-        username: userInfo.username || "",
-        description: userInfo.description || ""
-    })
-    
-    useEffect(() => {
-        setProfileData({
-            username: userInfo.username || "", description: userInfo.description || ""
-        })
-    }, [userInfo])
+const KEY_PATH = import.meta.env.VITE_KEY_PATH
 
-    const [errorMessage, setErrorMessage] = useState("")
-    const [usernameSuccess, setUsernameSuccess] = useState(false)
-    const [descriptionSuccess, setDescriptionSuccess] = useState(false)
+const getBlockedUsers = async (signal) => {
+    try {
+        const result = await customFetch(`https://${KEY_PATH}:3000/api/user/block`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            signal
+        })
+
+        const data = await result.json()
+        const isOk = result.status === 200 || data.status === 200
+        return isOk ? data : []
+    } catch (err) {
+        if (err.name !== "AbortError") console.error(err)
+        return null
+    }
+}
+
+const unblockUser = async (username) => {
+    try {
+        const result = await customFetch(`https://${KEY_PATH}:3000/api/user/block`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ username })
+        })
+
+        const data = await result.json()
+        return data.status === "success" || result.status === 200
+    } catch (err) {
+        console.error(err)
+        return false
+    }
+}
+
+export default function Privacy() {
+    const emailVisId = useId()
+    const descVisId = useId()
+
+    const [blockedUsers, setBlockedUsers] = useState([])
+    const { privacyPreferences, setPrivacyPreferences } = useTheme()
+    const [privacyData, setPrivacyData] = useState(privacyPreferences || {})
+    const [responseMessage, setResponseMessage] = useState({ status: 0, message: "" })
+    const [busy, setBusy] = useState(false)
+
+    const timerRef = useRef(null)
+    useEffect(() => () => clearTimeout(timerRef.current), [])
 
     const handleChange = (e) => {
         const { name, value } = e.target
-        const formattedValue = name === "username" ? value.trim() : value
-        setProfileData(prev => ({ ...prev, [name]: formattedValue }))
+        setPrivacyData(prev => ({ ...prev, [name]: value }))
     }
 
-    const uploadPfp = () => {
-        document.querySelector("input[name='pfpImgInput']").click()
-    }
+    const updateProfilePrivacy = async (e) => {
+        e.preventDefault()
+        if (busy) return
 
-    const handleKeyDown = (e) => { if (e.key === "Enter") updateProfileData() }
-
-    const updateProfileData = async () => {
-        setErrorMessage("")
-
-        const isUsernameChanged = profileData.username.trim() !== (userInfo.username || "").trim()
-        const isDescriptionChanged = profileData.description.trim() !== (userInfo.description || "").trim()
-
-        if (!isUsernameChanged && !isDescriptionChanged) {
-            setErrorMessage("Username or description has to be different")
-            setTimeout(() => { setErrorMessage("") }, 3000)
-            return
-        }
-
-        if (isUsernameChanged) {
-            if (!profileData.username.trim()) {
-                setErrorMessage("Username cannot be empty")
-                return
-            }
-
-            try {
-                let result = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/username`, {
-                    method: "PUT",
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ new_asset: profileData.username })
-                })
-
-                let data = await result.json()
-
-                if (result.ok) {
-                    setUserInfo(prev => ({ ...prev, username: profileData.username }))
-                    setUsernameSuccess(true)
-                    setTimeout(() => { setUsernameSuccess(false) }, 4000)
-                } else {
-                    setErrorMessage(data.message || "Failed to update username")
-                    return
-                }
-            } catch (err) {
-                setErrorMessage("Server connection error")
-                return
-            }
-        } 
-
-        if (isDescriptionChanged) {
-            try {
-                let result = await customFetch(`https://${KEY_PATH}:3000/api/user/assets/description`, {
-                    method: "PUT",
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ new_asset: profileData.description.trim() })
-                })
-
-                let data = await result.json()
-
-                if (result.ok) {
-                    setUserInfo(prev => ({ ...prev, description: profileData.description.trim() }))
-                    setDescriptionSuccess(true)
-                    setTimeout(() => { setDescriptionSuccess(false) }, 4000)
-                } else setErrorMessage(data.message || "Failed to update description")
-            } catch (err) {
-                setErrorMessage("Server connection error")
-            }
-        }
-    }
-
-    const changeProfilePhoto = async (e) => {
-        const file = e.target.files[0]
-        if (!file) return
-
-        const formData = new FormData()
-        formData.append("photo", file)
-
+        setBusy(true)
         try {
-            let result = await customFetch(`https://${KEY_PATH}:3000/api/user/profile_photo`, {
-                method: "PUT",
+            const result = await customFetch(`https://${KEY_PATH}:3000/api/settings`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: formData
+                body: JSON.stringify({
+                    email_visibility: privacyData.email_visibility || "Public",
+                    description_visibility: privacyData.description_visibility || "Public"
+                })
             })
 
-            if (result.ok) {
-                const newPhotoUrl = URL.createObjectURL(file)
+            const data = await result.json()
+            const isOk = result.status === 200 || data.status === 200
 
-                setUserInfo(prev => ({
-                    ...prev, profile_photo: newPhotoUrl
-                }))
-            } else setErrorMessage("Failed to upload profile photo")
-        } catch (err) {
-            setErrorMessage("Server connection error")
-        }
+            setResponseMessage({
+                status: isOk ? 200 : result.status,
+                message: data.message || (isOk ? "Privacy settings saved" : "Failed to save privacy settings")
+            })
+
+            if (isOk) setPrivacyPreferences(privacyData)
+            clearTimeout(timerRef.current)
+            timerRef.current = setTimeout(() => setResponseMessage({ status: 0, message: "" }), 4000)
+        } catch {
+            setResponseMessage({ status: 500, message: "Server connection error" })
+            clearTimeout(timerRef.current)
+            timerRef.current = setTimeout(() => setResponseMessage({ status: 0, message: "" }), 4000)
+        } finally {setBusy(false)}
     }
+
+    useEffect(() => {
+        const controller = new AbortController()
+        getBlockedUsers(controller.signal).then(users => {
+            if (Array.isArray(users)) setBlockedUsers(users)
+        })
+        return () => controller.abort()
+    }, [])
 
     return (
         <div className="settingsContent profileContainer">
-            <h1>Profile</h1>
+            <h1>Privacy</h1>
 
-            <div id="changeProfilePicture">
-                <div className="avatarWrapper" onClick={uploadPfp}>
-                    <img src={userInfo.profile_photo} alt="Profile" />
+            <div className="profileFields">
+                <form className="profileFields" onSubmit={updateProfilePrivacy}>
+                    <div className="profileField">
+                        <label htmlFor={emailVisId}>Who can see your email</label>
 
-                    <div className="photoOverlay">
-                        <ChangePhoto id="changeButton" />
-                        <span>CHANGE PROFILE PHOTO</span>
+                        <div className="inputWrapper">
+                            <select
+                                id={emailVisId} name="email_visibility"
+                                value={privacyData.email_visibility || "Public"}
+                                onChange={handleChange}
+                                className="settingsSelect"
+                            >
+                                <option value="Public">Public</option>
+                                <option value="Friends">Friends</option>
+                                <option value="Private">Private</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
 
-                <input type="file" hidden name="pfpImgInput" accept="image/png, image/jpeg" 
-                    onChange={changeProfilePhoto}
-                />
-            </div>
+                    <div className="profileField">
+                        <label htmlFor={descVisId}>Who can see your description</label>
 
-            <div className="profileFields" onKeyDown={handleKeyDown}>
-                <div className="profileField">
-                    <label>Username</label>
-
-                    <div className="inputWrapper">
-                        <input 
-                            type="text" placeholder="Change the username"
-                            name="username" value={profileData.username}
-                            maxLength="25"
-                            onChange={handleChange} 
-                        />
-                        {usernameSuccess && <Check style={{ color: "rgb(0, 200, 83)" }} />}
+                        <div className="inputWrapper">
+                            <select
+                                id={descVisId} name="description_visibility"
+                                value={privacyData.description_visibility || "Public"}
+                                onChange={handleChange}
+                                className="settingsSelect"
+                            >
+                                <option value="Private">Private</option>
+                                <option value="Friends">Friends</option>
+                                <option value="Public">Public</option>
+                            </select>
+                        </div>
                     </div>
+
+                    <button type="submit" className="saveProfileBtn" disabled={busy} style={{ marginTop: "-8px" }}>
+                        {busy ? "Saving..." : "Save Privacy Settings"}
+                    </button>
+
+                    <p role="status" aria-live="polite" className={responseMessage.status === 200 ? "green" : "red"} style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
+                        {responseMessage.message}
+                    </p>
+                </form>
+
+                <h2 style={{ marginTop: "20px", marginBottom: "-10px" }}>Blocked Accounts</h2>
+
+                <div className="menuList" id="overflow" style={{ paddingInline: "0" }}>
+                    {blockedUsers.map((user) => (
+                        <div className="listItem" key={user.username}>
+                            <div className="activeUserCard">
+                                <div className="avatarWrapper">
+                                    {!user.photoBase64 ? (
+                                        <User aria-hidden="true" />
+                                    ) : (
+                                        <img
+                                            src={user.photoBase64.startsWith("data:") ? user.photoBase64 : `data:image/png;base64,${user.photoBase64}`}
+                                            alt=""
+                                        />
+                                    )}
+                                </div>
+                                <span className="settingsItemTitle">{user.username}</span>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="unblockBtn"
+                                aria-label={`Unblock ${user.username}`}
+                                onClick={() => {
+                                    unblockUser(user.username).then((result) => {
+                                        if (result === true)
+                                            setBlockedUsers(prev => prev.filter(u => u.username !== user.username))
+                                    })
+                                }}
+                            >
+                                <BlockUser aria-hidden="true" className="contactOptionsBtn" />
+                            </button>
+                        </div>
+                    ))}
                 </div>
-
-                <div className="profileField">
-                    <label>About</label>
-
-                    <div className="inputWrapper">
-                        <input 
-                            type="text" placeholder="Add a bio or description"
-                            name="description" value={profileData.description}
-                            maxLength="50"
-                            onChange={handleChange}       
-                        />
-                        {descriptionSuccess && <Check style={{ color: "rgb(0, 200, 83)" }} />}
-                    </div>
-                </div>
-
-                <div className="profileField">
-                    <label>Phone Number</label>
-
-                    <h4>{userInfo.phone_number || "N/A"}</h4>
-                </div>
-
-                <button className="saveProfileBtn" onClick={updateProfileData} 
-                    style={{marginTop: "-24px"}} title="Save profile information"
-                >
-                    Save Profile
-                </button>
-
-                {errorMessage && (
-                    <h2 className="red" style={{ fontSize: "var(--fs-base)", marginTop: "-16px" }}>
-                        {errorMessage}
-                    </h2>
-                )}
             </div>
         </div>
     )

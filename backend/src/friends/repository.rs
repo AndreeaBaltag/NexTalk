@@ -39,7 +39,18 @@ pub async fn friendship_exists(pool: &MySqlPool, user_a: &str, user_b: &str) -> 
     .fetch_one(pool)
     .await?;
 
-    Ok(result > 0)
+pub async fn get_relation(pool: &MySqlPool, me: &str, other: &str) -> Result<Option<RelationRow>, sqlx::Error> {
+    sqlx::query_as!(
+        RelationRow,
+        r#"SELECT sender_id, status AS "status?: FriendRequestStatus"
+           FROM friend_request
+           WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
+           ORDER BY FIELD(status, 'rejected', 'pending', 'accepted') DESC
+           LIMIT 1"#,
+        me, other, other, me
+    )
+    .fetch_optional(pool)
+    .await
 }
 
 pub async fn get_friends(pool: &MySqlPool, user_id: &str) -> Result<Vec<FriendRow>, sqlx::Error> {
