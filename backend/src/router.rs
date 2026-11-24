@@ -43,8 +43,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/settings/group_sound", post(update_group_notification_sound))
         .route("/api/settings/private_sound", post(update_conversation_notification_sound))
         
-        .route("/api/friends", get(get_friends))
-        .route("/api/friends/{username}", delete(delete_friend))
+        .route("/api/friends", get(get_friends).delete(delete_friend))
         .route("/api/friends/requests", get(get_friend_requests).delete(delete_friend_request).post(send_friend_request))
         .route("/api/friends/requests/answer", patch(answer_friend_request))
         .layer(DefaultBodyLimit::max(DEFAULT_LIMIT));
