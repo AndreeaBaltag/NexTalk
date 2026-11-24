@@ -173,3 +173,4 @@ do
     set end_time = NOW()
     where end_time is null and last_active < NOW() - interval 30 day;
     
+select * from user_settings;

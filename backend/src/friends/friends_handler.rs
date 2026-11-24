@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{State},
     http::StatusCode,
     response::IntoResponse,
 };
@@ -90,7 +90,8 @@ pub async fn send_friend_request(State(state): State<AppState>, user: AuthUser, 
 pub async fn answer_friend_request(State(state): State<AppState>, user: AuthUser, Json(payload): Json<AnswerRequest>) -> Result<impl IntoResponse, ApiError> {
     let sender_id = require_user_id(&state, &payload.username).await?;
 
-    modify_friend_request(&state.pool, &sender_id, &user.user_id, &payload.status).await?;
+    modify_friend_request(&state.pool, &sender_id, &user.user_id, &payload.status).await?
+        .or_not_found("Friend request not found")?;
 
     Ok((StatusCode::OK, Json(ApiResponse::success("Friend request answered"))))
 }
@@ -102,8 +103,8 @@ pub async fn delete_friend_request(State(state): State<AppState>, user: AuthUser
     Ok((StatusCode::OK, Json(ApiResponse::success("Friend request deleted"))))
 }
 
-pub async fn delete_friend(State(state): State<AppState>, user: AuthUser, Path(username): Path<String>) -> Result<impl IntoResponse, ApiError> {
-    let username = username.trim();
+pub async fn delete_friend(State(state): State<AppState>, user: AuthUser, Json(payload): Json<FriendRequest>) -> Result<impl IntoResponse, ApiError> {
+    let username = payload.username.trim();
     if username.is_empty() {
         return Err(ApiError::bad_request("Username cannot be empty"));
     }

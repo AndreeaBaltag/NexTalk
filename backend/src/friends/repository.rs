@@ -106,16 +106,17 @@ pub async fn create_friend_request(pool: &MySqlPool, sender_id: &str, receiver_i
 
 pub async fn modify_friend_request(
     pool: &MySqlPool, sender_id: &str, receiver_id: &str, status: &FriendRequestStatus,
-) -> Result<(), sqlx::Error> {
-    sqlx::query!(
-        "UPDATE friend_request SET status = ?, answered_at = CURRENT_TIMESTAMP() WHERE sender_id = ? and receiver_id = ?",
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        "UPDATE friend_request SET status = ?, answered_at = CURRENT_TIMESTAMP() WHERE sender_id = ? and receiver_id = ?
+            and status = 'pending'",
         status,
         sender_id,
         receiver_id
     )
     .execute(pool)
     .await?;
-    Ok(())
+    Ok(result.rows_affected())
 }
 
 pub async fn delete_friend_request(pool: &MySqlPool, sender_id: &str, receiver_id: &str) -> Result<(), sqlx::Error> {
